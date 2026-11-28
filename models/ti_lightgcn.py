@@ -45,8 +45,11 @@ if _RECBOLE_AVAILABLE:
         """时间感知反馈加权 LightGCN。
 
         继承 RecBole LightGCN，重写 get_norm_adj_mat() 实现加权边。
-        训练损失与标准 LightGCN 相同（BPR + L2），长尾正则 γ=0 时不生效。
+        训练损失与标准 LightGCN 相同（BPR + L2），长尾正则不实现（gamma>0 报错）。
         """
+
+        # 表 3-1 中反馈强度权重的最高档（buy 行为），alpha5 扫描时替换此档
+        _ALPHA_MAX = 3.0
 
         def __init__(self, config, dataset):
             # 读取 TI-LightGCN 专有参数
@@ -57,6 +60,11 @@ if _RECBOLE_AVAILABLE:
             # 消融开关：给定标量时所有边用同一个 α（表 3-8 的 w/o 反馈强度）
             self.alpha_override = (
                 float(config["alpha_override"]) if "alpha_override" in config else None
+            )
+            # 敏感性：单独覆盖 5 分/购买档的 α_5（表 3-10 的 α_5 扫描）
+            # 由命题1，只有相对比值起作用，故其他档位保持不变
+            self.alpha5_override = (
+                float(config["alpha5"]) if "alpha5" in config else None
             )
 
             # 读取训练集边权数据（从 processed/IS/train.parquet）
@@ -102,7 +110,14 @@ if _RECBOLE_AVAILABLE:
             """计算所有边的权重：w = α_r × exp(-λ × (T_now - t) / T)"""
             d = self._ti_edge_data
             delta_t = d["t_now"] - d["timestamp"]
-            alpha = d["alpha"] if self.alpha_override is None else self.alpha_override
+            if self.alpha_override is not None:
+                alpha = self.alpha_override
+            elif self.alpha5_override is not None:
+                # 表中最高档（buy → 3.0）替换为 alpha5，其余档位不动
+                alpha = np.array(d["alpha"], copy=True)
+                alpha[np.isclose(alpha, self._ALPHA_MAX)] = self.alpha5_override
+            else:
+                alpha = d["alpha"]
             weights = alpha * np.exp(-self.lambda_ * delta_t / 86400)
             return np.asarray(weights, dtype=np.float32)
 

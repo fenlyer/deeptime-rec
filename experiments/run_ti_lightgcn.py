@@ -367,6 +367,8 @@ def main() -> int:
     ap.add_argument("--config-path", type=Path, default=CONFIG_PATH)
     ap.add_argument("--no-gpu", action="store_true")
     ap.add_argument("--results-dir", type=Path, default=None)
+    ap.add_argument("--alpha5", type=float, default=None,
+                    help="敏感性：单独覆盖最高档 α_5（buy 行为），其余档不动")
     ap.add_argument("--alpha-override", type=float, default=None,
                     help="消融：所有边用同一 α（表 3-8 的 w/o 反馈强度）")
     ap.add_argument("--lambda_", type=float, default=None,
@@ -380,6 +382,8 @@ def main() -> int:
         cfg["lambda_"] = args.lambda_
     if args.alpha_override is not None:
         cfg["alpha_override"] = args.alpha_override
+    if args.alpha5 is not None:
+        cfg["alpha5"] = args.alpha5
     use_gpu = not args.no_gpu
     exp = args.exp or EXP
 

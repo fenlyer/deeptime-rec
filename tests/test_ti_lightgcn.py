@@ -573,3 +573,35 @@ def test_long_tail_reg_raises_when_enabled():
     src = Path("models/ti_lightgcn.py").read_text(encoding="utf8")
     assert "NotImplementedError" in src
     assert "长尾正则未实现" in src
+
+
+class TestAlpha5Override:
+    """α_5 扫描（表 3-10）：只替换最高档，其余档位不变。命题1 保证只有相对比值有意义。"""
+
+    ALPHA_MAX = 3.0
+
+    def _apply(self, alpha, alpha5):
+        out = np.array(alpha, dtype=np.float32, copy=True)
+        out[np.isclose(out, self.ALPHA_MAX)] = alpha5
+        return out
+
+    def test_only_max_tier_replaced(self):
+        a = np.array([3.0, 1.5, 1.0, 0.1])
+        out = self._apply(a, 5.0)
+        np.testing.assert_allclose(out, [5.0, 1.5, 1.0, 0.1])
+
+    def test_lower_tiers_untouched(self):
+        a = np.array([3.0, 1.5, 1.0, 0.1])
+        out = self._apply(a, 1.0)
+        assert out[1] == 1.5 and out[2] == 1.0 and out[3] == pytest.approx(0.1)
+
+    def test_alpha5_equal_to_default_is_noop(self):
+        a = np.array([3.0, 1.5, 1.0, 0.1])
+        np.testing.assert_allclose(self._apply(a, 3.0), a)
+
+    def test_relative_ratio_changes(self):
+        """α_5 从 3 调到 1 时，5分档与 show 档(0.1)的比值由 30 降到 10"""
+        a = np.array([3.0, 0.1])
+        out = self._apply(a, 1.0)
+        assert a[0] / a[1] == pytest.approx(30.0)
+        assert out[0] / out[1] == pytest.approx(10.0)

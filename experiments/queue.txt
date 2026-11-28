@@ -59,3 +59,13 @@
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0005 --exp _sens/ti_lambda5e4
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.005  --exp _sens/ti_lambda5e3
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0    --exp _sens/ti_lambda0
+
+# S-recall-ablation: 消融实验（2 变体 × 3 seed，长尾正则不实现）
+# 变体1 w/o 反馈强度（α 全 1）｜变体2 w/o 时间衰减（λ=0）
+# 完整 TI 与 w/o 两者(=LightGCN) 复用已有结果，不重跑
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/ablation/no_time --lambda_ 0.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/ablation/no_time --lambda_ 0.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/ablation/no_time --lambda_ 0.0

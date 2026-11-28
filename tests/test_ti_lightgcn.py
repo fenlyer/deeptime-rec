@@ -503,3 +503,56 @@ class TestWeightedAdjReconciliation:
         # 每条边的归一化值 = w_ui / √deg_u / √deg_i（逐边对账，含位置）
         for u, i, ww in zip(users_int, items_int, w):
             assert abs(A[u, self.N_USERS + i] - ww / np.sqrt(deg_u[u] * deg_i[i])) < 1e-12
+
+
+# ---------------------------------------------------------------------------
+# 消融开关：alpha_override（表 3-8 的 w/o 反馈强度）
+# ---------------------------------------------------------------------------
+
+def edge_weights(alpha, timestamp, t_now, lambda_=0.001, alpha_override=None):
+    """与 TILightGCN._compute_edge_weights 同构的纯函数。"""
+    alpha_eff = alpha if alpha_override is None else alpha_override
+    w = alpha_eff * np.exp(-lambda_ * (t_now - timestamp) / 86400)
+    return np.asarray(w, dtype=np.float32)
+
+
+class TestAlphaOverride:
+    """alpha_override 给定时，所有边用同一个 α，时间项照常生效"""
+
+    ALPHA = np.array([3.0, 1.5, 1.0, 0.1], dtype=np.float32)
+    TS = np.array([1000000, 900000, 800000, 700000])
+
+    def test_default_uses_rating_alpha(self):
+        w = edge_weights(self.ALPHA, self.TS, 1000000)
+        # Δt=0 的第一条边权重 = α = 3.0
+        assert abs(w[0] - 3.0) < 1e-6
+
+    def test_override_makes_all_edges_equal_alpha(self):
+        w = edge_weights(self.ALPHA, self.TS, 1000000, alpha_override=1.0)
+        # 同为 Δt 的边权重应相同；α 差异被抹掉
+        w_same_ts = edge_weights(
+            np.array([3.0, 0.1]), np.array([1000000, 1000000]), 1000000,
+            alpha_override=1.0,
+        )
+        np.testing.assert_allclose(w_same_ts, [1.0, 1.0], atol=1e-7)
+
+    def test_override_keeps_time_decay(self):
+        """去掉 α 后，时间衰减必须仍然起作用（否则消融的是两个组件）"""
+        w = edge_weights(self.ALPHA, self.TS, 1000000, alpha_override=1.0)
+        assert w[0] > w[1] > w[2] > w[3]
+
+    def test_override_with_lambda_zero_is_binary_equivalent(self):
+        """α 全 1 且 λ=0 → 权重全为 1，等价于标准 LightGCN 的二值图"""
+        w = edge_weights(self.ALPHA, self.TS, 1000000, lambda_=0.0, alpha_override=1.0)
+        np.testing.assert_allclose(w, np.ones(4), atol=1e-7)
+
+    def test_ablation_variants_are_distinct(self):
+        """三个变体的边权两两不同，确保消融不是同一个实验"""
+        full = edge_weights(self.ALPHA, self.TS, 1000000)
+        no_alpha = edge_weights(self.ALPHA, self.TS, 1000000, alpha_override=1.0)
+        no_time = edge_weights(self.ALPHA, self.TS, 1000000, lambda_=0.0)
+        none = edge_weights(self.ALPHA, self.TS, 1000000, lambda_=0.0, alpha_override=1.0)
+        assert not np.allclose(full, no_alpha)
+        assert not np.allclose(full, no_time)
+        assert not np.allclose(no_alpha, none)
+        assert not np.allclose(no_time, none)

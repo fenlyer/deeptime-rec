@@ -54,6 +54,10 @@ if _RECBOLE_AVAILABLE:
             self.lambda_ = float(config["lambda_"] if "lambda_" in config else 0.001)
             self.gamma = float(config["gamma"] if "gamma" in config else 0.0)
             self.theta = int(config["theta"] if "theta" in config else 10)
+            # 消融开关：给定标量时所有边用同一个 α（表 3-8 的 w/o 反馈强度）
+            self.alpha_override = (
+                float(config["alpha_override"]) if "alpha_override" in config else None
+            )
 
             # 读取训练集边权数据（从 processed/IS/train.parquet）
             # 注意：必须在 super().__init__() 之前设置，因为 super 会调 get_norm_adj_mat()
@@ -98,8 +102,9 @@ if _RECBOLE_AVAILABLE:
             """计算所有边的权重：w = α_r × exp(-λ × (T_now - t) / T)"""
             d = self._ti_edge_data
             delta_t = d["t_now"] - d["timestamp"]
-            weights = d["alpha"] * np.exp(-self.lambda_ * delta_t / 86400)
-            return weights.astype(np.float32)
+            alpha = d["alpha"] if self.alpha_override is None else self.alpha_override
+            weights = alpha * np.exp(-self.lambda_ * delta_t / 86400)
+            return np.asarray(weights, dtype=np.float32)
 
         def _map_to_internal(self) -> tuple[np.ndarray, np.ndarray]:
             """processed 数据的 user_id / item_id → RecBole 内部 ID。

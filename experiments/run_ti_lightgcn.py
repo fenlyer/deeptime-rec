@@ -367,6 +367,8 @@ def main() -> int:
     ap.add_argument("--config-path", type=Path, default=CONFIG_PATH)
     ap.add_argument("--no-gpu", action="store_true")
     ap.add_argument("--results-dir", type=Path, default=None)
+    ap.add_argument("--alpha-override", type=float, default=None,
+                    help="消融：所有边用同一 α（表 3-8 的 w/o 反馈强度）")
     ap.add_argument("--lambda_", type=float, default=None,
                     help="覆盖配置的时间衰减率（验证集选参时用；默认读 yaml）")
     ap.add_argument("--exp", type=str, default=None,
@@ -376,6 +378,8 @@ def main() -> int:
     cfg = load_config(args.config_path)
     if args.lambda_ is not None:
         cfg["lambda_"] = args.lambda_
+    if args.alpha_override is not None:
+        cfg["alpha_override"] = args.alpha_override
     use_gpu = not args.no_gpu
     exp = args.exp or EXP
 

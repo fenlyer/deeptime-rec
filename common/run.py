@@ -72,6 +72,10 @@ def _git_commit() -> Optional[str]:
 # 产物目录：这些前缀下的未跟踪文件不算 dirty，否则每跑一次实验都被判 dirty
 _OUTPUT_PREFIXES = ("results/", "build/", "artifacts/", "figures/", "thesis/generated/")
 
+# 队列自身状态：queue.sh 每执行完一条就往 queue.txt 的该行加 "# done " 前缀，
+# 若计入 dirty，一个批次里第一条之后的所有 run 都会被判 dirty（正式结果作废）。
+_DIRTY_EXEMPT = ("experiments/queue.txt",)
+
 
 def _is_git_dirty() -> tuple[bool, list[str]]:
     """返回 (是否有未提交改动, 改动文件列表)。
@@ -79,6 +83,9 @@ def _is_git_dirty() -> tuple[bool, list[str]]:
     已跟踪文件的任何改动都算 dirty；未跟踪文件里只有源码类算 dirty，
     产物目录（结果、构建、图）下的新文件不算 —— 它们本就是每次运行的产物，
     计入会让所有正式实验都被打上 _dirty_ 前缀，反而失去信号。
+
+    queue 把执行过的行标成 `# done ...` 后，已跟踪文件 experiments/queue.txt
+    的改动也不计 —— 否则 batch 的第二条起必然 dirty（S-recall-main 2026-11-28 踩过）。
     """
     out = _git(["status", "--porcelain"])
     if out is None:
@@ -88,7 +95,11 @@ def _is_git_dirty() -> tuple[bool, list[str]]:
         if not line.strip():
             continue
         status = line[:2].strip()
-        path = line[3:].strip().split(" -> ")[-1]
+        path = line[2:].strip().split(" -> ")[-1]
+        # 取 line[2:] 再 strip：line[3:] 依赖第 3 列恰好是一个空格，
+        # 一旦不再是单空格就吞掉路径首字符（曾记录成 xperiments/queue.txt）。
+        if path in _DIRTY_EXEMPT:
+            continue
         if status == "??" and path.startswith(_OUTPUT_PREFIXES):
             continue
         files.append(path)

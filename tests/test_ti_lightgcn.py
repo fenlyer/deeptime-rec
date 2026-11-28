@@ -321,3 +321,185 @@ class TestParameterCount:
         assert n_params == 4_917_312
         # 论文说 4.9M，4917312 ≈ 4.92M
         assert abs(n_params / 1e6 - 4.9) < 0.1
+
+# ---------------------------------------------------------------------------
+# ID 映射对账（2026-11-28 修复）
+#
+# 症状：get_norm_adj_mat 直接把 train.parquet 的 user_idx/item_idx 当作 RecBole
+# 内部 ID 写入邻接矩阵。data/recbole/IS 的实际情况（已实测）：
+#   - inter 里 user token 就是 processed user_idx，但 RecBole 内部 user_id = token + 1
+#     （0 保留给 [PAD]）；
+#   - 物品按首次出现重排：token 38 → 内部 1、1633 → 2、3147 → 3 …，与 processed
+#     item_idx 无对应关系。
+# 修复前加权矩阵与真实图几乎无关（度分布相关 0.008 / -0.004）。
+# 实现走 dataset.field2token_id 查表，不做任何 idx 算术；见 models/id_map.py。
+# ---------------------------------------------------------------------------
+
+from models.id_map import map_to_internal  # noqa: E402
+
+USER_T2I = {"[PAD]": 0, "0": 1, "1": 2, "2": 3, "3": 4}
+ITEM_T2I = {"[PAD]": 0, "38": 1, "1633": 2, "3147": 3}
+
+
+class TestIdMapping:
+    """加权图必须落在 RecBole 内部 ID 空间上"""
+
+    def test_user_internal_is_token_plus_one(self):
+        """用户 token 是 str(idx)，内部 ID = token + 1"""
+        np.testing.assert_array_equal(
+            map_to_internal(["0", "2", "3"], USER_T2I, "user_id"), [1, 3, 4]
+        )
+
+    def test_item_internal_follows_first_seen_order(self):
+        """物品内部 ID 由 token 在 inter 中首次出现顺序决定，与 idx 无关"""
+        np.testing.assert_array_equal(
+            map_to_internal(["38", "1633", "3147", "38"], ITEM_T2I, "item_id"),
+            [1, 2, 3, 1],
+        )
+
+    def test_missing_token_raises(self):
+        """缺 token 必须报错，不能静默丢边（丢边后训练照常跑完，指标已错）"""
+        with pytest.raises(KeyError):
+            map_to_internal(["999"], USER_T2I, "user_id")
+
+    def test_pad_token_rejected(self):
+        with pytest.raises(ValueError):
+            map_to_internal(["[PAD]"], USER_T2I, "user_id")
+
+    def test_naive_indexing_places_edge_on_wrong_node(self):
+        """反例：直接把 processed idx 当内部 ID，边落不到真实位置上"""
+        n_users, n_items = 5, 4  # 含 [PAD]
+        # processed idx 0、item_idx 0（= token "38"）
+        users_int = map_to_internal(["0"], USER_T2I, "user_id")
+        items_int = map_to_internal(["38"], ITEM_T2I, "item_id")
+
+        A_naive = np.zeros((n_users + n_items, n_users + n_items))
+        A_naive[0, n_users + 0] = 1.0  # 修复前写法：A[u, n_users+i]
+        assert A_naive[users_int[0], n_users + items_int[0]] == 0.0
+
+        A_fixed = np.zeros_like(A_naive)
+        A_fixed[users_int[0], n_users + items_int[0]] = 1.0
+        assert A_fixed.sum() == 1.0
+
+
+def build_weighted_adj(
+    users_int: np.ndarray,
+    items_int: np.ndarray,
+    weights: np.ndarray,
+    n_users: int,
+    n_items: int,
+) -> np.ndarray:
+    """按内部 ID 建加权归一化邻接矩阵（dense 版，与生产 sparse 版同构）。
+
+    n_users / n_items 是 RecBole 的 dataset.user_num / item_num，均含 [PAD]。
+    内部 ID 0 是 [PAD]，不应出现边。
+    """
+    N = n_users + n_items
+    A = np.zeros((N, N), dtype=np.float64)
+    for u, i, w in zip(users_int, items_int, weights):
+        assert u != 0 and i != 0, "内部 ID 0 是 [PAD]，不应有边"
+        A[u, n_users + i] = w
+        A[n_users + i, u] = w
+    W = A.sum(axis=1)
+    d_inv_sqrt = np.zeros(N)
+    nz = W > 0
+    d_inv_sqrt[nz] = W[nz] ** (-0.5)
+    return np.diag(d_inv_sqrt) @ A @ np.diag(d_inv_sqrt)
+
+
+class TestWeightedAdjReconciliation:
+    """对账：加权矩阵的支撑集与真实图一致，等权时退化为 LightGCN"""
+
+    N_USERS, N_ITEMS = 5, 4  # 含 [PAD]
+
+    EDGES = [(1, 1, 3.0), (1, 2, 1.5), (2, 1, 1.0),
+             (2, 3, 0.1), (3, 3, 3.0), (4, 2, 1.0)]
+
+    def _adj(self):
+        users = np.array([e[0] for e in self.EDGES])
+        items = np.array([e[1] for e in self.EDGES])
+        w = np.array([e[2] for e in self.EDGES])
+        return build_weighted_adj(users, items, w, self.N_USERS, self.N_ITEMS)
+
+    def test_support_matches_true_graph(self):
+        A = self._adj()
+        expected = np.zeros_like(A, dtype=bool)
+        n_users = self.N_USERS
+        for u, i, _ in self.EDGES:
+            expected[u, n_users + i] = True
+            expected[n_users + i, u] = True
+        np.testing.assert_array_equal(A != 0, expected)
+
+    def test_symmetric_and_bipartite(self):
+        A = self._adj()
+        np.testing.assert_allclose(A, A.T, atol=1e-12)
+        assert np.allclose(A[: self.N_USERS, : self.N_USERS], 0)
+        assert np.allclose(A[self.N_USERS:, self.N_USERS:], 0)
+
+    def test_equal_weights_reproduce_lightgcn(self):
+        """所有权重相同时，加权矩阵 = RecBole LightGCN 的二值归一化矩阵"""
+        users = np.array([1, 1, 2, 3])
+        items = np.array([1, 2, 2, 1])
+        n_users, n_items = 4, 3  # 含 [PAD]
+        w = np.full(len(users), 2.0)
+
+        A_w = build_weighted_adj(users, items, w, n_users, n_items)
+
+        A_b = np.zeros((n_users + n_items, n_users + n_items))
+        for u, i in zip(users, items):
+            A_b[u, n_users + i] = 1.0
+            A_b[n_users + i, u] = 1.0
+        deg = A_b.sum(axis=1)
+        d = np.where(deg > 0, deg ** (-0.5), 0)
+        A_b_hat = np.diag(d) @ A_b @ np.diag(d)
+
+        np.testing.assert_allclose(A_w, A_b_hat, atol=1e-12)
+
+    def test_scale_invariance(self):
+        """命题 1：所有边权同乘常数 c，归一化矩阵不变"""
+        A1 = self._adj()
+        users = np.array([e[0] for e in self.EDGES])
+        items = np.array([e[1] for e in self.EDGES])
+        w = np.array([e[2] for e in self.EDGES]) * 5.0
+        A5 = build_weighted_adj(users, items, w, self.N_USERS, self.N_ITEMS)
+        np.testing.assert_allclose(A1, A5, atol=1e-12)
+
+    def test_shifted_ids_break_degree_distribution(self):
+        """诊断：错位一格后加权度与真实度显著不相关（复现当初的 0.0082）"""
+        rng = np.random.default_rng(0)
+        n_users, n_edges = 201, 2000  # 含 [PAD]
+        users = rng.integers(1, n_users, n_edges)
+        weights = rng.uniform(0.1, 3.0, n_edges)
+
+        true_deg = np.zeros(n_users)
+        np.add.at(true_deg, users, weights)
+        shifted_deg = np.zeros(n_users)
+        np.add.at(shifted_deg, np.clip(users + 1, 1, n_users - 1), weights)
+
+        corr = np.corrcoef(true_deg[1:], shifted_deg[1:])[0, 1]
+        assert corr < 0.5, f"错位后相关系数应显著下降，得到 {corr:.4f}"
+
+    def test_degree_via_mapping_matches_true_degree(self):
+        """映射链算出的加权度 = 按真实 token 统计的加权度"""
+        proc_user_tokens = ["0", "0", "1", "1", "2"]
+        proc_item_tokens = ["38", "1633", "38", "3147", "3147"]
+        w = np.array([3.0, 1.5, 1.0, 0.1, 3.0], dtype=np.float64)
+
+        users_int = map_to_internal(proc_user_tokens, USER_T2I, "user_id")
+        items_int = map_to_internal(proc_item_tokens, ITEM_T2I, "item_id")
+        A = build_weighted_adj(users_int, items_int, w, self.N_USERS, self.N_ITEMS)
+
+        # 真实加权度：每个节点上挂的边权之和
+        deg_u = np.zeros(self.N_USERS)
+        deg_i = np.zeros(self.N_ITEMS)
+        np.add.at(deg_u, users_int, w)
+        np.add.at(deg_i, items_int, w)
+
+        # 归一化矩阵的非零支撑 = 真实图的边；行和的支撑 = 有边的节点
+        row_support = A.sum(axis=1) > 0
+        expected_support = np.concatenate([deg_u, deg_i]) > 0
+        np.testing.assert_array_equal(row_support, expected_support)
+
+        # 每条边的归一化值 = w_ui / √deg_u / √deg_i（逐边对账，含位置）
+        for u, i, ww in zip(users_int, items_int, w):
+            assert abs(A[u, self.N_USERS + i] - ww / np.sqrt(deg_u[u] * deg_i[i])) < 1e-12

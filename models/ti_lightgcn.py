@@ -59,6 +59,9 @@ if _RECBOLE_AVAILABLE:
             # 注意：必须在 super().__init__() 之前设置，因为 super 会调 get_norm_adj_mat()
             self._ti_data_path = self._resolve_ti_data_path(config)
             self._ti_edge_data = self._load_edge_data()
+            # processed idx → 内部 ID 的映射表由 dataset 提供，同样要在 super 之前解析
+            self._uid_token2id = dict(dataset.field2token_id[dataset.uid_field])
+            self._iid_token2id = dict(dataset.field2token_id[dataset.iid_field])
 
             # 调用父类初始化（会调 get_norm_adj_mat）
             super().__init__(config, dataset)
@@ -76,16 +79,18 @@ if _RECBOLE_AVAILABLE:
             """从 train.parquet 加载边权计算所需数据。
 
             Returns:
-                dict with keys: user_idx, item_idx, alpha, timestamp, t_now
+                dict with keys: user_id, item_id, alpha, timestamp, t_now
+                user_idx / item_idx 与 RecBole inter 中的 token 数值相同（同源编号）。
             """
             import pandas as pd
 
             df = pd.read_parquet(self._ti_data_path)
             return {
-                "user_idx": df["user_idx"].values.astype(np.int64),
-                "item_idx": df["item_idx"].values.astype(np.int64),
-                "alpha": df["alpha"].values.astype(np.float32),
-                "timestamp": df["timestamp"].values.astype(np.int64),
+                "user_idx": df["user_idx"].to_numpy(dtype=np.int64),
+                "item_idx": df["item_idx"].to_numpy(dtype=np.int64),
+                "rating": df["rating"].to_numpy(dtype=np.float64),
+                "alpha": df["alpha"].to_numpy(dtype=np.float32),
+                "timestamp": df["timestamp"].to_numpy(dtype=np.int64),
                 "t_now": int(df["timestamp"].max()),
             }
 
@@ -95,6 +100,26 @@ if _RECBOLE_AVAILABLE:
             delta_t = d["t_now"] - d["timestamp"]
             weights = d["alpha"] * np.exp(-self.lambda_ * delta_t / 86400)
             return weights.astype(np.float32)
+
+        def _map_to_internal(self) -> tuple[np.ndarray, np.ndarray]:
+            """processed 数据的 user_id / item_id → RecBole 内部 ID。
+
+            用 dataset.field2token_id 查表（token → 内部 ID）：用户内部 ID = token + 1、
+            物品内部 ID 按首次出现重排，二者都不等于 processed 里的 user_idx / item_idx。
+            修复前直接把 idx 当内部 ID 写矩阵，每条边都挂在了错误的节点上。
+            任何 token 缺失都报错，不静默丢边。
+            """
+            from models.id_map import map_to_internal
+
+            # train.parquet 的 user_idx / item_idx 与 data/recbole inter 里的 token
+            # 数值相同（见 data/processed/IS/id_maps），字段2token_id 的键就是这两个数。
+            users = map_to_internal(
+                self._ti_edge_data["user_idx"], self._uid_token2id, "user_id"
+            )
+            items = map_to_internal(
+                self._ti_edge_data["item_idx"], self._iid_token2id, "item_id"
+            )
+            return users, items
 
         def get_norm_adj_mat(self):
             """构建加权归一化邻接矩阵 D_w^{-0.5} × A_w × D_w^{-0.5}。
@@ -107,12 +132,11 @@ if _RECBOLE_AVAILABLE:
 
             # 计算边权
             weights = self._compute_edge_weights()
-            user_idx = self._ti_edge_data["user_idx"]
-            item_idx = self._ti_edge_data["item_idx"]
+            user_int, item_int = self._map_to_internal()
 
             # 构建加权邻接矩阵 A_w（对称：user→item 和 item→user）
             A = sp.dok_matrix((N, N), dtype=np.float32)
-            for u, i, w in zip(user_idx, item_idx, weights):
+            for u, i, w in zip(user_int, item_int, weights):
                 A[u, n_users + i] = w
                 A[n_users + i, u] = w
             A = A.tocsr()

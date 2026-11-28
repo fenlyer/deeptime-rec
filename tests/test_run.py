@@ -86,6 +86,32 @@ def test_untracked_output_files_do_not_count_as_dirty(monkeypatch):
     assert files == []
 
 
+def test_queue_done_markers_do_not_count_as_dirty(monkeypatch):
+    """queue.sh 把执行过的行标成 "# done ..."，batch 里第二条起不能因此判脏。
+
+    S-recall-main 的 5 个 run 就因此被判 dirty（manifest 里还记成了
+    xperiments/queue.txt），结果全部作废。
+    """
+    monkeypatch.setattr(
+        run_mod, "_git",
+        lambda args: " M experiments/queue.txt" if "status" in args else None,
+    )
+    dirty, files = run_mod._is_git_dirty()
+    assert dirty is False
+    assert files == []
+
+
+def test_porcelain_path_is_not_truncated(monkeypatch):
+    """status 行必须按 "-- " 前缀解析，不能漏掉路径首字符。"""
+    monkeypatch.setattr(
+        run_mod, "_git",
+        lambda args: " M experiments/queue.txt\n?? eval/new_module.py" if "status" in args else None,
+    )
+    _, files = run_mod._is_git_dirty()
+    assert "eval/new_module.py" in files
+    assert "xperiments/queue.txt" not in files and not any(f.startswith("xperiments") for f in files)
+
+
 def test_clean_tree_reports_not_dirty(monkeypatch):
     monkeypatch.setattr(run_mod, "_git", lambda args: "" if "status" in args else None)
     dirty, files = run_mod._is_git_dirty()

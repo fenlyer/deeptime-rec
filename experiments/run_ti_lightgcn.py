@@ -42,7 +42,7 @@ CONFIG_PATH = REPO_ROOT / "configs" / "recall" / "ti_lightgcn.yaml"
 DATA_PATH = REPO_ROOT / "data" / "recbole"
 PROCESSED_DIR = REPO_ROOT / "data" / "processed" / "IS"
 
-EXP = "ch3_recall/ti_lightgcn"
+EXP = "ch3_recall"
 
 
 def load_config(config_path: Path = CONFIG_PATH) -> dict:

@@ -63,9 +63,43 @@
 # S-recall-ablation: 消融实验（2 变体 × 3 seed，长尾正则不实现）
 # 变体1 w/o 反馈强度（α 全 1）｜变体2 w/o 时间衰减（λ=0）
 # 完整 TI 与 w/o 两者(=LightGCN) 复用已有结果，不重跑
-conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
+# done (seed0 已完成，commit cbb7b88) conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
+
+# S-recall-ablation 重跑（seed0 已完成保留；seed1 因改代码判脏已删）
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/ablation/no_time --lambda_ 0.0
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/ablation/no_time --lambda_ 0.0
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/ablation/no_time --lambda_ 0.0
+
+# S-recall-sens 阶段2: λ 扫描（4 seed × 4 值，档 B）
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/sens/lambda_0.0001 --lambda_ 0.0001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/lambda_0.0001 --lambda_ 0.0001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/lambda_0.0001 --lambda_ 0.0001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/lambda_0.0001 --lambda_ 0.0001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/sens/lambda_0.0005 --lambda_ 0.0005
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/lambda_0.0005 --lambda_ 0.0005
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/lambda_0.0005 --lambda_ 0.0005
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/lambda_0.0005 --lambda_ 0.0005
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/sens/lambda_0.001 --lambda_ 0.001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/lambda_0.001 --lambda_ 0.001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/lambda_0.001 --lambda_ 0.001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/lambda_0.001 --lambda_ 0.001
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/sens/lambda_0.0 --lambda_ 0.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/lambda_0.0 --lambda_ 0.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/lambda_0.0 --lambda_ 0.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/lambda_0.0 --lambda_ 0.0
+
+# S-recall-sens 阶段3: α_5 扫描（4 seed × 3 值）
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/sens/alpha5_1.0 --alpha5 1.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/alpha5_1.0 --alpha5 1.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/alpha5_1.0 --alpha5 1.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/alpha5_1.0 --alpha5 1.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/sens/alpha5_3.0 --alpha5 3.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/alpha5_3.0 --alpha5 3.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/alpha5_3.0 --alpha5 3.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/alpha5_3.0 --alpha5 3.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/sens/alpha5_5.0 --alpha5 5.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/alpha5_5.0 --alpha5 5.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/alpha5_5.0 --alpha5 5.0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/alpha5_5.0 --alpha5 5.0

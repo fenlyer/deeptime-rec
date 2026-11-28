@@ -19,7 +19,7 @@
     python -m eval.strata \
         --per-user results/recall_main/ti_lightgcn/seed0/per_user.parquet \
         --train data/processed/IS/train.parquet \
-        --ks 10 20 --output results/strata/recall_ti.json
+        --ks 10 20 --id-col user_idx --output results/strata/recall_ti.json
 """
 
 from __future__ import annotations
@@ -157,9 +157,18 @@ def compute_strata_from_files(
     per_user_path: Path,
     train_path: Path,
     ks: Iterable[int] = (10, 20),
+    train_id_col: str = "user_id",
 ) -> dict:
+    """从 parquet 路径算分层。
+
+    train_id_col：训练集 parquet 里用户 ID 的列名。processed/IS/train.parquet
+    同时有 user_id（字符串）与 user_idx（整数），per_user.parquet 的 user_id
+    存的是 processed 的 user_idx，需要显式指明用哪一列，不能硬编码。
+    """
     per_user = pd.read_parquet(per_user_path, columns=["user_id", "rank"])
-    train = pd.read_parquet(train_path, columns=["user_id"])
+    train = pd.read_parquet(train_path, columns=[train_id_col])
+    if train_id_col != "user_id":
+        train = train.rename(columns={train_id_col: "user_id"})
     result = compute_strata(per_user, train, ks=ks)
     assert_conservation(result)
     return result
@@ -170,11 +179,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="冷启动分层（训练集口径）与守恒校验")
     ap.add_argument("--per-user", type=Path, required=True)
     ap.add_argument("--train", type=Path, required=True)
+    ap.add_argument("--id-col", default="user_id",
+                    help="train parquet 中用户 ID 的列名（默认 user_id；processed 数据用 user_idx）")
     ap.add_argument("--ks", type=int, nargs="+", default=[10, 20])
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
 
-    result = compute_strata_from_files(args.per_user, args.train, ks=args.ks)
+    result = compute_strata_from_files(args.per_user, args.train, ks=args.ks,
+                                       train_id_col=args.id_col)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as f:

@@ -2,7 +2,7 @@
 
 覆盖：
     - d_z = t / sqrt(n)，n 为用户数（不是 seed 数）
-    - 跨 seed 先对每用户取平均 rank，再做配对检验
+    - 跨 seed 先按 seed 算逐用户指标、再对指标取平均（不先平均 rank）
     - 两个模型用户集合不一致时取交集，并在 JSON 里报告 n_dropped
     - Recall@K 由 rank <= K 得到，与 eval/metrics.py 一致
     - Wilcoxon 符号秩检验在全部同号差时给出正确 p 值
@@ -69,12 +69,14 @@ def test_dz_formula_small_n():
 
 
 # --------------------------------------------------------------------------- seed 平均
-def test_seed_averaging_before_test():
-    """先对每用户跨 seed 取平均 rank，再判断是否命中；而不是先按 seed 算指标再平均。"""
+def test_seed_metric_averaged_not_rank():
+    """跨 seed 先按 seed 算逐用户指标，再对指标取平均 —— 不能先平均 rank 再二值化。
+
+    rank 是边长值，先平均再比较会把“某 seed 命中、某 seed 未命中”的用户
+    平均到几千名，命中率整体塌成噪声（TI-LightGCN 实测差 13 倍）。
+    """
     users = [f"u{i}" for i in range(10)]
-    # A：seed0 全部 rank=3；seed1 前 5 用户 rank=25，后 5 用户 rank=5
-    #    平均后：前 5 = (3+25)/2 = 14 → 未命中；后 5 = (3+5)/2 = 4 → 命中
-    # B：全部 rank=12 → 全部未命中
+    # A：seed0 全部 rank=3（命中）；seed1 前 5 用户 rank=25、后 5 用户 rank=5（命中一半）
     a0 = _per_user({u: 3 for u in users})
     a1 = _per_user({**{u: 25 for u in users[:5]}, **{u: 5 for u in users[5:]}})
     b = [_per_user({u: 12 for u in users}) for _ in range(2)]
@@ -82,10 +84,10 @@ def test_seed_averaging_before_test():
     result = pt.compare([a0, a1], b)
 
     assert result["n"] == 10
-    # 先平均 rank 再命中 → 0.5；若先按 seed 算 Recall 再平均会得到 (1.0 + 0.5)/2 = 0.75
-    assert result["mean_a"] == pytest.approx(0.5)
+    # 逐 seed 指标：(1.0 + 0.5)/2 = 0.75。旧口径（先平均 rank）会得到 0.5。
+    assert result["mean_a"] == pytest.approx(0.75)
     assert result["mean_b"] == pytest.approx(0.0)
-    assert result["delta"] == pytest.approx(0.5)
+    assert result["delta"] == pytest.approx(0.75)
     assert result["seeds_a"] == 2
     assert result["seeds_b"] == 2
 
@@ -101,8 +103,8 @@ def test_seed_averaging_when_seeds_disagree():
         _per_user({"u0": 12, "u1": 12, "u2": 12, "u3": 12}),
     ]
     result = pt.compare(a, b)
-    # u0/u1 平均 rank = 11 → 未命中；u2 = 3 → 命中；u3 = 40 → 未命中
-    assert result["mean_a"] == pytest.approx(0.25)
+    # 逐 seed 后取平均：u0=0.5、u1=0.5、u2=1.0、u3=0 → 均值 0.5
+    assert result["mean_a"] == pytest.approx(0.5)
     assert result["mean_b"] == pytest.approx(0.0)
 
 
@@ -216,3 +218,20 @@ def test_reads_per_user_parquet_from_seed_dirs(tmp_path):
     assert result["seeds_b"] == 2
     assert result["mean_a"] == pytest.approx(1.0)   # rank=3 全部命中
     assert result["mean_b"] == pytest.approx(0.5)   # 8 个里 4 个 <=10
+
+def test_rank_averaging_collapses_hit_rate():
+    """回归：把一个真实命中的用户混入未命中 seed，旧口径会把它抹成未命中。
+
+    只用 2 个用户、3 个 seed 复现“边长值平均”的失真：rank 1 与 rank 20000 平均
+    = 10000.5 > K，命中被抹掉；而逐 seed 指标的均值是 1/3。
+    """
+    a = [
+        _per_user({"u0": 1, "u1": 20000}),
+        _per_user({"u0": 20000, "u1": 20000}),
+        _per_user({"u0": 20000, "u1": 20000}),
+    ]
+    b = [_per_user({"u0": 20000, "u1": 20000}) for _ in range(3)]
+    result = pt.compare(a, b)
+    # u0：逐 seed 命中 1/3 → 0.3333；u1：0
+    assert result["mean_a"] == pytest.approx((1 / 3) / 2)
+    assert result["mean_b"] == pytest.approx(0.0)

@@ -7,7 +7,8 @@
     样本单位是「用户」，不是 seed。V8 5.5.3 用 t(4)（按 4 个 seed 做检验）是错的：
     5 个 seed 只是对同一个用户多次估计的重复测量，用 4 个自由度检验功效极低，
     且把 seed 噪声当成总体差异。本模块改为：
-        1. 每个用户跨 seed 取平均，得到该用户对模型 A / B 的稳定估计；
+        1. 每个用户按 seed 先算 Recall@K / NDCG@K，再跨 seed 平均，得到该用户
+           对模型 A / B 的稳定估计（不能先平均 rank 再二值化，否则命中被抹掉）；
         2. 在用户集合的交集上做配对 t 检验与 Wilcoxon 符号秩检验；
         3. 效应量 d_z = t / sqrt(n)，n 为用户数（不是 seed 数）。
 
@@ -59,12 +60,23 @@ def _metric_name(metric: str, k: int) -> str:
 
 
 # --------------------------------------------------------------------------- 聚合
-def _average_over_seeds(dfs: list[pd.DataFrame]) -> pd.Series:
-    """多个 seed 的 per_user 表 → 每用户平均 rank。
+def _average_over_seeds(
+    dfs: list[pd.DataFrame], k: int, metric: str
+) -> pd.Series:
+    """多个 seed 的 per_user 表 → 每用户的平均**指标**。
+
+    不能先平均 rank 再二值化：rank 是 1..|I| 的边长值，某 seed 命中、某 seed
+    未命中的用户平均后落到几千名，命中率会整体塌成噪声（TI-LightGCN 实测
+    mean 由 0.0054 塌到 0.00037，差 13 倍）。改为逐 seed 先算逐用户指标，
+    再对指标按用户取平均。
 
     以 user_id 为索引；缺失用户在某个 seed 上不参与平均（对齐后交给交集处理）。
     """
-    frames = [d.set_index("user_id")["rank"].astype(float) for d in dfs]
+    frames = []
+    for d in dfs:
+        ranks = {str(u): float(r) for u, r in zip(d["user_id"], d["rank"])}
+        vals = rank_to_metric(ranks, k, metric)
+        frames.append(pd.Series(vals, dtype=float, name="metric"))
     merged = pd.concat(frames, axis=1)
     return merged.mean(axis=1)
 
@@ -144,11 +156,11 @@ def compare(
 ) -> dict:
     """两模型多 seed 结果 → 逐用户平均 → 配对检验。
 
-    mean_a / mean_b 是逐用户指标（Recall@K 或 NDCG@K）的均值，不是 rank 均值；
-    delta = mean_a - mean_b。
+    mean_a / mean_b 是逐用户指标的均值（先按 seed 算指标再跨 seed 平均），
+    不是 rank 均值；delta = mean_a - mean_b。
     """
-    avg_a = _average_over_seeds([d[["user_id", "rank"]] for d in dfs_a])
-    avg_b = _average_over_seeds([d[["user_id", "rank"]] for d in dfs_b])
+    avg_a = _average_over_seeds(dfs_a, k, metric)
+    avg_b = _average_over_seeds(dfs_b, k, metric)
 
     # user_id 可能是 int 或 str，统一按 str 对齐，避免 .loc 用错键
     map_a = {str(u): float(v) for u, v in avg_a.items()}
@@ -159,11 +171,8 @@ def compare(
     if not common:
         raise ValueError("两个模型的用户集合没有交集")
 
-    ranks_a = {u: map_a[u] for u in common}
-    ranks_b = {u: map_b[u] for u in common}
-
-    vals_a = rank_to_metric(ranks_a, k, metric)
-    vals_b = rank_to_metric(ranks_b, k, metric)
+    vals_a = {u: map_a[u] for u in common}
+    vals_b = {u: map_b[u] for u in common}
 
     keys = list(common)
     result = paired_test_arrays([vals_a[u] for u in keys], [vals_b[u] for u in keys])

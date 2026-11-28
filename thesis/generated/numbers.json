@@ -783,7 +783,7 @@
   "recall.baselines.bprmf.NDCG@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/bprmf/seed0/metrics.json",
-    "value": 0.00024975009292566784
+    "value": 0.0002497500929256678
   },
   "recall.baselines.bprmf.Recall@10.mean": {
     "n_seeds": 5,
@@ -867,7 +867,7 @@
   "recall.baselines.bprmf.recbole_ndcg@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/bprmf/seed0/metrics.json",
-    "value": 0.0002738612787525831
+    "value": 0.00027386127875258305
   },
   "recall.baselines.bprmf.recbole_recall@10.mean": {
     "n_seeds": 5,
@@ -993,7 +993,7 @@
   "recall.baselines.lightgcn.Recall@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/lightgcn/seed0/metrics.json",
-    "value": 0.0008945183289980486
+    "value": 0.0008945183289980487
   },
   "recall.baselines.lightgcn.recbole_ndcg@10.mean": {
     "n_seeds": 5,
@@ -1266,7 +1266,7 @@
   "recall.baselines.sgl.NDCG@10.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/sgl/seed0/metrics.json",
-    "value": 0.00018922436552050797
+    "value": 0.000189224365520508
   },
   "recall.baselines.sgl.NDCG@20.mean": {
     "n_seeds": 5,
@@ -1329,7 +1329,7 @@
   "recall.baselines.sgl.Recall@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/sgl/seed0/metrics.json",
-    "value": 0.00015530711303190397
+    "value": 0.00015530711303190394
   },
   "recall.baselines.sgl.recbole_ndcg@10.mean": {
     "n_seeds": 5,
@@ -1582,5 +1582,385 @@
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": 0.0001949358868961798
+  },
+  "recall.ti_lightgcn.NDCG@10.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.0030582813891967832
+  },
+  "recall.ti_lightgcn.NDCG@10.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.002929524428780125,
+      0.002680821861328053,
+      0.0032758971798472715,
+      0.003353922579758317,
+      0.0030512408962701494
+    ]
+  },
+  "recall.ti_lightgcn.NDCG@10.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.000271046105152034
+  },
+  "recall.ti_lightgcn.NDCG@20.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.003638448347386871
+  },
+  "recall.ti_lightgcn.NDCG@20.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.0034203762507798497,
+      0.0034473740365529373,
+      0.003776348485938696,
+      0.0038589485290448106,
+      0.0036891944346180614
+    ]
+  },
+  "recall.ti_lightgcn.NDCG@20.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.00019639041172643664
+  },
+  "recall.ti_lightgcn.Recall@10.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.005362361478866333
+  },
+  "recall.ti_lightgcn.Recall@10.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.004805334902422281,
+      0.0048445621261155244,
+      0.006060606060606061,
+      0.005903697165833088,
+      0.005197607139354713
+    ]
+  },
+  "recall.ti_lightgcn.Recall@10.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.0005886698121346771
+  },
+  "recall.ti_lightgcn.Recall@20.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.00766107678729038
+  },
+  "recall.ti_lightgcn.Recall@20.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.006727468863391193,
+      0.007904285574188487,
+      0.008041580857114837,
+      0.007904285574188487,
+      0.007727763067568893
+    ]
+  },
+  "recall.ti_lightgcn.Recall@20.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.0005336560668507871
+  },
+  "recall.ti_lightgcn.recbole_ndcg@10.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.0030800000000000003
+  },
+  "recall.ti_lightgcn.recbole_ndcg@10.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.0029,
+      0.0027,
+      0.0033,
+      0.0034,
+      0.0031
+    ]
+  },
+  "recall.ti_lightgcn.recbole_ndcg@10.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.000286356421265527
+  },
+  "recall.ti_lightgcn.recbole_ndcg@20.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.00364
+  },
+  "recall.ti_lightgcn.recbole_ndcg@20.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.0034,
+      0.0034,
+      0.0038,
+      0.0039,
+      0.0037
+    ]
+  },
+  "recall.ti_lightgcn.recbole_ndcg@20.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.00023021728866442682
+  },
+  "recall.ti_lightgcn.recbole_recall@10.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.005359999999999999
+  },
+  "recall.ti_lightgcn.recbole_recall@10.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.0048,
+      0.0048,
+      0.0061,
+      0.0059,
+      0.0052
+    ]
+  },
+  "recall.ti_lightgcn.recbole_recall@10.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.0006107372593840991
+  },
+  "recall.ti_lightgcn.recbole_recall@20.mean": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.007640000000000001
+  },
+  "recall.ti_lightgcn.recbole_recall@20.seeds": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": [
+      0.0067,
+      0.0079,
+      0.008,
+      0.0079,
+      0.0077
+    ]
+  },
+  "recall.ti_lightgcn.recbole_recall@20.std": {
+    "n_seeds": 5,
+    "source": "ch3_recall/ti_lightgcn/seed0/metrics.json",
+    "value": 0.0005366563145999497
+  },
+  "sig.recall_ti_vs_lightgcn.d_z": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": -0.009588544128750983
+  },
+  "sig.recall_ti_vs_lightgcn.delta": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": -0.0003883495145631068
+  },
+  "sig.recall_ti_vs_lightgcn.k": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 10
+  },
+  "sig.recall_ti_vs_lightgcn.mean_a": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 0.005362361478866332
+  },
+  "sig.recall_ti_vs_lightgcn.mean_b": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 0.005750710993429439
+  },
+  "sig.recall_ti_vs_lightgcn.n": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 50985
+  },
+  "sig.recall_ti_vs_lightgcn.n_dropped": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 0
+  },
+  "sig.recall_ti_vs_lightgcn.p_t": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 0.030386207558769425
+  },
+  "sig.recall_ti_vs_lightgcn.seeds_a": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 5
+  },
+  "sig.recall_ti_vs_lightgcn.seeds_b": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 5
+  },
+  "sig.recall_ti_vs_lightgcn.t": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": -2.1650796755042565
+  },
+  "sig.recall_ti_vs_lightgcn.wilcoxon_p": {
+    "source": "sig/recall_ti_vs_lightgcn.json",
+    "value": 0.017621214530946224
+  },
+  "sig.recall_ti_vs_ngcf.d_z": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": -0.028850407086843655
+  },
+  "sig.recall_ti_vs_ngcf.delta": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": -0.0018789840149063446
+  },
+  "sig.recall_ti_vs_ngcf.k": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 10
+  },
+  "sig.recall_ti_vs_ngcf.mean_a": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 0.005362361478866332
+  },
+  "sig.recall_ti_vs_ngcf.mean_b": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 0.007241345493772678
+  },
+  "sig.recall_ti_vs_ngcf.n": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 50985
+  },
+  "sig.recall_ti_vs_ngcf.n_dropped": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 0
+  },
+  "sig.recall_ti_vs_ngcf.p_t": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 7.366739090721135e-11
+  },
+  "sig.recall_ti_vs_ngcf.seeds_a": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 5
+  },
+  "sig.recall_ti_vs_ngcf.seeds_b": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 5
+  },
+  "sig.recall_ti_vs_ngcf.t": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": -6.51438103376448
+  },
+  "sig.recall_ti_vs_ngcf.wilcoxon_p": {
+    "source": "sig/recall_ti_vs_ngcf.json",
+    "value": 6.037969069023381e-13
+  },
+  "strata.recall_ti.layers.0-4.metrics.NDCG@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0031519302416812057
+  },
+  "strata.recall_ti.layers.0-4.metrics.NDCG@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0036865505908748896
+  },
+  "strata.recall_ti.layers.0-4.metrics.Recall@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.005117333138387309
+  },
+  "strata.recall_ti.layers.0-4.metrics.Recall@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.007237371152862051
+  },
+  "strata.recall_ti.layers.0-4.n": {
+    "source": "strata/recall_ti.json",
+    "value": 27358
+  },
+  "strata.recall_ti.layers.0-4.train_pairs_median": {
+    "source": "strata/recall_ti.json",
+    "value": 3.0
+  },
+  "strata.recall_ti.layers.10-29.metrics.NDCG@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0028126785212813964
+  },
+  "strata.recall_ti.layers.10-29.metrics.NDCG@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.003024930556018892
+  },
+  "strata.recall_ti.layers.10-29.metrics.Recall@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.004614370468029005
+  },
+  "strata.recall_ti.layers.10-29.metrics.Recall@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0054383651944627555
+  },
+  "strata.recall_ti.layers.10-29.n": {
+    "source": "strata/recall_ti.json",
+    "value": 6068
+  },
+  "strata.recall_ti.layers.10-29.train_pairs_median": {
+    "source": "strata/recall_ti.json",
+    "value": 13.0
+  },
+  "strata.recall_ti.layers.5-9.metrics.NDCG@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.002696321832258542
+  },
+  "strata.recall_ti.layers.5-9.metrics.NDCG@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.00322968587373759
+  },
+  "strata.recall_ti.layers.5-9.metrics.Recall@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.004507141184734254
+  },
+  "strata.recall_ti.layers.5-9.metrics.Recall@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.006555841723249824
+  },
+  "strata.recall_ti.layers.5-9.n": {
+    "source": "strata/recall_ti.json",
+    "value": 17084
+  },
+  "strata.recall_ti.layers.5-9.train_pairs_median": {
+    "source": "strata/recall_ti.json",
+    "value": 6.0
+  },
+  "strata.recall_ti.layers.>=30.metrics.NDCG@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0
+  },
+  "strata.recall_ti.layers.>=30.metrics.NDCG@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0
+  },
+  "strata.recall_ti.layers.>=30.metrics.Recall@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0
+  },
+  "strata.recall_ti.layers.>=30.metrics.Recall@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0
+  },
+  "strata.recall_ti.layers.>=30.n": {
+    "source": "strata/recall_ti.json",
+    "value": 475
+  },
+  "strata.recall_ti.layers.>=30.train_pairs_median": {
+    "source": "strata/recall_ti.json",
+    "value": 39.0
+  },
+  "strata.recall_ti.n": {
+    "source": "strata/recall_ti.json",
+    "value": 50985
+  },
+  "strata.recall_ti.overall.NDCG@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.002929524428780125
+  },
+  "strata.recall_ti.overall.NDCG@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.0034203762507798497
+  },
+  "strata.recall_ti.overall.Recall@10": {
+    "source": "strata/recall_ti.json",
+    "value": 0.004805334902422281
+  },
+  "strata.recall_ti.overall.Recall@20": {
+    "source": "strata/recall_ti.json",
+    "value": 0.006727468863391193
   }
 }

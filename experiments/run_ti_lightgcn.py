@@ -367,12 +367,19 @@ def main() -> int:
     ap.add_argument("--config-path", type=Path, default=CONFIG_PATH)
     ap.add_argument("--no-gpu", action="store_true")
     ap.add_argument("--results-dir", type=Path, default=None)
+    ap.add_argument("--lambda_", type=float, default=None,
+                    help="覆盖配置的时间衰减率（验证集选参时用；默认读 yaml）")
+    ap.add_argument("--exp", type=str, default=None,
+                    help="覆盖结果目录前缀（验证集选参走 ch3_recall/_sens 等独立目录）")
     args = ap.parse_args()
 
     cfg = load_config(args.config_path)
+    if args.lambda_ is not None:
+        cfg["lambda_"] = args.lambda_
     use_gpu = not args.no_gpu
+    exp = args.exp or EXP
 
-    with start_run(EXP, "ti_lightgcn", args.seed,
+    with start_run(exp, "ti_lightgcn", args.seed,
                    config={**cfg, "recbole_config": build_config(cfg, args.seed,
                                                                  args.data_path, use_gpu)},
                    results_dir=args.results_dir) as h:

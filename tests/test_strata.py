@@ -194,3 +194,50 @@ def test_compute_strata_from_files(tmp_path):
     assert result["layers"]["0-4"]["n"] == 1
     assert result["layers"]["10-29"]["n"] == 1
     assert result["overall"]["Recall@10"] == pytest.approx(1.0)  # 两个 rank 都 <= 10
+
+def test_train_id_col_matches_user_id_by_name(tmp_path):
+    """train.parquet 的用户列名不是 user_id 时（processed 用 user_id 字符串列，
+    也有只有 user_idx 的场景）按 --id-col 指定，映射到 per_user 的 user_id。
+
+    本仓库 data/processed/IS/train.parquet 有 user_id（字符串）但 strata 原来
+    硬编码读 user_id 之外的列会报 KeyError；这里锁定按列名取值的行为。
+    """
+    pd.DataFrame({"user_id": ["a", "b"], "rank": [1, 9], "test_item": [1, 2]}).to_parquet(
+        tmp_path / "per_user.parquet"
+    )
+    pd.DataFrame(
+        {"user_id": ["a", "a", "b"], "item_id": ["i1", "i2", "i3"]}
+    ).to_parquet(tmp_path / "train.parquet")
+
+    result = st.compute_strata_from_files(
+        per_user_path=tmp_path / "per_user.parquet",
+        train_path=tmp_path / "train.parquet",
+        ks=(10,),
+        train_id_col="user_id",
+    )
+    assert result["n"] == 2
+    assert result["layers"]["0-4"]["n"] == 2
+
+
+def test_train_id_col_int_idx(tmp_path):
+    """train 只有 user_idx（整数）时，per_user 的 user_id 也必须用同一列名。
+
+    processed/IS/train.parquet 同时有 user_id 和 user_idx，per_user.parquet 的
+    user_id 列是 processed 的 user_idx；按 id 列名对齐即可。
+    """
+    pd.DataFrame({"user_id": [0, 1], "rank": [1, 9]}).to_parquet(
+        tmp_path / "per_user.parquet"
+    )
+    pd.DataFrame(
+        {"user_idx": [0, 0, 1], "item_idx": [10, 11, 12]}
+    ).to_parquet(tmp_path / "train.parquet")
+
+    result = st.compute_strata_from_files(
+        per_user_path=tmp_path / "per_user.parquet",
+        train_path=tmp_path / "train.parquet",
+        ks=(10,),
+        train_id_col="user_idx",
+    )
+    assert result["n"] == 2
+    # u0 有 2 个交互 → 0-4 层；u1 有 1 个 → 也是 0-4 层
+    assert result["layers"]["0-4"]["n"] == 2

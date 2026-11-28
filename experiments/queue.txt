@@ -66,7 +66,7 @@
 # done (seed0 已完成，commit cbb7b88) conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
 
 # S-recall-ablation 重跑（seed0 已完成保留；seed1 因改代码判脏已删）
-conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
+# done (已完成) conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/ablation/no_alpha --alpha-override 1.0
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --exp ch3_recall/ablation/no_time --lambda_ 0.0
 conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/ablation/no_time --lambda_ 0.0

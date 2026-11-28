@@ -44,3 +44,11 @@
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 4
+
+# S-recall-main: TI-LightGCN 重跑（ID 映射修复后，正式 5 seed）
+# 旧 5 run 因 ID 错误作废，见 _archive/v2-dirty-idmap-20261128/
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3
+conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 4

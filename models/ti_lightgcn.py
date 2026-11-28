@@ -206,16 +206,18 @@ if _RECBOLE_AVAILABLE:
             return loss
 
         def _long_tail_reg_loss(self, item_embeddings: torch.Tensor) -> torch.Tensor:
-            """长尾商品正则：约束长尾物品的图嵌入接近语义嵌入。
+            """长尾商品正则（未实现，保留接口）。
 
-            MVP 阶段返回 0（需要 Sentence-BERT 语义嵌入才能实现）。
-            消融实验卡片 S-recall-ablation 再补充实现。
+            2026-11-28 决策：不实现长尾正则（见 docs/decisions.md）。
+            原论文 3.3.4 节已改写为"未采用的设计"，表 3-8 与表 3-10 的相关行已删除。
+            保留此接口是为了让 gamma>0 的旧配置显式报错，而不是静默返回 0 ——
+            静默返回 0 会让"消融 w/o 长尾正则"与"完整模型"跑出完全相同的结果，
+            却看起来像做了实验。
             """
-            # TODO: S-recall-ablation 实现
-            # 1. 加载 item_meta.parquet 的 sentence-bert 嵌入
-            # 2. 投影到 d 维
-            # 3. 找出交互次数 < theta 的长尾物品
-            # 4. 计算 ||e_i - e_i_sem||^2 之和
+            if self.gamma > 0:
+                raise NotImplementedError(
+                    "长尾正则未实现（2026-11-28 决策）。请把 config 的 gamma 设为 0。"
+                )
             return torch.tensor(0.0, device=item_embeddings.device)
 
 else:

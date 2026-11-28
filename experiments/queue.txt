@@ -55,7 +55,7 @@
 
 # S-recall-main: 验证集 λ 粗筛（单 seed，仅看验证集，测试集不读）
 # 目的：确认 λ 取值是否影响结论；选定后须重跑 5 seed（决策见 docs/decisions.md 2026-11-28）
-conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0001 --exp _sens/ti_lambda1e4
-conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0005 --exp _sens/ti_lambda5e4
-conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.005  --exp _sens/ti_lambda5e3
-conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0    --exp _sens/ti_lambda0
+# done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0001 --exp _sens/ti_lambda1e4
+# done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0005 --exp _sens/ti_lambda5e4
+# done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.005  --exp _sens/ti_lambda5e3
+# done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 0 --lambda_ 0.0    --exp _sens/ti_lambda0

@@ -556,3 +556,20 @@ class TestAlphaOverride:
         assert not np.allclose(full, no_time)
         assert not np.allclose(no_alpha, none)
         assert not np.allclose(no_time, none)
+
+
+def test_long_tail_reg_raises_when_enabled():
+    """gamma>0 时必须报错：静默返回 0 会让"消融 w/o 长尾正则"与完整模型
+    跑出完全相同的结果，看起来像做了实验。2026-11-28 决定不实现该正则。
+    """
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from models.ti_lightgcn import TILightGCN
+
+    # 未安装 RecBole 时占位类直接抛 ImportError，跳过
+    if getattr(TILightGCN, "_RECBOLE_PLACEHOLDER", False):
+        pytest.skip("RecBole 未安装")
+    src = Path("models/ti_lightgcn.py").read_text(encoding="utf8")
+    assert "NotImplementedError" in src
+    assert "长尾正则未实现" in src

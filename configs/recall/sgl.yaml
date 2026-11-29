@@ -10,16 +10,16 @@ ssl_weight: 0.05
 tau: 0.2
 train_batch_size: 2048
 eval_batch_size: 4096
-epochs: 200
-stopping_step: 20
-eval_step: 1
+epochs: 400
+stopping_step: 10
+eval_step: 5
 
 learner: adam
 learning_rate: 0.001
-weight_decay: 0.0001
+weight_decay: 0.0        # Adam 的 L2 衰减会把 embedding 压到 0；只用 reg_weight
 reg_weight: 1.0e-4
 
 topk: [10, 20]
 metrics: ["Recall", "NDCG"]
-valid_metric: "Recall@10"
+valid_metric: "NDCG@20"
 seeds: [0, 1, 2, 3, 4]

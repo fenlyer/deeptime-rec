@@ -1,0 +1,10 @@
+{
+  "n_items": 25848,
+  "k": 10,
+  "avg_neighbors": 14.9520272361498,
+  "items_with_zero_neighbors": 0,
+  "long_tail_items": 17037,
+  "long_tail_with_neighbors": 17037,
+  "long_tail_coverage": 1.0,
+  "mean_similarity": 0.709645688533783
+}

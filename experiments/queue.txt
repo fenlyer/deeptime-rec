@@ -103,3 +103,12 @@
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 1 --exp ch3_recall/sens/alpha5_5.0 --alpha5 5.0
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 2 --exp ch3_recall/sens/alpha5_5.0 --alpha5 5.0
 # done conda run -n recbole_env python experiments/run_ti_lightgcn.py --seed 3 --exp ch3_recall/sens/alpha5_5.0 --alpha5 5.0
+
+# S-recall-review: 复核融合(+13.4%)与时刻对齐热度(+16.7%)信号，多种子+测试集
+# done conda run -n recbole_env python experiments/review_fusion_and_popularity.py --seeds 0 1 2 3 4 2>&1 | tee results/ch3_recall/fusion_review/run.log
+
+# S-recall-review v2: 多种子+测试集复核（低磁盘版）
+# done conda run -n recbole_env python -u experiments/review_fusion_and_popularity.py --seeds 0 1 2 3 4 2>&1 | tee results/ch3_recall/fusion_review/run.log
+
+# S-recall-review v3: 修复 v2 bug（val 评估被 shield 吃掉 target；fusion rank 循环 bug）
+# done conda run -n recbole_env python -u experiments/review_fusion_and_popularity.py --seeds 0 1 2 3 4 2>&1 | tee results/ch3_recall/fusion_review/run.log

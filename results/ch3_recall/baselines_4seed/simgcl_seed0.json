@@ -1,0 +1,19 @@
+{
+  "simgcl_seed0": {
+    "model": "simgcl",
+    "seed": 0,
+    "best": {
+      "recall@10": 0.0274,
+      "recall@20": 0.0374,
+      "recall@50": 0.0555,
+      "recall@100": 0.0743,
+      "ndcg@10": 0.0169,
+      "ndcg@20": 0.0194,
+      "ndcg@50": 0.023,
+      "ndcg@100": 0.026,
+      "epoch": 5
+    },
+    "elapsed_s": 517.2,
+    "n_params": 4917440
+  }
+}

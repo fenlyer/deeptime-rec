@@ -1,0 +1,21 @@
+{
+  "ncl_seed0": {
+    "model": "ncl",
+    "seed": 0,
+    "best": {
+      "recall@10": 0.0439,
+      "recall@20": 0.0628,
+      "recall@50": 0.0985,
+      "recall@100": 0.1363,
+      "ndcg@10": 0.0251,
+      "ndcg@20": 0.0298,
+      "ndcg@50": 0.0369,
+      "ndcg@100": 0.043,
+      "epoch": -1,
+      "sec": 3193.8
+    },
+    "elapsed_s": 3193.8,
+    "n_params": 4917440,
+    "best_valid_score": 0.0298
+  }
+}

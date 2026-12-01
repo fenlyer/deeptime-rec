@@ -1,0 +1,19 @@
+{
+  "lightgcn_seed3": {
+    "model": "lightgcn",
+    "seed": 3,
+    "best": {
+      "recall@10": 0.0432,
+      "recall@20": 0.0636,
+      "recall@50": 0.1,
+      "recall@100": 0.1377,
+      "ndcg@10": 0.0246,
+      "ndcg@20": 0.0297,
+      "ndcg@50": 0.0369,
+      "ndcg@100": 0.043,
+      "epoch": 160
+    },
+    "elapsed_s": 3307.9,
+    "n_params": 4917440
+  }
+}

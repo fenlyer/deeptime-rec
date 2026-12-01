@@ -1,0 +1,19 @@
+{
+  "directau_seed2": {
+    "model": "directau",
+    "seed": 2,
+    "best": {
+      "recall@10": 0.0506,
+      "recall@20": 0.0717,
+      "recall@50": 0.108,
+      "recall@100": 0.1465,
+      "ndcg@10": 0.0287,
+      "ndcg@20": 0.034,
+      "ndcg@50": 0.0411,
+      "ndcg@100": 0.0474,
+      "epoch": 25
+    },
+    "elapsed_s": 2346.1,
+    "n_params": 4917440
+  }
+}

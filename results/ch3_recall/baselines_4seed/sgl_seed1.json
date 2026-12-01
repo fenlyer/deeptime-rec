@@ -1,0 +1,19 @@
+{
+  "sgl_seed1": {
+    "model": "sgl",
+    "seed": 1,
+    "best": {
+      "recall@10": 0.0472,
+      "recall@20": 0.0701,
+      "recall@50": 0.1106,
+      "recall@100": 0.153,
+      "ndcg@10": 0.0264,
+      "ndcg@20": 0.0322,
+      "ndcg@50": 0.0402,
+      "ndcg@100": 0.047,
+      "epoch": 50
+    },
+    "elapsed_s": 4119.2,
+    "n_params": 4917440
+  }
+}

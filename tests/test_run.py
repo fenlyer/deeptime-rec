@@ -256,3 +256,56 @@ def test_exception_still_writes_manifest(tmp_path, monkeypatch):
     manifest = json.loads((h.dir / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["stop_reason"] == "failed"
     assert "训练崩了" in manifest.get("error", "")
+
+# --------------------------------------------------------------------------- 回归：2026-12-01
+def test_log_epoch_keeps_columns_aligned(tmp_path, monkeypatch):
+    """不同字段组合追加时，每行列数必须与表头一致（2026-12-01 线上 bug）。
+
+    现场：run_recall_baseline 先写 epoch=-1（只 loss/seconds），再写 epoch=1
+    （多一列 n_eval），最后兜底写 epoch=0（只 loss），同一文件出现 3/4/2 列，
+    下游按列名解析会错位。表头固定后每条记录都必须补齐/丢弃到同一列集合。
+    """
+    monkeypatch.setattr(run_mod, "_is_git_dirty", lambda: (False, []))
+    monkeypatch.setattr(run_mod, "RESULTS_DIR", tmp_path)
+
+    with run_mod.start_run("smoke", "m", 0, {}) as h:
+        h.log_epoch(epoch=-1, loss=0.63, seconds=4.5)
+        h.log_epoch(epoch=1, loss=0.43, seconds=4.2, n_eval=0.0179)
+        h.log_epoch(epoch=0, loss=96.8)
+
+    lines = (h.dir / "train_log.csv").read_text(encoding="utf-8").strip().splitlines()
+    header = lines[0].split(",")
+    assert header == ["epoch", "loss", "seconds", "n_eval"], header
+    for line in lines[1:]:
+        assert len(line.split(",")) == len(header), line
+
+
+def test_git_dirty_ignores_output_dir_changes(monkeypatch):
+    """results/ 下的删除/修改不算 dirty（2026-12-01 线上 bug）。
+
+    现场：清空旧的已跟踪结果后重跑，git 记为 D，整批结果被重定向到 _dirty_。
+    产物目录本就是每次运行的输出，任何状态变化都不该让实验失去正式身份。
+    """
+    fake = "\n".join([
+        " D results/ch3_recall/baselines/bprmf/seed0/metrics.json",
+        " M results/ch3_recall/baselines/summary.csv",
+        "?? results/ch3_recall/baselines/new/seed0/manifest.json",
+        " M experiments/queue.txt",
+    ])
+    monkeypatch.setattr(run_mod, "_git", lambda *a, **k: fake)
+
+    dirty, files = run_mod._is_git_dirty()
+    assert dirty is False, files
+
+
+def test_git_dirty_still_flags_source_changes(monkeypatch):
+    """产物目录豁免不能放宽到源码：改 experiments/*.py 仍然算 dirty。"""
+    fake = "\n".join([
+        " M experiments/run_recall_baseline.py",
+        "?? experiments/new_probe.py",
+    ])
+    monkeypatch.setattr(run_mod, "_git", lambda *a, **k: fake)
+
+    dirty, files = run_mod._is_git_dirty()
+    assert dirty is True
+    assert set(files) == {"experiments/run_recall_baseline.py", "experiments/new_probe.py"}

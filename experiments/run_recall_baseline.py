@@ -387,8 +387,14 @@ def train_and_eval(
     _orig_train_epoch = trainer._train_epoch
 
     def _timed_train_epoch(*args, **kwargs):
+        # fit() 以 _train_epoch(train_data, epoch_idx, loss_func=...) 位置传参，
+        # epoch_idx 在 args[1]；kwargs 路径兜底。槽位在这里就写入真实 epoch，
+        # 不能等 callback_fn —— 它只在评估轮触发（eval_step=5 时第 0 轮不触发），
+        # 否则首个槽位永远没有 epoch，写日志时被兜底成 -1。
+        epoch_idx = args[1] if len(args) > 1 else kwargs.get("epoch_idx")
         # 先占一个槽位，供 loss 包装函数累加批数与样本数
-        epoch_stats.append({"seconds": 0.0, "loss_sum": 0.0, "n_batches": 0})
+        epoch_stats.append({"seconds": 0.0, "loss_sum": 0.0, "n_batches": 0,
+                            "epoch": int(epoch_idx) if epoch_idx is not None else None})
         t0 = time.time()
         raw = _orig_train_epoch(*args, **kwargs)
         dt = time.time() - t0

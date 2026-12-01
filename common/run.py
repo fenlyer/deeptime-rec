@@ -77,6 +77,11 @@ _OUTPUT_PREFIXES = ("results/", "build/", "artifacts/", "figures/", "thesis/gene
 _DIRTY_EXEMPT = ("experiments/queue.txt",)
 
 
+# train_log.csv 的固定列：epoch 永远有；loss/seconds/n_eval 允许为空，
+# 但列必须存在，否则同一文件里列数不一致会让下游 csv 解析错位。
+_TRAIN_LOG_FIELDS = ("epoch", "loss", "seconds", "n_eval")
+
+
 def _is_git_dirty() -> tuple[bool, list[str]]:
     """返回 (是否有未提交改动, 改动文件列表)。
 
@@ -100,7 +105,10 @@ def _is_git_dirty() -> tuple[bool, list[str]]:
         # 一旦不再是单空格就吞掉路径首字符（曾记录成 xperiments/queue.txt）。
         if path in _DIRTY_EXEMPT:
             continue
-        if status == "??" and path.startswith(_OUTPUT_PREFIXES):
+        # 产物目录下的任何改动都不算 dirty：新建（??）、覆盖（M）、删除（D）。
+        # 只豁免 ?? 曾导致「清空旧结果后重跑」被判 dirty —— 已跟踪的结果文件被删，
+        # git 记为 D，整批结果被打上 _dirty_ 前缀而作废（2026-12-01 踩过）。
+        if path.startswith(_OUTPUT_PREFIXES):
             continue
         files.append(path)
     return (len(files) > 0), files
@@ -169,7 +177,12 @@ class RunHandle:
         n_eval: Optional[float] = None,
         **extra: Any,
     ) -> None:
-        """追加一行到 train_log.csv，并把本轮耗时记进 manifest.epoch_seconds。"""
+        """追加一行到 train_log.csv，并把本轮耗时记进 manifest.epoch_seconds。
+
+        表头固定为 epoch,loss,seconds,n_eval（+ extra 排序后的键），不随首行变化。
+        原因：调用方会分多次、（可能）带不同字段追加，用首行 key 当表头会导致
+        列数不一致（曾出现 3 列 / 4 列 / 2 列混在同一文件，CSV 解析错位）。
+        """
         row = {"epoch": epoch}
         if loss is not None:
             row["loss"] = loss
@@ -180,13 +193,24 @@ class RunHandle:
             row["n_eval"] = n_eval
         row.update(extra)
 
-        write_header = not self._log_path.exists()
+        if self._log_path.exists():
+            fieldnames = self._read_log_header()
+        else:
+            fieldnames = list(_TRAIN_LOG_FIELDS) + sorted(extra)
+            with open(self._log_path, "w", newline="", encoding="utf-8") as f:
+                csv.DictWriter(f, fieldnames=fieldnames).writeheader()
+            self._log_header_written = True
+
+        # 补齐缺失列，丢弃表头外的多余列，保证每行列数与表头一致
+        normalized = {k: row.get(k, "") for k in fieldnames}
         with open(self._log_path, "a", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=list(row.keys()))
-            if write_header:
-                writer.writeheader()
-            writer.writerow(row)
-        self._log_header_written = True
+            csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore").writerow(normalized)
+
+    def _read_log_header(self) -> list[str]:
+        """读已有 train_log.csv 的表头（不重写表头）。"""
+        with open(self._log_path, newline="", encoding="utf-8") as f:
+            header = next(csv.reader(f), [])
+        return header or list(_TRAIN_LOG_FIELDS)
 
     def set_best_epoch(self, epoch: int) -> None:
         self.best_epoch = int(epoch)

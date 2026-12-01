@@ -59,6 +59,7 @@ RECBOLE_MODEL = {
     "simgcl": "SimGCL",
     "xsimgcl": "XSimGCL",
     "directau": "DirectAU",
+    "lightgcl": "LightGCL",
 }
 
 EXP = "ch3_recall/baselines"

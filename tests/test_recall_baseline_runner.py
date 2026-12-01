@@ -42,12 +42,12 @@ def test_model_mapping(model_key, recbole_name):
     assert rb.RECBOLE_MODEL[model_key] == recbole_name
 
 
-@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau"])
+@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau", "lightgcl"])
 def test_config_file_exists(model_key):
     assert (CONFIG_DIR / f"{model_key}.yaml").exists(), f"缺 configs/recall/{model_key}.yaml"
 
 
-@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau"])
+@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau", "lightgcl"])
 def test_config_card_alignment(model_key):
     """口径与卡片一致：embedding 64 / batch 2048 / 400 epoch / patience 10 / 5 seed。
 

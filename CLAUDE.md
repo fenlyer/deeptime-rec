@@ -10,6 +10,17 @@
 3. **聚焦当前任务**：只关注 docs/STATUS.md 和 docs/plan/cards/ 中即将执行的 2-3 个 card。更远的 card 即使有明显问题也忽略，不主动报告。
 4. **非必要不修改**：不重构、不优化、不"顺手改进"当前 card 范围外的代码。
 
+## 复核校验
+以下四条为强制项，任一不满足不得启动正式实验（2026-12-01 一次 25-run 重跑因缺这些校验而整批作废后加入）。
+
+1. **新实验脚本先冒烟**：跑 2 epoch 到 `results/_smoke/`，逐项确认
+   - `train_log.csv` 列数与表头一致、epoch 从 0 开始、loss 非常数（log 恒定 = 没学）
+   - `manifest.git_dirty == false`
+   - 结果落在 `results/{exp}/`，不是 `results/_dirty_{exp}/`
+2. **改 configs/、common/、eval/ 后 `make test` 全绿才算完成**。测试红了不许继续跑实验；测试与配置不一致时同步改测试，不许放着红。
+3. **写新模型配置前先 grep 该模型源码的 `config[...]`**，逐项对齐所需字段；不要凭记忆或抄别的模型。Trainer 同理，先看 `fit()`/`evaluate()` 签名。
+4. **文档写"需重跑"时必须同时在 `experiments/queue.txt` 挂上命令**，只写不做视为未完成。
+
 ## 红线
 1. 不修改 data/processed/、data/CHECKSUMS.sha256、docs/预处理口径冻结.md。数据或口径需要变化时停下来问我，由我决定并记入 docs/decisions.md。
 2. 论文中的实验数字只能来自 thesis/generated/numbers.json（由 scripts/make_tables.py 从 results/ 生成），正文用 {{n:key}} 引用。不手写、不估计、不取整美化任何结果数字。

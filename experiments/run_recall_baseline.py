@@ -57,6 +57,8 @@ RECBOLE_MODEL = {
     "lightgcn": "LightGCN",
     "sgl": "SGL",
     "simgcl": "SimGCL",
+    "xsimgcl": "XSimGCL",
+    "directau": "DirectAU",
 }
 
 EXP = "ch3_recall/baselines"
@@ -400,8 +402,12 @@ def train_and_eval(
         dt = time.time() - t0
 
         if isinstance(raw, tuple):
-            total, _ = raw
-            # 多分量损失：total 是逐分量之和的 tuple（SGL/SimGCL 会这样返回）
+            # RecBole 的 _train_epoch 在多分量损失时返回 (总损失, 平均损失)。
+            # 分量个数随模型不同：SGL/SimGCL/XSimGCL 的 calculate_loss 返回 2~3 项，
+            # 故只能取首元素，不能解包成固定长度（2026-12-01 XSimGCL 3 项导致
+            # "too many values to unpack"）。
+            total = raw[0]
+            # total 可能是逐分量之和的 tuple，也可能是标量
             loss_sum = float(sum(total)) if isinstance(total, tuple) else float(total)
         else:
             loss_sum = float(raw)

@@ -35,6 +35,16 @@
 # done conda run -n recbole_env python experiments/run_recall_baseline.py --model simgcl  --seed 2
 # done conda run -n recbole_env python experiments/run_recall_baseline.py --model simgcl  --seed 3
 # done conda run -n recbole_env python experiments/run_recall_baseline.py --model simgcl  --seed 4
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 0
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 1
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 2
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 3
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 4
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 0
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 1
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 2
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 3
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 4
 # done conda run -n recbole_env python experiments/make_baseline_summary.py
 
 # S-recall-main: TI-LightGCN 5 seed 主实验（预计 ~4h）

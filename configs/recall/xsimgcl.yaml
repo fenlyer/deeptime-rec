@@ -1,0 +1,29 @@
+# XSimGCL 召回基线（S-recall-base）
+#
+# 口径与其他基线一致：embedding 64 / batch 2048 / 400 epoch / patience 10 / seed 0-4。
+# 模型超参取 RecBole-GNN 官方默认（properties/model/XSimGCL.yaml）：
+#   n_layers 2 / lambda 0.1 / eps 0.2 / temperature 0.2 / layer_cl 1 / require_pow true
+# 依赖 RecBole-GNN（源码安装，见 environment/recbole.yml）。
+
+embedding_size: 64
+n_layers: 2
+lambda: 0.1
+eps: 0.2
+temperature: 0.2
+layer_cl: 1
+require_pow: true
+train_batch_size: 2048
+eval_batch_size: 4096
+epochs: 400
+stopping_step: 10
+eval_step: 5
+
+learner: adam
+learning_rate: 0.001
+weight_decay: 0.0        # Adam 的 L2 衰减会把 embedding 压到 0；只用 reg_weight
+reg_weight: 1.0e-4
+
+topk: [10, 20]
+metrics: ["Recall", "NDCG"]
+valid_metric: "NDCG@20"
+seeds: [0, 1, 2, 3, 4]

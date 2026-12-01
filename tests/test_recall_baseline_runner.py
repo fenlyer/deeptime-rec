@@ -49,12 +49,18 @@ def test_config_file_exists(model_key):
 
 @pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl"])
 def test_config_card_alignment(model_key):
-    """口径与卡片一致：embedding 64 / batch 2048 / 200 epoch / patience 20 / 5 seed。"""
+    """口径与卡片一致：embedding 64 / batch 2048 / 400 epoch / patience 10 / 5 seed。
+
+    2026-11-29 起 yaml 由 200/20 调整为 400/10（eval_step 1→5），早停按
+    「10 次评估 = 50 epoch」计；本断言须与 configs/recall/*.yaml 同步。
+    """
     cfg = rb.load_model_config(model_key, CONFIG_DIR)
     assert cfg["embedding_size"] == 64
     assert cfg["train_batch_size"] == 2048
-    assert cfg["epochs"] == 200
-    assert cfg["stopping_step"] == 20
+    assert cfg["epochs"] == 400
+    assert cfg["stopping_step"] == 10
+    assert cfg["eval_step"] == 5
+    assert cfg["valid_metric"] == "NDCG@20"
     assert cfg["topk"] == [10, 20]
     assert cfg["metrics"] == ["Recall", "NDCG"]
     assert cfg["seeds"] == [0, 1, 2, 3, 4]
@@ -72,8 +78,8 @@ def test_build_config_freezes_split_and_seed():
     assert d["eval_args"]["group_by"] == "user"
     assert d["metrics"] == ["Recall", "NDCG"]
     assert d["topk"] == [10, 20]
-    assert d["epochs"] == 200
-    assert d["stopping_step"] == 20
+    assert d["epochs"] == 400
+    assert d["stopping_step"] == 10
     assert d["use_gpu"] is False
     assert str(d["data_path"]) == "data/recbole"
     assert "seeds" not in d  # 卡片自己的字段不能泄漏进 RecBole config

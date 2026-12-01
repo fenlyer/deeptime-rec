@@ -42,20 +42,24 @@ def test_model_mapping(model_key, recbole_name):
     assert rb.RECBOLE_MODEL[model_key] == recbole_name
 
 
-@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau", "lightgcl"])
+@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau", "lightgcl", "diffrec"])
 def test_config_file_exists(model_key):
     assert (CONFIG_DIR / f"{model_key}.yaml").exists(), f"缺 configs/recall/{model_key}.yaml"
 
 
-@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau", "lightgcl"])
+@pytest.mark.parametrize("model_key", ["bprmf", "ngcf", "lightgcn", "sgl", "simgcl", "xsimgcl", "directau", "lightgcl", "diffrec"])
 def test_config_card_alignment(model_key):
-    """口径与卡片一致：embedding 64 / batch 2048 / 400 epoch / patience 10 / 5 seed。
+    """口径与卡片一致：batch 2048 / 400 epoch / patience 10 / 5 seed。
 
     2026-11-29 起 yaml 由 200/20 调整为 400/10（eval_step 1→5），早停按
     「10 次评估 = 50 epoch」计；本断言须与 configs/recall/*.yaml 同步。
+
+    embedding_size 例外：DiffRec 的该字段是「时间步嵌入维度」（官方默认 10），
+    与其余模型「用户/物品 embedding 维度 64」语义不同，单独断言。
     """
     cfg = rb.load_model_config(model_key, CONFIG_DIR)
-    assert cfg["embedding_size"] == 64
+    expected_emb = 10 if model_key == "diffrec" else 64
+    assert cfg["embedding_size"] == expected_emb
     assert cfg["train_batch_size"] == 2048
     assert cfg["epochs"] == 400
     assert cfg["stopping_step"] == 10

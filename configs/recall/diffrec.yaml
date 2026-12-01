@@ -1,0 +1,46 @@
+# DiffRec 召回基线（S-recall-base）
+#
+# 口径与其他基线一致：400 epoch / patience 10 / eval_step 5 / seed 0-4 / NDCG@20 早停。
+# 超参取 RecBole 官方默认（properties/model/DiffRec.yaml）：
+#   steps 5 / noise_schedule linear / noise_scale 0.001 / dims_dnn [300] /
+#   embedding_size 10（时间步嵌入）/ mean_type x0 / reweight true
+# 补充项（RecBole 默认 yaml 未列但模型必读）：
+#   norm=False —— 不在 DNN 中做 LayerNorm，保持与原论文一致
+#   time-aware=False —— 不使用 T-DiffRec 的时间加权（本项目无侧信息）
+#   sampling_steps=0 / sampling_noise=False —— 推理用均值，不加噪
+# 注意：DiffRec 是生成式模型，不读 reg_weight / weight_decay 的常规含义；
+#   embedding_size 在此表示「时间步嵌入维度」，不是用户/物品 embedding 维度。
+# 依赖 RecBole 原生（无需 RecBole-GNN）。
+
+noise_schedule: linear
+noise_scale: 0.001
+noise_min: 0.0005
+noise_max: 0.005
+sampling_noise: false
+sampling_steps: 0
+reweight: true
+mean_type: x0
+steps: 5
+history_num_per_term: 10
+beta_fixed: true
+dims_dnn: [300]
+embedding_size: 10
+mlp_act_func: tanh
+time-aware: false
+w_max: 1.0
+w_min: 0.1
+norm: false
+train_batch_size: 2048
+eval_batch_size: 4096
+epochs: 400
+stopping_step: 10
+eval_step: 5
+
+learner: adam
+learning_rate: 0.001
+weight_decay: 0.0
+
+topk: [10, 20]
+metrics: ["Recall", "NDCG"]
+valid_metric: "NDCG@20"
+seeds: [0, 1, 2, 3, 4]

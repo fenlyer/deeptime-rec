@@ -1,0 +1,41 @@
+# RecDCL 召回基线（S-recall-base）
+#
+# RecDCL: Dual Contrastive Learning for Recommendation（WWW'24, THUDM）
+# 实现 vendored 到 models/vendor/recdcl.py（仅去无用依赖，算法未改）。
+# 超参取官方默认（recbole/properties/model/RecDCL.yaml）：
+#   encoder LightGCN / n_layers 2 / a 1 / degree 4 / polyc 1e-7 / poly_coeff 0.2 /
+#   all_bt_coeff 1 / bt_coeff 0.01 / mom_coeff 10 / momentum 0.3
+# 注意：
+#   - 官方默认 embedding_size=2048，那是论文在 Yelp/Amazon 上的设定；
+#     本数据集 2.6 万物品、5 万用户，2048 维会显著拖慢且无必要，
+#     故采用与其余基线一致的 64 维（公平比较，yaml 注明）。
+#   - training_neg_sample_num=0：RecDCL 用 batch 内对比，不采样负例。
+#   - reg_weight 参与损失（官方未在 yaml 列，RecBole 默认 1e-4）。
+
+embedding_size: 64
+encoder: LightGCN
+n_layers: 2
+training_neg_sample_num: 0
+a: 1.0
+degree: 4
+polyc: 1.0e-07
+poly_coeff: 0.2
+all_bt_coeff: 1.0
+bt_coeff: 0.01
+mom_coeff: 10.0
+momentum: 0.3
+train_batch_size: 2048
+eval_batch_size: 4096
+epochs: 400
+stopping_step: 10
+eval_step: 5
+
+learner: adam
+learning_rate: 0.001
+weight_decay: 0.0        # Adam 的 L2 衰减会把 embedding 压到 0；只用 reg_weight
+reg_weight: 1.0e-4
+
+topk: [10, 20]
+metrics: ["Recall", "NDCG"]
+valid_metric: "NDCG@20"
+seeds: [0, 1, 2, 3, 4]

@@ -61,6 +61,7 @@ RECBOLE_MODEL = {
     "directau": "DirectAU",
     "lightgcl": "LightGCL",
     "diffrec": "DiffRec",
+    "recdcl": "RecDCL",
 }
 
 EXP = "ch3_recall/baselines"
@@ -326,13 +327,25 @@ def train_and_eval(
         _gnn_utils = None
 
     # monkey-patch recbole.utils.get_model，让 Config 内部能查到 RecBole-GNN 模型
-    # （SimGCL/SGL/NGCF/LightGCN）。RecBole Config 在 __init__ 时调 recbole.utils.get_model。
+    # （SimGCL/SGL/NGCF/LightGCL）与本仓库 vendored 模型（RecDCL）。
+    # RecBole Config 在 __init__ 时调 recbole.utils.get_model。
     import recbole.utils as _recbole_utils
     _orig_get_model = _recbole_utils.get_model
+
+    # vendored 模型注册表：不在 recbole / recbole_gnn 里的实现
+    def _vendor_model(name):
+        if name == "RecDCL":
+            from models.vendor.recdcl import RecDCL
+            return RecDCL
+        return None
+
     def _patched_get_model(model_name):
         try:
             return _orig_get_model(model_name)
         except ValueError:
+            vendored = _vendor_model(model_name)
+            if vendored is not None:
+                return vendored
             if _gnn_utils is None:
                 raise
             return _gnn_utils.get_model(model_name)

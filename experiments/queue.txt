@@ -183,3 +183,41 @@
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl --seed 3
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl --seed 4
 # done conda run -n recbole_env python experiments/make_baseline_summary.py
+
+# --- MI 跨域验证：5 模型 × 5 seed（2026-12-02）---
+# 选型依据见 docs/decisions.md：MI 商品数 24,587 ≈ IS 的 25,848，评估成本 1.1x IS
+# 结果写 results/ch3_recall/baselines/MI/{model}/seed{n}/
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 0 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 1 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 2 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 3 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 4 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl --seed 0 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl --seed 1 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl --seed 2 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl --seed 3 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl --seed 4 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 0 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 1 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 2 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 3 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 4 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 0 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 1 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 2 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 3 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 4 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 0 --dataset MI
+conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 1 --dataset MI
+python3 -c "pass"  # recdcl skipped (plan A)                                                              
+python3 -c "pass"  # recdcl skipped (plan A)                                                              
+python3 -c "pass"  # recdcl skipped (plan A)                                                              
+
+# --- 第三章消融：通道选择矩阵（5 主模型 × 2 辅助通道 × 8 策略）2026-12-02 ---
+# 用法：脚本一次跑完所有 seed/模型，队列里放一条即可
+# 单 run 实测 548s（lightgcn/seed0），5 模型 × 5 seed 约 3.8 小时
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/ablation_channel_selection.py --seeds 0
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/ablation_channel_selection.py --seeds 1
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/ablation_channel_selection.py --seeds 2
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/ablation_channel_selection.py --seeds 3
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/ablation_channel_selection.py --seeds 4

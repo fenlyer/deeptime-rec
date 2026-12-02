@@ -7022,170 +7022,170 @@
   "recall.baselines.simgcl.NDCG@10.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.009580759385262302
+    "value": 0.01639149592981792
   },
   "recall.baselines.simgcl.NDCG@10.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.009243921497294067,
-      0.009582187030049386,
-      0.009598026194994742,
-      0.009864683442207846,
-      0.009614978761765473
+      0.01597819923927846,
+      0.01673650372086893,
+      0.016504435821247478,
+      0.016616503584897753,
+      0.016121837282796977
     ]
   },
   "recall.baselines.simgcl.NDCG@10.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.00022110166185465314
+    "value": 0.00032632199593751667
   },
   "recall.baselines.simgcl.NDCG@20.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.011205749209049178
+    "value": 0.01991663233353627
   },
   "recall.baselines.simgcl.NDCG@20.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.01089836889740387,
-      0.011251535940193461,
-      0.011284618560692876,
-      0.011360229713575691,
-      0.011233992933379991
+      0.01966882489101454,
+      0.020277815793454154,
+      0.020039967695567377,
+      0.019982919753228825,
+      0.01961363353441646
     ]
   },
   "recall.baselines.simgcl.NDCG@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.0001785086759849389
+    "value": 0.000275352467799138
   },
   "recall.baselines.simgcl.Recall@10.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.01634990683534373
+    "value": 0.029722467392370305
   },
   "recall.baselines.simgcl.Recall@10.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.016122388937922918,
-      0.016553888398548593,
-      0.016220456997156026,
-      0.01651466117485535,
-      0.016338138668235757
+      0.02889085025007355,
+      0.030224575855643816,
+      0.02989114445425125,
+      0.030342257526723548,
+      0.029263508875159362
     ]
   },
   "recall.baselines.simgcl.Recall@10.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.00018534603753931486
+    "value": 0.0006258863040959539
   },
   "recall.baselines.simgcl.Recall@20.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.022818476022359518
+    "value": 0.043734431695596744
   },
   "recall.baselines.simgcl.Recall@20.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.022712562518387762,
-      0.023183289202706677,
-      0.02294792586054722,
-      0.022477199176228303,
-      0.022771403353927626
+      0.04356183191134647,
+      0.04428753554967147,
+      0.04389526331273904,
+      0.04375796802981269,
+      0.04316955967441404
     ]
   },
   "recall.baselines.simgcl.Recall@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.00026445666436297966
+    "value": 0.000412678969457955
   },
   "recall.baselines.simgcl.recbole_ndcg@10.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.00958
+    "value": 0.01638
   },
   "recall.baselines.simgcl.recbole_ndcg@10.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.0092,
-      0.0096,
-      0.0096,
-      0.0099,
-      0.0096
+      0.016,
+      0.0167,
+      0.0165,
+      0.0166,
+      0.0161
     ]
   },
   "recall.baselines.simgcl.recbole_ndcg@10.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.0002489979919597749
+    "value": 0.0003114482300479487
   },
   "recall.baselines.simgcl.recbole_ndcg@20.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.011219999999999999
+    "value": 0.01992
   },
   "recall.baselines.simgcl.recbole_ndcg@20.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.0109,
-      0.0113,
-      0.0113,
-      0.0114,
-      0.0112
+      0.0197,
+      0.0203,
+      0.02,
+      0.02,
+      0.0196
     ]
   },
   "recall.baselines.simgcl.recbole_ndcg@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.00019235384061671342
+    "value": 0.0002774887385102322
   },
   "recall.baselines.simgcl.recbole_recall@10.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.01634
+    "value": 0.029720000000000003
   },
   "recall.baselines.simgcl.recbole_recall@10.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.0161,
-      0.0166,
-      0.0162,
-      0.0165,
-      0.0163
+      0.0289,
+      0.0302,
+      0.0299,
+      0.0303,
+      0.0293
     ]
   },
   "recall.baselines.simgcl.recbole_recall@10.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.00020736441353327772
+    "value": 0.0006016643582596538
   },
   "recall.baselines.simgcl.recbole_recall@20.mean": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.02282
+    "value": 0.04376
   },
   "recall.baselines.simgcl.recbole_recall@20.seeds": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
     "value": [
-      0.0227,
-      0.0232,
-      0.0229,
-      0.0225,
-      0.0228
+      0.0436,
+      0.0443,
+      0.0439,
+      0.0438,
+      0.0432
     ]
   },
   "recall.baselines.simgcl.recbole_recall@20.std": {
     "n_seeds": 5,
     "source": "ch3_recall/baselines/simgcl/seed0/metrics.json",
-    "value": 0.0002588435821108952
+    "value": 0.000403732584763726
   },
   "recall.baselines.xsimgcl.NDCG@10.mean": {
     "n_seeds": 5,

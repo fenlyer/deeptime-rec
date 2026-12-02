@@ -170,3 +170,16 @@
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf --seed 1
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcl --seed 2
 # done conda run -n recbole_env python experiments/make_baseline_summary.py
+
+# --- SimGCL 配置对齐官方默认后的验证跑（seed0；若发散仍需改 .sum() 口径，待用户授权）2026-12-02 ---
+
+
+# --- SimGCL 全 5 seed 重跑（vendored：CL 损失 sum -> mean，对齐 SELFRec 官方）2026-12-02 ---
+# 旧结果归档：_archive/v4-simgcl-oldcfg-20261202/（n_layers3,lambda0.2,sum）
+#              _archive/v5-simgcl-cfgfix-sum-20261202/（n_layers2,lambda0.5,sum）
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl --seed 4
+# done conda run -n recbole_env python experiments/make_baseline_summary.py

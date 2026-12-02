@@ -79,7 +79,8 @@ def load_model_config(model_key: str, config_dir: Path = CONFIG_DIR) -> dict:
 
 
 def build_config(
-    model_key: str, cfg: dict, seed: int, data_path: Path, use_gpu: bool
+    model_key: str, cfg: dict, seed: int, data_path: Path, use_gpu: bool,
+    dataset: str = "IS",
 ) -> dict:
     """把卡片配置翻成 RecBole config_dict（不改源 dict）。
 
@@ -88,7 +89,7 @@ def build_config(
     """
     d = {
         "model": RECBOLE_MODEL[model_key],
-        "dataset": "IS",
+        "dataset": dataset,
         "data_path": str(data_path),
         "benchmark_filename": ["train", "val", "test"],
         # 冻结切分：不做 RecBole 内部切分
@@ -307,6 +308,8 @@ def train_and_eval(
     data_path: Path,
     use_gpu: bool,
     epochs: int | None = None,
+    dataset_name: str = "IS",
+    processed_dir: Path = PROCESSED_DIR,
 ):
     """跑完一个 run，返回 (metrics, per_user, 对账信息)。"""
     import time
@@ -371,11 +374,11 @@ def train_and_eval(
     import recbole.config.configurator as _cfg_mod
     _cfg_mod.get_model = _patched_get_model
 
-    config_dict = build_config(model_key, cfg, seed, data_path, use_gpu)
+    config_dict = build_config(model_key, cfg, seed, data_path, use_gpu, dataset_name)
     if epochs is not None:
         config_dict["epochs"] = int(epochs)
 
-    config = Config(model=config_dict["model"], dataset="IS", config_dict=config_dict)
+    config = Config(model=config_dict["model"], dataset=dataset_name, config_dict=config_dict)
     init_seed(config["seed"], config["reproducibility"])
 
     # 图构建/数据准备耗时：数据集加载 + 模型构造（含加权邻接矩阵与归一化预计算）
@@ -490,7 +493,7 @@ def train_and_eval(
     user_to_col = _token_to_internal(dataset, dataset.uid_field)
     item_to_col = _token_to_internal(dataset, dataset.iid_field)
 
-    conduct = prepare_conduct(PROCESSED_DIR, item_to_col)
+    conduct = prepare_conduct(processed_dir, item_to_col)
     per_user = per_user_from_model(model, test_data, dataset, conduct, user_to_col)
 
     metrics = compute_metrics(per_user)
@@ -565,19 +568,27 @@ def main() -> int:
     ap.add_argument("--no-gpu", action="store_true")
     ap.add_argument("--results-dir", type=Path, default=None,
                     help="覆盖 results/ 根目录（默认 results/；冒烟传 results/_smoke/recall）")
+    ap.add_argument("--dataset", default="IS", choices=["IS", "OP", "TH", "AJ", "MI"],
+                    help="数据集名，默认 IS。非 IS 时结果写到 {EXP}/{dataset}/")
     args = ap.parse_args()
+
+    ds_name = args.dataset
+    proc_dir = REPO_ROOT / "data" / "processed" / ds_name
+    # 非 IS 数据集单独一个 experiment 目录，避免与主实验混淆
+    exp_name = EXP if ds_name == "IS" else f"{EXP}/{ds_name}"
 
     cfg = load_model_config(args.model, args.config_dir)
     use_gpu = not args.no_gpu
 
-    with start_run(EXP, args.model, args.seed,
-                   config={**cfg, "recbole_config": build_config(args.model, cfg, args.seed,
-                                                                 args.data_path, use_gpu)},
+    with start_run(exp_name, args.model, args.seed,
+                   config={**cfg, "recbole_config": build_config(
+                       args.model, cfg, args.seed, args.data_path, use_gpu, ds_name)},
                    results_dir=args.results_dir) as h:
         import time
         t0 = time.time()
         metrics, per_user, info = train_and_eval(
-            args.model, cfg, args.seed, args.data_path, use_gpu, epochs=args.epochs
+            args.model, cfg, args.seed, args.data_path, use_gpu, epochs=args.epochs,
+            dataset_name=ds_name, processed_dir=proc_dir,
         )
         elapsed = time.time() - t0
 
@@ -622,7 +633,7 @@ def main() -> int:
             "item_id_mapped": info["item_id_mapped"],
             "user_num": info["user_num"],
             "item_num": info["item_num"],
-            "dataset": "IS",
+            "dataset": ds_name,
             "data_scope": "train",
         })
 

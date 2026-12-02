@@ -55,7 +55,7 @@ make thesis [AUDIT=1]        # 生成 build/thesis_V9.docx（AUDIT=1 时数字�
 make artifacts V=v1 ...      # 导出原型产物
 
 ## 环境（按实际修改）
-- GPU：AutoDL RTX 4090 24GB，16 vCPU / 60 GB；数据盘 /root/autodl-tmp 50G
+- GPU：**当前实例 RTX 2080 Ti 22GB**（`nvidia-smi` 实测：22528 MiB / driver 595.71.05）；计划换 RTX 4090 24GB（带宽 616→1008 GB/s，全排序评估约提速 1.5–2×）。16 vCPU / 60 GB；数据盘 /root/autodl-tmp 50G
 - AutoDL 镜像：基础镜像 → Miniconda → py310 / Ubuntu 22.04 / CUDA 11.8（不用 PyTorch 基础镜像与社区镜像）；环境装好后存「我的镜像」，后续从它启动
 - AutoDL conda 环境：rec（RecBole）、llm（vLLM）、serve（原型，uv 锁定）
 - 本机 conda 环境：`recbole_env`（Python 3.10.18 / recbole 1.2.1 / torch 2.5.1）对应 AutoDL 的 `rec`；`base`（Python 3.12.2）跑 CPU 侧脚本

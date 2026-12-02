@@ -34,6 +34,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data" / "processed" / "IS"
 OUT_DIR = REPO_ROOT / "data" / "recbole" / "IS"
 
+# 当前导出的数据集名（IS / OP / TH / AJ），由 export_all(dataset=...) 设置
+DATASET = "IS"
+
 
 def aggregate_pairs(df: pd.DataFrame) -> pd.DataFrame:
     """按 (user, item) 对聚合，取最新 timestamp 和最高 rating。
@@ -79,16 +82,29 @@ def export_split(df: pd.DataFrame, split_name: str, out_dir: Path) -> Path:
         "timestamp:float": aggregated["timestamp"].astype(float),
     })
 
-    out_path = out_dir / f"IS.{split_name}.inter"
+    out_path = out_dir / f"{DATASET}.{split_name}.inter"
     out_dir.mkdir(parents=True, exist_ok=True)
     recbole_df.to_csv(out_path, sep="\t", index=False)
 
     return out_path
 
 
-def export_all():
-    """导出全部三个 split。"""
-    print("加载 processed/IS 数据...")
+def export_all(dataset: str = "IS"):
+    """导出全部三个 split。
+
+    参数
+    ----
+    dataset : "IS" / "OP" / "TH" / "AJ"，对应 data/processed/{dataset}/
+    """
+    global DATA_DIR, OUT_DIR, DATASET
+    DATASET = dataset
+    DATA_DIR = REPO_ROOT / "data" / "processed" / dataset
+    OUT_DIR = REPO_ROOT / "data" / "recbole" / dataset
+
+    if not DATA_DIR.is_dir():
+        raise FileNotFoundError(f"找不到 {DATA_DIR}")
+
+    print(f"加载 processed/{dataset} 数据...")
     train = pd.read_parquet(DATA_DIR / "train.parquet")
     val = pd.read_parquet(DATA_DIR / "val.parquet")
     test = pd.read_parquet(DATA_DIR / "test.parquet")
@@ -147,5 +163,7 @@ def export_all():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="导出 RecBole atomic 文件")
-    ap.parse_args()
-    export_all()
+    ap.add_argument("--dataset", default="IS", choices=["IS", "OP", "TH", "AJ", "MI"],
+                    help="processed/ 下的数据集名，默认 IS")
+    args = ap.parse_args()
+    export_all(args.dataset)

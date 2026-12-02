@@ -77,6 +77,10 @@ CATEGORIES = {
     "IS": "Industrial_and_Scientific",
     "TH": "Tools_and_Home_Improvement",
     "OP": "Office_Products",
+    # 2026-12-02 新增：跨域验证。选型依据见 docs/decisions.md：
+    # MI 的商品数 24,587 ≈ IS 的 25,848（0.95×），稀疏度 99.9638% ≈ IS 的 99.9687%，
+    # 全排序评估成本仅 1.1× IS —— 是唯一能与 IS 做「同分布迁移」验证的 Amazon 类目。
+    "MI": "Musical_Instruments",
 }
 
 # AJ（Alibaba IJCAI15）不是 Amazon 数据，格式不同，走单独加载路径

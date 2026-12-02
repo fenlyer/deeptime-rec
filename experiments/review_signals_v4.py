@@ -66,7 +66,7 @@ CKPT = {  # seed -> 基线 run 保存的 best-epoch checkpoint
     3: REPO / "saved" / "SGL-Nov-28-2026_00-49-40.pth",   # seed3 ep104 best=0.0490
     4: REPO / "saved" / "SGL-Nov-28-2026_01-18-46.pth",   # seed4 ep76  best=0.0490
 }
-OUT_DIR = REPO / "results" / "ch3_recall" / "fusion_review" / "v4"
+OUT_DIR = REPO / "results" / "ch3_recall" / "fusion_review" / "v5"
 N_USERS, N_ITEMS = 50985, 25848
 FUSION_W = 0.8
 MOMENT_W = 12
@@ -274,7 +274,10 @@ def run_split(model, loader, dataset, item_to_col, user_to_col, shield, targets,
             out["sgl_pop"].extend(ranks_block(sc, users, msk, targets, g_rank, device=device))
             out["fus"].extend(ranks_block(fus, users, msk, targets, device=device))
             out["fus_pop"].extend(ranks_block(fus, users, msk, targets, g_rank, device=device))
-    return {k: metrics(v) for k, v in out.items()}, {k: len(v) for k, v in out.items()}
+    # rows 也可用于逐用户配对检验：返回 (指标, 行数, 逐用户行)
+    return ({k: metrics(v) for k, v in out.items()},
+            {k: len(v) for k, v in out.items()},
+            out)
 
 
 def main():
@@ -330,12 +333,20 @@ def main():
         user_to_col = _tok2int(ds, ds.uid_field)
         print(f"  ckpt ep{st['epoch']} best_valid={st['best_valid_score']:.4f}", flush=True)
 
-        v_m, v_n = run_split(model, va, ds, item_to_col, user_to_col,
-                             shield_val, val_t, g_rank, S, X)
+        v_m, v_n, v_rows = run_split(model, va, ds, item_to_col, user_to_col,
+                                     shield_val, val_t, g_rank, S, X)
         print(f"  val 完成 ({time.time() - t0:.0f}s) rows={v_n}", flush=True)
-        t_m, t_n = run_split(model, te, ds, item_to_col, user_to_col,
-                             shield_test, test_t, g_rank, S, X)
+        t_m, t_n, t_rows = run_split(model, te, ds, item_to_col, user_to_col,
+                                     shield_test, test_t, g_rank, S, X)
         print(f"  test 完成 ({time.time() - t0:.0f}s) rows={t_n}", flush=True)
+
+        # 逐用户 rank 落盘：供事后 Wilcoxon 配对检验（之前只存聚合指标，无法补 p 值）
+        for split_name, rows_dict in [("val", v_rows), ("test", t_rows)]:
+            for ch, triples in rows_dict.items():
+                if not triples:
+                    continue
+                pd.DataFrame(triples, columns=["user_id", "test_item", "rank"]) \
+                  .to_parquet(sd / f"per_user_{ch}_{split_name}.parquet", index=False)
 
         m = {"eval_epoch": int(st["epoch"]), "elapsed_s": time.time() - t0}
         for k, x in v_m.items():

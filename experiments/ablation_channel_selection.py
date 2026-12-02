@@ -63,6 +63,21 @@ AUX_CHANNELS = ["itemknn", "moment"]
 # 静态加权网格（主模型权重 w，辅助通道 1-w）
 WEIGHT_GRID = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95]
 
+# ---- 三路融合配置 ----
+# 三路 = 主模型 + ItemKNN + 时刻热度。
+# fused = w_main·main + (1-w_main)·[beta·knn + (1-beta)·moment]
+#
+# 设计取舍：三维权重完整网格是 6³=216 组/模型/seed，太贵（实测每多一组 ≈ 0.8s/批，
+# 13 批 × 5 模型 × 5 seed 会把总时长从 3.8h 推到 12h+）。
+# 改为**固定两路实验的最优主模型权重，只扫 beta**：
+#   - w_main 固定 0.8（两路实验中 5 个主模型里 4 个的最优或近优权重）
+#   - beta 从 0 到 1 扫 7 点，画出「第三路贡献」曲线
+#   - beta=1.0 精确退化为「主模型+ItemKNN」，beta=0.0 退化为「主模型+时刻热度」，
+#     这两点与两路实验重合，可直接校验实现一致性
+# 共 7 组；其中 w_main=0.8 与 beta=1.0 的组合已由两路实验算过，可逐位比对。
+TRIPLE_W_MAIN = [0.8]
+TRIPLE_BETA = [0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0]
+
 MODEL_CLASS_NAME = {
     "directau": "DirectAU", "xsimgcl": "XSimGCL", "recdcl": "RecDCL",
     "sgl": "SGL", "lightgcn": "LightGCN", "lightgcl": "LightGCL",
@@ -428,11 +443,14 @@ def main():
                     # 主模型的排名只算一次，两个辅助通道的 RRF/Borda 复用
                     main_rank = _ranks_from_scores(mb)
 
+                    # 预先算好两个辅助通道的归一化打分（两路与三路共用）
+                    aux_norm = {}
                     for aux in AUX_CHANNELS:
                         ab = aux_scores(aux, bundle, pu)
-                        ab_n = renorm(ab)
+                        aux_norm[aux] = renorm(ab)
+                        # 两路：主模型 + 该辅助通道
                         for w in WEIGHT_GRID:
-                            fused = w * mb_n + (1 - w) * ab_n
+                            fused = w * mb_n + (1 - w) * aux_norm[aux]
                             _u, _i, _rk = ranks_block(fused, pu, msk, test_t)
                             rows_acc[f"{aux}|static|{w}"].append(_rk)
                             del fused
@@ -442,7 +460,21 @@ def main():
                         rows_acc[f"{aux}|rrf|"].append(_rk)
                         _u, _i, _rk = ranks_block(borda_fuse([mb, ab], cached), pu, msk, test_t)
                         rows_acc[f"{aux}|borda|"].append(_rk)
-                        del ab, ab_n, aux_rank
+                        del ab, aux_rank
+
+                    # 三路：主模型 + ItemKNN + 时刻热度
+                    # fused = w_main·main + (1-w_main)·(beta·knn + (1-beta)·moment)
+                    knn_n = aux_norm["itemknn"]
+                    mom_n = aux_norm["moment"]
+                    for w_main in TRIPLE_W_MAIN:
+                        for beta in TRIPLE_BETA:
+                            aux_mix = beta * knn_n + (1.0 - beta) * mom_n
+                            fused = w_main * mb_n + (1.0 - w_main) * aux_mix
+                            _u, _i, _rk = ranks_block(fused, pu, msk, test_t)
+                            rows_acc[f"triple|static|{w_main}|{beta}"].append(_rk)
+                            del fused, aux_mix
+                    del aux_norm, knn_n, mom_n
+
                     del main_rank
                     t1_rank = time.time()
                     del mb, mb_n, msk
@@ -458,7 +490,7 @@ def main():
             df_main = _concat_user_item_rank(rows_acc, "main", test_t, batch_users)
             df_main.to_parquet(sd / f"per_user__{model}__main.parquet", index=False)
             summary.append({"seed": seed, "model": model, "channel": "none",
-                            "strategy": "main_only", "w": "", **m_main})
+                            "strategy": "main_only", "w": "", "beta": "", **m_main})
             print(f"  {model:9s} 单独       NDCG@20={m_main['NDCG@20']:.6f}", flush=True)
             del rows_acc["main"]
 
@@ -468,7 +500,7 @@ def main():
                     tag = f"{aux}|static|{w}"
                     m = metrics_from_ranks(np.concatenate(rows_acc[tag]))
                     summary.append({"seed": seed, "model": model, "channel": aux,
-                                    "strategy": "static", "w": w, **m})
+                                    "strategy": "static", "w": w, "beta": "", **m})
                     if w == 0.8:
                         df = _concat_user_item_rank(rows_acc, tag, test_t, batch_users)
                         df.to_parquet(sd / f"per_user__{model}__{aux}_w08.parquet", index=False)
@@ -477,7 +509,7 @@ def main():
                     tag = f"{aux}|{strat}|"
                     m = metrics_from_ranks(np.concatenate(rows_acc[tag]))
                     summary.append({"seed": seed, "model": model, "channel": aux,
-                                    "strategy": strat, "w": "", **m})
+                                    "strategy": strat, "w": "", "beta": "", **m})
                     if strat == "rrf":
                         df = _concat_user_item_rank(rows_acc, tag, test_t, batch_users)
                         df.to_parquet(sd / f"per_user__{model}__{aux}_rrf.parquet", index=False)
@@ -489,6 +521,25 @@ def main():
                         and s["channel"] == aux and s["strategy"] == "rrf"][0]
                 print(f"  {model:9s} +{aux:8s}  static(w=0.8)={st08['NDCG@20']:.6f}"
                       f"  rrf={rrfm['NDCG@20']:.6f}", flush=True)
+
+            # 落盘：三路融合
+            for w_main in TRIPLE_W_MAIN:
+                for beta in TRIPLE_BETA:
+                    tag = f"triple|static|{w_main}|{beta}"
+                    m = metrics_from_ranks(np.concatenate(rows_acc[tag]))
+                    summary.append({"seed": seed, "model": model, "channel": "triple",
+                                    "strategy": "static", "w": w_main, "beta": beta, **m})
+                    # beta=0.5 是「两辅助通道等权」，落 per_user 供配对检验
+                    if beta == 0.5 and w_main == 0.8:
+                        df = _concat_user_item_rank(rows_acc, tag, test_t, batch_users)
+                        df.to_parquet(sd / f"per_user__{model}__triple_w08_b05.parquet", index=False)
+                    del rows_acc[tag]
+            tri_best = max(
+                (s for s in summary if s["seed"] == seed and s["model"] == model
+                 and s["channel"] == "triple"),
+                key=lambda s: s["NDCG@20"])
+            print(f"  {model:9s} 三路最优  w_main={tri_best['w']} beta={tri_best['beta']}"
+                  f"  NDCG@20={tri_best['NDCG@20']:.6f}", flush=True)
 
             del rows_acc
             torch.cuda.empty_cache()

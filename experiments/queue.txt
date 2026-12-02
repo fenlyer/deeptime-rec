@@ -35,16 +35,31 @@
 # done conda run -n recbole_env python experiments/run_recall_baseline.py --model simgcl  --seed 2
 # done conda run -n recbole_env python experiments/run_recall_baseline.py --model simgcl  --seed 3
 # done conda run -n recbole_env python experiments/run_recall_baseline.py --model simgcl  --seed 4
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 0
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 1
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 2
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 3
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 4
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 0
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 1
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 2
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 3
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model xsimgcl --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model directau --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcl --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcl --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcl --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcl --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcl --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model diffrec --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model diffrec --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model diffrec --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model diffrec --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model diffrec --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 4
 # done conda run -n recbole_env python experiments/make_baseline_summary.py
 
 # S-recall-main: TI-LightGCN 5 seed 主实验（预计 ~4h）
@@ -124,29 +139,34 @@ conda run -n recbole_env python -u experiments/run_recall_baseline.py --model di
 # done conda run -n recbole_env python -u experiments/review_fusion_and_popularity.py --seeds 0 1 2 3 4 2>&1 | tee results/ch3_recall/fusion_review/run.log
 
 # S-recall-baseline-rerun: 25 run 重跑（weight_decay=0.0 修正后首次真实执行）
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 0
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 1
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 2
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 3
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 4
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 0
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 1
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 2
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 3
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 4
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 0
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 1
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 2
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 3
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 4
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 0
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 1
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 2
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 3
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 4
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 0
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 1
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 2
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 3
-conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 4
-conda run -n recbole_env python experiments/make_baseline_summary.py
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model bprmf   --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf    --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcn --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model sgl       --seed 4
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 0
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 2
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 3
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model simgcl    --seed 4
+# done conda run -n recbole_env python experiments/make_baseline_summary.py
+
+# --- 补跑：ngcf seed1 / lightgcl seed2 曾被判 git dirty，结果落在 _dirty_ch3_recall/，按口径不可用（2026-12-02）---
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model ngcf --seed 1
+# done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model lightgcl --seed 2
+# done conda run -n recbole_env python experiments/make_baseline_summary.py

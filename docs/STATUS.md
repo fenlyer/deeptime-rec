@@ -1,11 +1,11 @@
 # STATUS
 
-当前周：W2（11/27–12/3） 本周关口：G2
-最后更新：2026-11-28
+当前周：W3（12/4–12/10） 本周关口：G3
+最后更新：2026-12-02
 
 ## 进行中
 
-- S-recall-main（TI-LightGCN）：下一步
+- 第三章算法创新方案定稿：待从「多路召回融合」等候选方案中选定，见 `docs/todo/algorithm_innovation_decision_20261202.md`
 
 ## 已完成（卡片 ID｜commit｜日期）
 
@@ -26,11 +26,13 @@
 - S-recall-base（代码部分）｜runner 与配置完成、CPU 冒烟通过：experiments/run_recall_baseline.py、configs/recall/{bprmf,ngcf,lightgcn,sgl,simgcl}.yaml、experiments/make_baseline_summary.py、tests/test_recall_baseline_runner.py（29 个测试）；queue.txt 已挂 25 run + summary；autodl/S-recall-base.md 操作步骤；修复 common/run.py 的 manifest extra 覆盖 bug（+测试）。冒烟 BPR/seed0/2epoch 跑通，50985 用户全覆盖，604s→78s（按批算 + eval_batch_size 调整）｜2026-11-27
 - S-recall-base（正式 25 run）｜25 个 run 全部完成（5 模型 × 5 seed），summary.csv 已生成；G1-6 解除｜c9026d6｜2026-11-27
 - S-recall-base R1-R2（训练过程数据补全）｜runner 增加 per-epoch 计时/验证值/峰值显存/图构建耗时记录；旧结果归档至 `_archive/v1-20261127/`；25 run 重跑完成，D1-D4 数据齐全（train_log 四列、epoch_seconds、peak_memory_mb、build_seconds）。准确率与 archive 有微小差异（<10% 相对变化，论文结论不变），接受为新基线｜2dec68d｜2026-11-28
+- S-recall-base 扩展（10 模型 × 5 seed）｜新增 XSimGCL / DirectAU / LightGCL / DiffRec / RecDCL 五个基线，全部 5 seed 完成。补跑 NGCF/seed1、LightGCL/seed2（曾因工作区脏落入 `_dirty_`）。修复 3 个基础设施 bug：train_log 列错位、`_dirty_` 误判、XSimGCL 三元组解包。numbers.json 重生成（2372 个数字），主要修正 BPR +926% / NGCF +275% / LightGCN +421%（旧值受 weight_decay bug 压制）｜9db245f, 9e87496｜2026-12-02
+- S-recall-base SimGCL 修复｜定位到 RecBole-GNN 移植版 SimGCL 的 `calculate_cl_loss` 用了 `.sum()`（官方 SELFRec 用 `.mean()`），与其继承的 BPR(mean) 量纲失配，实测 CL/BPR 梯度比 308 万倍，训练发散（验证 NDCG@20 单调降 35%，最终 0.0112 垫底）。vendored 修正为 `.mean()`；5 seed 重跑 NDCG@20=0.019917（+78%），排名 10/10 → 7/10，与 LightGCN 持平。新增 9 项测试（含梯度比护栏），全量 211 passed。核实 SGL 虽同样用 `.sum()` 但 BPR 也是 sum，量纲一致、训练正常，不改不重跑。详见 `docs/experiment_log_20261202_simgcl_fix.md`｜3a9846c, b86ff87｜2026-12-02
 
 ## 阻塞与待决定
 
-- （无）G1 七条全部通过，进入 W2。
+- （无）
 
-## 接下来（W2）
+## 接下来
 
-- S-recall-main：TI-LightGCN 实现与训练
+- 第三章算法创新方案定稿（多路召回融合 vs 其他，见 `docs/todo/algorithm_innovation_decision_20261202.md`）

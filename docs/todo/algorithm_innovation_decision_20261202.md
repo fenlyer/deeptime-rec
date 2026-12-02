@@ -254,7 +254,13 @@
 | NGCF | seed 1 | `manifest.git_dirty == true`，结果被重定向到 `_dirty_ch3_recall/` |
 | LightGCL | seed 2 | 同上 |
 
-补跑命令已挂 `experiments/queue.txt`（CLAUDE.md 复核校验第 4 条）。补跑完成后 NGCF / LightGCL 各 5/5。
+补跑命令已挂 `experiments/queue.txt`（CLAUDE.md 复核校验第 4 条）。
+
+**补跑过程记录（2026-12-02 08:30–09:10）**：
+
+- NGCF/seed1：08:30 启动 → 08:42 完成，`git_dirty=False` ✅，NDCG@20 = 0.018574。
+- LightGCL/seed2：第一次补跑（08:42 启动）**再次被判 dirty** —— 原因是补跑期间我编辑了本报告文件，工作区变脏。已终止该 run。提交文档后于 08:47 重启，这次 `RunHandle` 创建时工作区干净，写入正式目录。
+- 教训已写入 `CLAUDE.md` 运行规范：队列运行期间不许改动任何 git 追踪的文件；已启动的 run 不受之后改动影响，受影响的是尚未启动的后续 run。
 
 ### 7.2 测试集 NDCG@20 最终排名（5 seed，补跑前）
 

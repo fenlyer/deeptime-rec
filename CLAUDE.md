@@ -33,6 +33,10 @@
 ## 运行规范
 - 每次训练或评估都经 common/run.py 记录到 results/{exp}/{model}/seed{n}/：metrics.json、per_user.parquet、config.yaml、train_log.csv、manifest.json。
 - 工作区有未提交改动时不启动正式实验；smoke 实验放 results/_smoke/。
+- **队列运行期间不许改动任何 git 追踪的文件**（含 docs/、CLAUDE.md、源码）。`common/run.py` 在**每个 run 启动时**判定一次 `git_dirty`（`RunHandle` 建立后不再复查）；判定为脏则该 run 整批产物落进 `results/_dirty_{exp}/`，不会被 `make_tables` 采集，等于白跑。
+  - 已启动的 run 不受之后改动影响；受影响的是**尚未启动**的后续 run。
+  - 要改文档/源码：等队列跑完再改，或先 `pkill` 队列、改完、commit 干净后重挂队列。
+  - 后果已知：2026-12-02 补跑 LightGCL/seed2 时因编辑 docs/todo/ 报告被判定 dirty，白跑一轮。
 - 预计超过 10 分钟的任务：写成脚本，追加到 experiments/queue.txt，由 queue.sh 在 tmux 后台执行；告诉我日志路径，不在会话里等待。
 - 只用训练集建图、训练、生成 User Memory。原型演示版例外，manifest 中 data_scope 必须写 full_history。
 - seed 取 0–4；主结果 5 个 seed，敏感性与跨域 3 个 seed。

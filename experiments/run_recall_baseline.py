@@ -332,14 +332,31 @@ def train_and_eval(
     import recbole.utils as _recbole_utils
     _orig_get_model = _recbole_utils.get_model
 
-    # vendored 模型注册表：不在 recbole / recbole_gnn 里的实现
+    # vendored 模型注册表：不在 recbole / recbole_gnn 里的实现，
+    # 或需要修正上游实现缺陷的模型。
+    #   - RecDCL：两个上游都没有，只能走 vendor
+    #   - SimGCL：上游 recbole_gnn 有，但 InfoNCE 归约写成 .sum() 导致训练发散，
+    #             vendor 版必须**优先于上游**，不能只在 ValueError 时兜底。
     def _vendor_model(name):
         if name == "RecDCL":
             from models.vendor.recdcl import RecDCL
             return RecDCL
+        if name == "SimGCL":
+            # 上游把 InfoNCE 归约写成 .sum()，与继承来的 BPR(mean) 量纲失配，
+            # 致 CL/BPR 梯度比 3.08e6、训练发散。vendored 版改为 .mean()，
+            # 对齐原论文官方代码 SELFRec。详见 models/vendor/simgcl.py 文件头。
+            from models.vendor.simgcl import SimGCL
+            return SimGCL
         return None
 
+    # 必须优先于上游的模型：上游存在但实现有缺陷，需覆盖
+    _OVERRIDE_UPSTREAM = {"SimGCL"}
+
     def _patched_get_model(model_name):
+        if model_name in _OVERRIDE_UPSTREAM:
+            vendored = _vendor_model(model_name)
+            if vendored is not None:
+                return vendored
         try:
             return _orig_get_model(model_name)
         except ValueError:

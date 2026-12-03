@@ -1,11 +1,11 @@
 # STATUS
 
 当前周：W3（12/4–12/10） 本周关口：G3
-最后更新：2026-12-02
+最后更新：2026-12-03
 
 ## 进行中
 
-- 第三章算法创新方案定稿：待从「多路召回融合」等候选方案中选定，见 `docs/todo/algorithm_innovation_decision_20261202.md`
+- 第四章多尺度时间注意力：待实现（基于已验证的 Temporal-DIN +0.76% AUC）
 
 ## 已完成（卡片 ID｜commit｜日期）
 
@@ -28,6 +28,8 @@
 - S-recall-base R1-R2（训练过程数据补全）｜runner 增加 per-epoch 计时/验证值/峰值显存/图构建耗时记录；旧结果归档至 `_archive/v1-20261127/`；25 run 重跑完成，D1-D4 数据齐全（train_log 四列、epoch_seconds、peak_memory_mb、build_seconds）。准确率与 archive 有微小差异（<10% 相对变化，论文结论不变），接受为新基线｜2dec68d｜2026-11-28
 - S-recall-base 扩展（10 模型 × 5 seed）｜新增 XSimGCL / DirectAU / LightGCL / DiffRec / RecDCL 五个基线，全部 5 seed 完成。补跑 NGCF/seed1、LightGCL/seed2（曾因工作区脏落入 `_dirty_`）。修复 3 个基础设施 bug：train_log 列错位、`_dirty_` 误判、XSimGCL 三元组解包。numbers.json 重生成（2372 个数字），主要修正 BPR +926% / NGCF +275% / LightGCN +421%（旧值受 weight_decay bug 压制）｜9db245f, 9e87496｜2026-12-02
 - S-recall-base SimGCL 修复｜定位到 RecBole-GNN 移植版 SimGCL 的 `calculate_cl_loss` 用了 `.sum()`（官方 SELFRec 用 `.mean()`），与其继承的 BPR(mean) 量纲失配，实测 CL/BPR 梯度比 308 万倍，训练发散（验证 NDCG@20 单调降 35%，最终 0.0112 垫底）。vendored 修正为 `.mean()`；5 seed 重跑 NDCG@20=0.019917（+78%），排名 10/10 → 7/10，与 LightGCN 持平。新增 9 项测试（含梯度比护栏），全量 211 passed。核实 SGL 虽同样用 `.sum()` 但 BPR 也是 sum，量纲一致、训练正常，不改不重跑。详见 `docs/experiment_log_20261202_simgcl_fix.md`｜3a9846c, b86ff87｜2026-12-02
+- S-recall-cross 完成｜MI 跨域 22 run 全部完成（LightGCN 4 + SGL 5 + DirectAU 5 + XSimGCL 5 + RecDCL 2，按方案 A 减 seed）。MI 上所有模型 NDCG@20 比 IS 高 39–56%（SGL 0.0326 vs 0.0216），但需注意 MI 候选数仅少 5%，指标差异主要来自交互结构而非候选规模｜e4d8afb｜2026-12-03
+- S-recall-ablation 完成｜通道选择矩阵（5 主模型 × 2 辅助通道 × 8 融合策略 + 三路 beta 扫描）× 验证集/测试集双评估 × 5 seed。**核心结论：RecDCL+ItemKNN 在验证集与测试集上均为最优（val 0.0384 / test 0.0245），优于原 SGL 方案（0.0232）**；配对检验 p=3.65e-79（w=0.8）/ 6.73e-20（RRF）。据此将融合主模型改为 RecDCL，记入 decisions.md。详见 `docs/experiment_log_20261203_ablation.md`｜见 decisions｜2026-12-03
 
 ## 阻塞与待决定
 

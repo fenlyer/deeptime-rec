@@ -54,6 +54,36 @@ from recbole.config import Config  # noqa: E402
 from recbole.utils import init_seed  # noqa: E402
 from recbole_gnn.utils import create_dataset, data_preparation  # noqa: E402
 
+# ---- vendored 模型注册（RecDCL 不在 recbole / recbole_gnn 里）----
+try:
+    from recbole_gnn.utils import get_model as _gnn_get_model
+except Exception:
+    _gnn_get_model = None
+
+def _vendor_model(name):
+    if name == "RecDCL":
+        from models.vendor.recdcl import RecDCL
+        return RecDCL
+    if name == "SimGCL":
+        from models.vendor.simgcl import SimGCL
+        return SimGCL
+    return None
+
+_orig_get_model = _ru.get_model
+def _patched_get_model(model_name):
+    vendored = _vendor_model(model_name)
+    if vendored is not None:
+        return vendored
+    try:
+        return _orig_get_model(model_name)
+    except ValueError:
+        if _gnn_get_model is None:
+            raise
+        return _gnn_get_model(model_name)
+
+_ru.get_model = _patched_get_model
+_cm.get_model = _patched_get_model
+
 D = REPO / "data" / "processed" / "IS"
 OUT_DIR = REPO / "results" / "ch3_recall" / "ablation_v2"
 N_USERS, N_ITEMS = 50985, 25848
@@ -359,14 +389,27 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
     ap.add_argument("--models", nargs="+", default=MAIN_MODELS)
+    ap.add_argument("--split", choices=["test", "val"], default="test",
+                    help="评估集。test=最终评估（默认）；val=用于选主模型/选权重，"
+                         "结果写到 ablation_v2_val/，不与测试集结果混用。")
     args = ap.parse_args()
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-
     train, val, test = load_splits()
-    shield_test = build_shield([train, val])       # 测试集屏蔽 训练∩验证
-    test_t = targets_by_user(test)
+
+    # 评估集选择：val 用于「选主模型/选超参」，test 用于「最终报告」。
+    # 两者产物分目录存放，避免混淆（CLAUDE.md 红线 4）。
+    if args.split == "val":
+        out_dir = OUT_DIR.parent / (OUT_DIR.name + "_val")
+        shield_eval = build_shield([train])            # 验证集屏蔽：只用训练集
+        eval_targets = targets_by_user(val)
+    else:
+        out_dir = OUT_DIR
+        shield_eval = build_shield([train, val])       # 测试集屏蔽：训练∩验证
+        eval_targets = targets_by_user(test)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"评估集 = {args.split}  →  {out_dir}", flush=True)
+
     users_all = np.arange(N_USERS, dtype=np.int64)
 
     print("构造辅助通道…", flush=True)
@@ -379,8 +422,8 @@ def main():
         for lo in range(0, N_USERS, 4096):
             pu = users_all[lo:lo + 4096]
             sc = aux_scores(ch, bundle, pu)
-            msk = shield_mask_for(shield_test, pu)
-            _u, _i, _rk = ranks_block(sc, pu, msk, test_t)
+            msk = shield_mask_for(shield_eval, pu)
+            _u, _i, _rk = ranks_block(sc, pu, msk, eval_targets)
             rr.append(_rk)
             del sc, msk
         m = metrics_from_ranks(np.concatenate(rr))
@@ -393,7 +436,7 @@ def main():
     summary = []
     for seed in args.seeds:
         print(f"\n=== seed {seed} ===", flush=True)
-        sd = OUT_DIR / f"seed{seed}"
+        sd = out_dir / f"seed{seed}"
         sd.mkdir(parents=True, exist_ok=True)
 
         for model in args.models:
@@ -435,9 +478,9 @@ def main():
                     batch_users.append(pu)
                     del out, user_df
 
-                    msk = shield_mask_for(shield_test, pu)
+                    msk = shield_mask_for(shield_eval, pu)
                     t0_rank = time.time()
-                    _u, _i, _rk = ranks_block(mb, pu, msk, test_t)
+                    _u, _i, _rk = ranks_block(mb, pu, msk, eval_targets)
                     rows_acc["main"].append(_rk)
                     mb_n = renorm(mb)
                     # 主模型的排名只算一次，两个辅助通道的 RRF/Borda 复用
@@ -451,14 +494,14 @@ def main():
                         # 两路：主模型 + 该辅助通道
                         for w in WEIGHT_GRID:
                             fused = w * mb_n + (1 - w) * aux_norm[aux]
-                            _u, _i, _rk = ranks_block(fused, pu, msk, test_t)
+                            _u, _i, _rk = ranks_block(fused, pu, msk, eval_targets)
                             rows_acc[f"{aux}|static|{w}"].append(_rk)
                             del fused
                         aux_rank = _ranks_from_scores(ab)
                         cached = [main_rank, aux_rank]
-                        _u, _i, _rk = ranks_block(rrf_fuse([mb, ab], cached), pu, msk, test_t)
+                        _u, _i, _rk = ranks_block(rrf_fuse([mb, ab], cached), pu, msk, eval_targets)
                         rows_acc[f"{aux}|rrf|"].append(_rk)
-                        _u, _i, _rk = ranks_block(borda_fuse([mb, ab], cached), pu, msk, test_t)
+                        _u, _i, _rk = ranks_block(borda_fuse([mb, ab], cached), pu, msk, eval_targets)
                         rows_acc[f"{aux}|borda|"].append(_rk)
                         del ab, aux_rank
 
@@ -470,7 +513,7 @@ def main():
                         for beta in TRIPLE_BETA:
                             aux_mix = beta * knn_n + (1.0 - beta) * mom_n
                             fused = w_main * mb_n + (1.0 - w_main) * aux_mix
-                            _u, _i, _rk = ranks_block(fused, pu, msk, test_t)
+                            _u, _i, _rk = ranks_block(fused, pu, msk, eval_targets)
                             rows_acc[f"triple|static|{w_main}|{beta}"].append(_rk)
                             del fused, aux_mix
                     del aux_norm, knn_n, mom_n
@@ -487,7 +530,7 @@ def main():
 
             # 落盘：主模型单独
             m_main = metrics_from_ranks(np.concatenate(rows_acc["main"]))
-            df_main = _concat_user_item_rank(rows_acc, "main", test_t, batch_users)
+            df_main = _concat_user_item_rank(rows_acc, "main", eval_targets, batch_users)
             df_main.to_parquet(sd / f"per_user__{model}__main.parquet", index=False)
             summary.append({"seed": seed, "model": model, "channel": "none",
                             "strategy": "main_only", "w": "", "beta": "", **m_main})
@@ -502,7 +545,7 @@ def main():
                     summary.append({"seed": seed, "model": model, "channel": aux,
                                     "strategy": "static", "w": w, "beta": "", **m})
                     if w == 0.8:
-                        df = _concat_user_item_rank(rows_acc, tag, test_t, batch_users)
+                        df = _concat_user_item_rank(rows_acc, tag, eval_targets, batch_users)
                         df.to_parquet(sd / f"per_user__{model}__{aux}_w08.parquet", index=False)
                     del rows_acc[tag]
                 for strat in ("rrf", "borda"):
@@ -511,7 +554,7 @@ def main():
                     summary.append({"seed": seed, "model": model, "channel": aux,
                                     "strategy": strat, "w": "", "beta": "", **m})
                     if strat == "rrf":
-                        df = _concat_user_item_rank(rows_acc, tag, test_t, batch_users)
+                        df = _concat_user_item_rank(rows_acc, tag, eval_targets, batch_users)
                         df.to_parquet(sd / f"per_user__{model}__{aux}_rrf.parquet", index=False)
                     del rows_acc[tag]
 
@@ -531,7 +574,7 @@ def main():
                                     "strategy": "static", "w": w_main, "beta": beta, **m})
                     # beta=0.5 是「两辅助通道等权」，落 per_user 供配对检验
                     if beta == 0.5 and w_main == 0.8:
-                        df = _concat_user_item_rank(rows_acc, tag, test_t, batch_users)
+                        df = _concat_user_item_rank(rows_acc, tag, eval_targets, batch_users)
                         df.to_parquet(sd / f"per_user__{model}__triple_w08_b05.parquet", index=False)
                     del rows_acc[tag]
             tri_best = max(
@@ -548,9 +591,9 @@ def main():
         pd.DataFrame([s for s in summary if s["seed"] == seed]).to_csv(
             sd / "summary.csv", index=False)
 
-    # 全量汇总
+    # 全量汇总（写到当前 split 的目录，而不是全局 OUT_DIR —— 否则 val 会覆盖 test）
     all_df = pd.DataFrame(summary)
-    all_df.to_csv(OUT_DIR / "summary.csv", index=False)
+    all_df.to_csv(out_dir / "summary.csv", index=False)
 
     print("\n" + "=" * 78)
     print("跨 seed 汇总（NDCG@20，均值）")

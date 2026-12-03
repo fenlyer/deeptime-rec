@@ -1,0 +1,55 @@
+{
+  "exp": "ch3_recall/baselines/MI",
+  "model": "lightgcn",
+  "seed": 0,
+  "git_commit": "9373631f06954bebd18ae64c65e194dae8b25650",
+  "git_dirty": true,
+  "git_dirty_files": [
+    "CLAUDE.md",
+    "data/prepare_data.py",
+    "docs/decisions.md",
+    "experiments/review_signals_v4.py",
+    "experiments/run_recall_baseline.py",
+    "scripts/export_recbole.py",
+    "data/recbole/MI/",
+    "data/recbole/OP/",
+    "scripts/download_amazon_categories.sh"
+  ],
+  "git_tags": [],
+  "command": "run_recall_baseline.py --model lightgcn --seed 0 --epochs 3 --dataset MI --results-dir results/_smoke/mi",
+  "started_at": "2026-12-02T13:19:41.553646+08:00",
+  "ended_at": "2026-12-02T13:20:29.843430+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 2080 Ti",
+    "total_memory_mb": 22001.2,
+    "peak_memory_mb": 289.2
+  },
+  "epoch_seconds": [
+    6.004787445068359,
+    5.72344708442688,
+    5.765831708908081
+  ],
+  "best_epoch": 2,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null,
+  "elapsed_s": 46.4,
+  "epochs": 3,
+  "recbole_metrics": {
+    "recbole_recall@10": 0.0279,
+    "recbole_recall@20": 0.0423,
+    "recbole_ndcg@10": 0.0142,
+    "recbole_ndcg@20": 0.0178
+  },
+  "best_valid_score": 0.0207,
+  "build_seconds": 7.73,
+  "fit_seconds": 19.17,
+  "peak_memory_mb": 289.19873046875,
+  "n_params": 5249792,
+  "n_epochs_logged": 3,
+  "user_id_mapped": 57439,
+  "item_id_mapped": 24587,
+  "user_num": 57440,
+  "item_num": 24588,
+  "dataset": "MI"
+}

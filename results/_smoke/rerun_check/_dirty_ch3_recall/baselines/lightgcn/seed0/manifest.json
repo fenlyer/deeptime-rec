@@ -1,0 +1,48 @@
+{
+  "exp": "ch3_recall/baselines",
+  "model": "lightgcn",
+  "seed": 0,
+  "git_commit": "a6d40ca5b2b539fe4871b7064a2ffc5b071419fd",
+  "git_dirty": true,
+  "git_dirty_files": [
+    "common/run.py",
+    "experiments/run_recall_baseline.py",
+    "tests/test_recall_baseline_runner.py",
+    "tests/test_run.py"
+  ],
+  "git_tags": [],
+  "command": "run_recall_baseline.py --model lightgcn --seed 0 --epochs 2 --no-gpu --results-dir results/_smoke/rerun_check",
+  "started_at": "2026-12-01T09:32:24.610289+08:00",
+  "ended_at": "2026-12-01T09:33:02.351826+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 2080 Ti",
+    "total_memory_mb": 22001.2
+  },
+  "epoch_seconds": [
+    4.531835556030273,
+    4.192479372024536
+  ],
+  "best_epoch": 1,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null,
+  "elapsed_s": 35.6,
+  "epochs": 2,
+  "recbole_metrics": {
+    "recbole_recall@10": 0.0249,
+    "recbole_recall@20": 0.0366,
+    "recbole_ndcg@10": 0.0127,
+    "recbole_ndcg@20": 0.0156
+  },
+  "best_valid_score": 0.0179,
+  "build_seconds": 7.15,
+  "fit_seconds": 10.23,
+  "peak_memory_mb": null,
+  "n_params": 4917440,
+  "n_epochs_logged": 2,
+  "user_id_mapped": 50985,
+  "item_id_mapped": 25848,
+  "user_num": 50986,
+  "item_num": 25849,
+  "dataset": "IS"
+}

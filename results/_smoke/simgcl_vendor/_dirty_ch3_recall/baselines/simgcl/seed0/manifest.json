@@ -1,0 +1,52 @@
+{
+  "exp": "ch3_recall/baselines",
+  "model": "simgcl",
+  "seed": 0,
+  "git_commit": "c6b785b3c2804e0bed232a21f079930058c8f0b4",
+  "git_dirty": true,
+  "git_dirty_files": [
+    "experiments/run_recall_baseline.py",
+    "models/vendor/simgcl.py",
+    "tests/test_vendor_simgcl.py"
+  ],
+  "git_tags": [],
+  "command": "run_recall_baseline.py --model simgcl --seed 0 --epochs 6 --results-dir results/_smoke/simgcl_vendor",
+  "started_at": "2026-12-02T10:48:07.144305+08:00",
+  "ended_at": "2026-12-02T10:49:04.502510+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 2080 Ti",
+    "total_memory_mb": 22001.2,
+    "peak_memory_mb": 523.0
+  },
+  "epoch_seconds": [
+    5.4764955043792725,
+    5.122669219970703,
+    5.122577428817749,
+    5.107898235321045,
+    5.122743129730225,
+    5.1754913330078125
+  ],
+  "best_epoch": 4,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null,
+  "elapsed_s": 55.4,
+  "epochs": 6,
+  "recbole_metrics": {
+    "recbole_recall@10": 0.0226,
+    "recbole_recall@20": 0.0319,
+    "recbole_ndcg@10": 0.0128,
+    "recbole_ndcg@20": 0.0151
+  },
+  "best_valid_score": 0.0244,
+  "build_seconds": 4.16,
+  "fit_seconds": 32.34,
+  "peak_memory_mb": 523.0107421875,
+  "n_params": 4917440,
+  "n_epochs_logged": 6,
+  "user_id_mapped": 50985,
+  "item_id_mapped": 25848,
+  "user_num": 50986,
+  "item_num": 25849,
+  "dataset": "IS"
+}

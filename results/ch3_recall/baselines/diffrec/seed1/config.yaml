@@ -1,0 +1,95 @@
+noise_schedule: linear
+noise_scale: 0.001
+noise_min: 0.0005
+noise_max: 0.005
+sampling_noise: false
+sampling_steps: 0
+reweight: true
+mean_type: x0
+steps: 5
+history_num_per_term: 10
+beta_fixed: true
+dims_dnn: &id003
+- 300
+embedding_size: 10
+mlp_act_func: tanh
+time-aware: false
+w_max: 1.0
+w_min: 0.1
+norm: false
+train_batch_size: 2048
+eval_batch_size: 4096
+epochs: 400
+stopping_step: 10
+eval_step: 5
+learner: adam
+learning_rate: 0.001
+weight_decay: 0.0
+topk: &id002
+- 10
+- 20
+metrics: &id001
+- Recall
+- NDCG
+valid_metric: NDCG@20
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+recbole_config:
+  model: DiffRec
+  dataset: IS
+  data_path: /root/autodl-tmp/deeptime-rec/data/recbole
+  benchmark_filename:
+  - train
+  - val
+  - test
+  eval_args:
+    split:
+      mode: custom
+    group_by: user
+    order: RO
+    repeat: none
+  metrics: *id001
+  topk: *id002
+  valid_metric: NDCG@20
+  eval_batch_size: 6617344
+  stopping_step: 10
+  seed: 1
+  use_gpu: true
+  gpu_id: 0
+  log_wandb: false
+  show_progress: false
+  save_dataset: false
+  load_col:
+    inter:
+    - user_id
+    - item_id
+    - rating
+    - timestamp
+  noise_schedule: linear
+  noise_scale: 0.001
+  noise_min: 0.0005
+  noise_max: 0.005
+  sampling_noise: false
+  sampling_steps: 0
+  reweight: true
+  mean_type: x0
+  steps: 5
+  history_num_per_term: 10
+  beta_fixed: true
+  dims_dnn: *id003
+  embedding_size: 10
+  mlp_act_func: tanh
+  time-aware: false
+  w_max: 1.0
+  w_min: 0.1
+  norm: false
+  train_batch_size: 2048
+  epochs: 400
+  eval_step: 5
+  learner: adam
+  learning_rate: 0.001
+  weight_decay: 0.0

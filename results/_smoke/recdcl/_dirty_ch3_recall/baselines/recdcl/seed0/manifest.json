@@ -1,0 +1,47 @@
+{
+  "exp": "ch3_recall/baselines",
+  "model": "recdcl",
+  "seed": 0,
+  "git_commit": "65d1d29c9fc4838b1e848a50879cb6ad86172ede",
+  "git_dirty": true,
+  "git_dirty_files": [
+    "experiments/run_recall_baseline.py",
+    "configs/recall/recdcl.yaml",
+    "models/vendor/"
+  ],
+  "git_tags": [],
+  "command": "run_recall_baseline.py --model recdcl --seed 0 --epochs 2 --no-gpu --results-dir results/_smoke/recdcl",
+  "started_at": "2026-12-01T11:08:29.046286+08:00",
+  "ended_at": "2026-12-01T11:10:57.722757+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 2080 Ti",
+    "total_memory_mb": 22001.2
+  },
+  "epoch_seconds": [
+    57.71859407424927,
+    58.26695895195007
+  ],
+  "best_epoch": 1,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null,
+  "elapsed_s": 146.7,
+  "epochs": 2,
+  "recbole_metrics": {
+    "recbole_recall@10": 0.0268,
+    "recbole_recall@20": 0.042,
+    "recbole_ndcg@10": 0.014,
+    "recbole_ndcg@20": 0.0179
+  },
+  "best_valid_score": 0.0228,
+  "build_seconds": 7.42,
+  "fit_seconds": 119.45,
+  "peak_memory_mb": null,
+  "n_params": 4934144,
+  "n_epochs_logged": 2,
+  "user_id_mapped": 50985,
+  "item_id_mapped": 25848,
+  "user_num": 50986,
+  "item_num": 25849,
+  "dataset": "IS"
+}

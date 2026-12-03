@@ -1,0 +1,46 @@
+{
+  "exp": "ch3_recall/baselines",
+  "model": "diffrec",
+  "seed": 0,
+  "git_commit": "298701ec774672d04ab6bd40226311ed79357b3b",
+  "git_dirty": true,
+  "git_dirty_files": [
+    "experiments/run_recall_baseline.py",
+    "configs/recall/diffrec.yaml"
+  ],
+  "git_tags": [],
+  "command": "run_recall_baseline.py --model diffrec --seed 0 --epochs 2 --no-gpu --results-dir results/_smoke/diffrec",
+  "started_at": "2026-12-01T10:51:52.128303+08:00",
+  "ended_at": "2026-12-01T10:53:23.398984+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 2080 Ti",
+    "total_memory_mb": 22001.2
+  },
+  "epoch_seconds": [
+    32.051811933517456,
+    25.15928816795349
+  ],
+  "best_epoch": 1,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null,
+  "elapsed_s": 89.3,
+  "epochs": 2,
+  "recbole_metrics": {
+    "recbole_recall@10": 0.0243,
+    "recbole_recall@20": 0.0368,
+    "recbole_ndcg@10": 0.0127,
+    "recbole_ndcg@20": 0.0158
+  },
+  "best_valid_score": 0.0205,
+  "build_seconds": 6.99,
+  "fit_seconds": 61.06,
+  "peak_memory_mb": null,
+  "n_params": 15538659,
+  "n_epochs_logged": 2,
+  "user_id_mapped": 50985,
+  "item_id_mapped": 25848,
+  "user_num": 50986,
+  "item_num": 25849,
+  "dataset": "IS"
+}

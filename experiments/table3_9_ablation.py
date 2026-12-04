@@ -13,6 +13,7 @@
 """
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -20,11 +21,38 @@ import pandas as pd
 from scipy import stats
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "experiments"))
+
 BASE = REPO / "results" / "ch3_recall" / "ablation_v2"
 OUT = BASE / "table3_9_recdcl_ablation.json"
 
 SEEDS = [0, 1, 2, 3, 4]
 N_USERS = 50985
+
+
+def itemknn_alone_test_ranks() -> np.ndarray:
+    """ItemKNN 单通道在 IS 测试集上的逐用户 rank（与其它通道同一实现）。
+
+    复用 ablation_channel_selection 的建图/打分/排名函数，避免第二份实现。
+    只用训练集建图；评估屏蔽 train∩val、目标取 test（与 test split 口径一致）。
+    ItemKNN 与 seed 无关，因此只算一次。
+    """
+    import ablation_channel_selection as ab
+
+    train, val, test = ab.load_splits()
+    knn = {"itemknn": ab.build_itemknn(train)}
+    shield = ab.build_shield([train, val])
+    targets = ab.targets_by_user(test)
+
+    rk = []
+    for lo in range(0, N_USERS, 4096):
+        pu = np.arange(lo, min(lo + 4096, N_USERS), dtype=np.int64)
+        sc = ab.aux_scores("itemknn", knn, pu)
+        msk = ab.shield_mask_for(shield, pu)
+        rk.append(ab.ranks_block(sc, pu, msk, targets)[2])
+        del sc, msk
+    return np.concatenate(rk)
 
 
 def load_per_user(seed: int, tag: str) -> pd.DataFrame:
@@ -112,19 +140,21 @@ def main():
         print(f"  {tag_name}: NDCG@20={m['NDCG@20']:.5f} (Δ={delta_ndcg:+.2f}%, p={p_val:.2e})")
 
     # 3. 补充 ItemKNN 单独结果
+    #    注意：曾误用 results/diag/fusion_test.json 里的 ItemKNN 数值 —— 那是
+    #    **验证集**（屏蔽=train、目标=val，见 test_fusion.py 的 val_target），
+    #    不是测试集。测试集值必须用同一套实现重算（屏蔽=train∩val、目标=test）。
     print("\n补充单通道结果...")
-    fusion_diag = REPO / "results" / "diag" / "fusion_test.json"
-    if fusion_diag.exists():
-        fdiag = json.loads(fusion_diag.read_text())
-        if "ItemKNN" in fdiag:
-            knn_m = fdiag["ItemKNN"]
-            print(f"  ItemKNN单独: NDCG@20={knn_m['NDCG@20']:.5f}")
-            results["itemknn_alone"] = {
-                "NDCG@20": knn_m["NDCG@20"],
-                "Recall@20": knn_m["Recall@20"],
-            }
-    else:
-        print("  未找到 ItemKNN 单独结果")
+    knn_rank = itemknn_alone_test_ranks()
+    knn_m = metrics_from_ranks(knn_rank)
+    results["itemknn_alone"] = {
+        "NDCG@20": knn_m["NDCG@20"],
+        "Recall@20": knn_m["Recall@20"],
+        "n": len(knn_rank),
+        "_source": "同口径重算：屏蔽=train∩val，目标=test，与其它通道同一实现",
+        "_note": "旧值 0.019248478 来自 results/diag/fusion_test.json，为验证集口径",
+    }
+    print(f"  ItemKNN单独(test): NDCG@20={knn_m['NDCG@20']:.9f} "
+          f"Recall@20={knn_m['Recall@20']:.9f}")
 
     # 4. 生成论文表格格式
     print("\n" + "=" * 78)
@@ -134,10 +164,15 @@ def main():
     print(header)
     print("-" * len(header))
 
-    # ItemKNN 单独
+    # ItemKNN 单独（与 RecDCL 单独同口径，Δ% 现算，不再硬编码）
     if "itemknn_alone" in results:
         r = results["itemknn_alone"]
-        print(f"{'ItemKNN单独':<28} {r['NDCG@20']:>10.5f} {'−20.3':>8} {'-':>12} {r['Recall@20']:>10.5f} {'-':>8} {'-':>12}")
+        d_ndcg = (r["NDCG@20"] - base_m["NDCG@20"]) / base_m["NDCG@20"] * 100
+        d_rec = (r["Recall@20"] - base_m["Recall@20"]) / base_m["Recall@20"] * 100
+        results["itemknn_alone"]["delta_ndcg_pct"] = d_ndcg
+        results["itemknn_alone"]["delta_recall_pct"] = d_rec
+        print(f"{'ItemKNN单独':<28} {r['NDCG@20']:>10.5f} {d_ndcg:>+7.2f} {'-':>12} "
+              f"{r['Recall@20']:>10.5f} {d_rec:>+7.2f} {'-':>12}")
 
     # 时刻热度单独（待补充）
     print(f"{'时刻热度单独':<28} {'待补充':>10}")

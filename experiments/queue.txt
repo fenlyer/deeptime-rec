@@ -210,7 +210,7 @@
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 0 --dataset MI
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 1 --dataset MI
 # done python3 -c "pass"  # recdcl skipped (plan A)                                                              
-python3 -c "pass"  # recdcl skipped (plan A)                                                              
+# done python3 -c "pass"  # recdcl skipped (plan A)                                                              
 python3 -c "pass"  # recdcl skipped (plan A)                                                              
 
 # --- 第三章消融：通道选择矩阵（5 主模型 × 2 辅助通道 × 8 策略）2026-12-02 ---
@@ -232,4 +232,4 @@ python3 -c "pass"  # recdcl skipped (plan A)
 # --- 表3-12 RRF 平滑常数 k 的敏感性（RecDCL＋ItemKNN，val+test，5 seed）2026-12-04 ---
 # 只做 GPU 前向推理，不训练；单 seed 单 split 约 340s → 10 次约 60 分钟
 # 自检：k=60 与既有 ab.rrf_fuse 逐位一致 + 与已落盘 per_user 的 NDCG@20 相对差<1e-4
-/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_12_rrf_k_sensitivity.py --seeds 0 1 2 3 4 --splits val test
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_12_rrf_k_sensitivity.py --seeds 0 1 2 3 4 --splits val test

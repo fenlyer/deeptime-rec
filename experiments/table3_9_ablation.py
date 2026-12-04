@@ -31,24 +31,24 @@ SEEDS = [0, 1, 2, 3, 4]
 N_USERS = 50985
 
 
-def itemknn_alone_test_ranks() -> np.ndarray:
-    """ItemKNN 单通道在 IS 测试集上的逐用户 rank（与其它通道同一实现）。
+def aux_alone_test_ranks(channel: str) -> np.ndarray:
+    """单辅助通道在 IS 测试集上的逐用户 rank（与其它通道同一实现）。
 
     复用 ablation_channel_selection 的建图/打分/排名函数，避免第二份实现。
     只用训练集建图；评估屏蔽 train∩val、目标取 test（与 test split 口径一致）。
-    ItemKNN 与 seed 无关，因此只算一次。
+    ItemKNN / 时刻热度都与 seed 无关，因此只算一次。
     """
     import ablation_channel_selection as ab
 
     train, val, test = ab.load_splits()
-    knn = {"itemknn": ab.build_itemknn(train)}
+    bundle = {"itemknn": ab.build_itemknn(train), "moment": ab.build_moment(train)}
     shield = ab.build_shield([train, val])
     targets = ab.targets_by_user(test)
 
     rk = []
     for lo in range(0, N_USERS, 4096):
         pu = np.arange(lo, min(lo + 4096, N_USERS), dtype=np.int64)
-        sc = ab.aux_scores("itemknn", knn, pu)
+        sc = ab.aux_scores(channel, bundle, pu)
         msk = ab.shield_mask_for(shield, pu)
         rk.append(ab.ranks_block(sc, pu, msk, targets)[2])
         del sc, msk
@@ -139,22 +139,31 @@ def main():
         }
         print(f"  {tag_name}: NDCG@20={m['NDCG@20']:.5f} (Δ={delta_ndcg:+.2f}%, p={p_val:.2e})")
 
-    # 3. 补充 ItemKNN 单独结果
+    # 3. 补充单通道基线（ItemKNN / 时刻热度）
     #    注意：曾误用 results/diag/fusion_test.json 里的 ItemKNN 数值 —— 那是
     #    **验证集**（屏蔽=train、目标=val，见 test_fusion.py 的 val_target），
-    #    不是测试集。测试集值必须用同一套实现重算（屏蔽=train∩val、目标=test）。
-    print("\n补充单通道结果...")
-    knn_rank = itemknn_alone_test_ranks()
-    knn_m = metrics_from_ranks(knn_rank)
-    results["itemknn_alone"] = {
-        "NDCG@20": knn_m["NDCG@20"],
-        "Recall@20": knn_m["Recall@20"],
-        "n": len(knn_rank),
-        "_source": "同口径重算：屏蔽=train∩val，目标=test，与其它通道同一实现",
-        "_note": "旧值 0.019248478 来自 results/diag/fusion_test.json，为验证集口径",
-    }
-    print(f"  ItemKNN单独(test): NDCG@20={knn_m['NDCG@20']:.9f} "
-          f"Recall@20={knn_m['Recall@20']:.9f}")
+    #    不是测试集。这里用同一套实现重算：屏蔽=train∩val、目标=test。
+    #    单通道与 seed 无关，故 rank 复制 5 份以对齐 n=254,925 做配对检验。
+    print("\n补充单通道基线...")
+    for ch, tag_name, label in [("itemknn", "itemknn_alone", "ItemKNN单独"),
+                                ("moment", "moment_alone", "时刻热度单独")]:
+        rk = aux_alone_test_ranks(ch)
+        rk5 = np.tile(rk, len(SEEDS))          # 5 seed 对齐（rank 与 seed 无关）
+        m = metrics_from_ranks(rk5)
+        p_val = wilcoxon_paired(base_ranks, rk5)
+        results[tag_name] = {
+            "NDCG@20": m["NDCG@20"],
+            "Recall@20": m["Recall@20"],
+            "delta_ndcg_pct": (m["NDCG@20"] - base_m["NDCG@20"]) / base_m["NDCG@20"] * 100,
+            "delta_recall_pct": (m["Recall@20"] - base_m["Recall@20"]) / base_m["Recall@20"] * 100,
+            "p_ndcg": p_val,
+            "p_recall": p_val,
+            "n": len(rk5),
+            "_source": "同口径重算：屏蔽=train∩val，目标=test，与其它通道同一实现",
+            "_note": "旧 ItemKNN 值 0.019248478 来自 results/diag/fusion_test.json，为验证集口径",
+        }
+        print(f"  {label}(test): NDCG@20={m['NDCG@20']:.9f} "
+              f"Recall@20={m['Recall@20']:.9f} p={p_val:.2e}")
 
     # 4. 生成论文表格格式
     print("\n" + "=" * 78)
@@ -164,22 +173,25 @@ def main():
     print(header)
     print("-" * len(header))
 
-    # ItemKNN 单独（与 RecDCL 单独同口径，Δ% 现算，不再硬编码）
-    if "itemknn_alone" in results:
-        r = results["itemknn_alone"]
-        d_ndcg = (r["NDCG@20"] - base_m["NDCG@20"]) / base_m["NDCG@20"] * 100
-        d_rec = (r["Recall@20"] - base_m["Recall@20"]) / base_m["Recall@20"] * 100
-        results["itemknn_alone"]["delta_ndcg_pct"] = d_ndcg
-        results["itemknn_alone"]["delta_recall_pct"] = d_rec
-        print(f"{'ItemKNN单独':<28} {r['NDCG@20']:>10.5f} {d_ndcg:>+7.2f} {'-':>12} "
-              f"{r['Recall@20']:>10.5f} {d_rec:>+7.2f} {'-':>12}")
+    def fmt_p(p):
+        if p is None:
+            return "-"
+        if p > 0.05:
+            return "n.s."
+        return f"{p:.2e}" if p < 1e-3 else f"{p:.3f}"
 
-    # 时刻热度单独（待补充）
-    print(f"{'时刻热度单独':<28} {'待补充':>10}")
+    # 单通道基线（同一口径重算，Δ%/p 全部现算）
+    for tag_name, label in [("itemknn_alone", "ItemKNN单独"),
+                            ("moment_alone", "时刻热度单独")]:
+        r = results[tag_name]
+        print(f"{label:<28} {r['NDCG@20']:>10.5f} {r['delta_ndcg_pct']:>+7.2f} "
+              f"{fmt_p(r['p_ndcg']):>12} {r['Recall@20']:>10.5f} "
+              f"{r['delta_recall_pct']:>+7.2f} {fmt_p(r['p_recall']):>12}")
 
-    # RecDCL 单独
+    # RecDCL 单独（基准行）
     r = results["recdcl_base"]
-    print(f"{'RecDCL单独':<28} {r['NDCG@20']:>10.5f} {'—':>8} {'—':>12} {r['Recall@20']:>10.5f} {'—':>8} {'—':>12}")
+    print(f"{'RecDCL单独':<28} {r['NDCG@20']:>10.5f} {'—':>7} {'—':>12} "
+          f"{r['Recall@20']:>10.5f} {'—':>7} {'—':>12}")
 
     # 其他配置
     config_labels = {
@@ -190,15 +202,9 @@ def main():
     }
     for tag_name in ["moment_w08", "itemknn_w08", "itemknn_rrf", "triple_w08_b05"]:
         r = results[tag_name]
-        label = config_labels[tag_name]
-        p_str = f"{r['p_ndcg']:.2e}" if r['p_ndcg'] < 0.001 else f"{r['p_ndcg']:.3f}"
-        p_recall_str = f"{r['p_recall']:.2e}" if r['p_recall'] < 0.001 else f"{r['p_recall']:.3f}"
-        if r['p_ndcg'] > 0.05:
-            p_str = "n.s."
-        if r['p_recall'] > 0.05:
-            p_recall_str = "n.s."
-        print(f"{label:<28} {r['NDCG@20']:>10.5f} {r['delta_ndcg_pct']:>+7.2f} {p_str:>12} "
-              f"{r['Recall@20']:>10.5f} {r['delta_recall_pct']:>+7.2f} {p_recall_str:>12}")
+        print(f"{config_labels[tag_name]:<28} {r['NDCG@20']:>10.5f} {r['delta_ndcg_pct']:>+7.2f} "
+              f"{fmt_p(r['p_ndcg']):>12} {r['Recall@20']:>10.5f} "
+              f"{r['delta_recall_pct']:>+7.2f} {fmt_p(r['p_recall']):>12}")
 
     # 分数级融合说明行
     print()

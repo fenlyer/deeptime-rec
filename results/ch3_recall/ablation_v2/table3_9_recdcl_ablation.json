@@ -41,12 +41,25 @@
     "n": 254925
   },
   "itemknn_alone": {
-    "NDCG@20": 0.009599465290484992,
+    "NDCG@20": 0.009599465290484993,
     "Recall@20": 0.020280474649406688,
-    "n": 50985,
+    "delta_ndcg_pct": -56.64851429092692,
+    "delta_recall_pct": -60.42559706062461,
+    "p_ndcg": 0.0,
+    "p_recall": 0.0,
+    "n": 254925,
     "_source": "同口径重算：屏蔽=train∩val，目标=test，与其它通道同一实现",
-    "_note": "旧值 0.019248478 来自 results/diag/fusion_test.json，为验证集口径",
-    "delta_ndcg_pct": -56.64851429092693,
-    "delta_recall_pct": -60.42559706062461
+    "_note": "旧 ItemKNN 值 0.019248478 来自 results/diag/fusion_test.json，为验证集口径"
+  },
+  "moment_alone": {
+    "NDCG@20": 0.011880634359011906,
+    "Recall@20": 0.027517897420810043,
+    "delta_ndcg_pct": -46.34668337829828,
+    "delta_recall_pct": -46.30281690140845,
+    "p_ndcg": 0.0,
+    "p_recall": 0.0,
+    "n": 254925,
+    "_source": "同口径重算：屏蔽=train∩val，目标=test，与其它通道同一实现",
+    "_note": "旧 ItemKNN 值 0.019248478 来自 results/diag/fusion_test.json，为验证集口径"
   }
 }

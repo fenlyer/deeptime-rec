@@ -49,8 +49,10 @@ from rank.data import (  # noqa: E402
 )
 from rank.models.rank_model import VARIANT_LABELS, build_model  # noqa: E402
 from rank.models.ba_din import build_ba_din  # noqa: E402
+from rank.models.adaptive_kernel import build_adaptive_kernel_din  # noqa: E402
 
 VARIANT_LABELS["a8"] = "BA-DIN（行为感知）"
+VARIANT_LABELS["a9"] = "自适应时间核（可学习 γ/scale/p）"
 
 DATA = REPO / "data" / "processed" / "IS"
 EVAL_CFG = REPO / "configs" / "rank" / "eval.yaml"
@@ -66,6 +68,7 @@ EXP_DIRS = {
     "a6": "ablation/a6_no_long",
     "a7": "ablation/a7_no_recency",
     "a8": "ba_din",  # 行为感知 DIN（方向 A 创新点）
+    "a9": "adaptive_kernel",  # 自适应时间核（方向 B 创新点）
 }
 
 
@@ -88,7 +91,7 @@ def score_candidates(model, hist, seq_users, cand_items, cand_times,
         pad_result = pad_sequences(
             u_batch, np.array([len(hist[int(u)][0]) for u in u_batch]), hist, max_seq)
 
-        # BA-DIN 需要 behavior 序列
+        # BA-DIN 需要 behavior 序列，AK-DIN 不需要 gap
         if variant == "a8" and len(pad_result) == 4:
             seq_i, seq_t, seq_m, seq_b = pad_result
             si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
@@ -99,6 +102,14 @@ def score_candidates(model, hist, seq_users, cand_items, cand_times,
             ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
             gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
             out[rows] = model(si, st, sm, ci, ct, sb, gp).cpu().numpy()
+        elif variant == "a9":
+            seq_i, seq_t, seq_m = pad_result[:3]
+            si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
+            st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
+            sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
+            ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
+            ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
+            out[rows] = model(si, st, sm, ci, ct).cpu().numpy()
         else:
             seq_i, seq_t, seq_m = pad_result[:3]
             si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
@@ -153,10 +164,13 @@ def train_one(args, seed, cfg_eval, data, device):
 
     variant = args.variant
     is_ba = variant == "a8"
+    is_ak = variant == "a9"
 
-    # BA-DIN 用行为感知模型，其余用 RankModel
+    # BA-DIN 用行为感知模型，AK-DIN 用自适应时间核，其余用 RankModel
     if is_ba:
         model = build_ba_din(1, n_items, emb_dim=args.emb_dim).to(device)
+    elif is_ak:
+        model = build_adaptive_kernel_din(1, n_items, emb_dim=args.emb_dim).to(device)
     else:
         model = build_model(variant, 1, n_items, emb_dim=args.emb_dim).to(device)
 
@@ -256,6 +270,8 @@ def train_one(args, seed, cfg_eval, data, device):
                 if is_ba and seq_b is not None:
                     sb = torch.as_tensor(seq_b, device=device, dtype=torch.long)
                     p = model(si, st, sm, ci, ct, sb, gp)
+                elif is_ak:
+                    p = model(si, st, sm, ci, ct)
                 else:
                     p = model(si, st, sm, ci, ct, gp)
                 loss = F.binary_cross_entropy(p, y)

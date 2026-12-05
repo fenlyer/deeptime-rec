@@ -1,0 +1,21 @@
+{
+  "val_auc": 0.6922373737373738,
+  "val_ndcg@10": 0.21709189056237926,
+  "val_hit@10": 0.376,
+  "val_ndcg@20": 0.24706927467624026,
+  "val_hit@20": 0.495,
+  "val_n_users": 2000,
+  "test_auc": 0.670560606060606,
+  "test_ndcg@10": 0.2070695279611287,
+  "test_hit@10": 0.351,
+  "test_ndcg@20": 0.24320040800855497,
+  "test_hit@20": 0.495,
+  "test_n_users": 2000,
+  "variant": "a8",
+  "variant_label": "BA-DIN（行为感知）",
+  "seed": 0,
+  "best_epoch": 1,
+  "best_es_auc": 0.7000202020202021,
+  "stop_reason": "max_epoch",
+  "elapsed_s": 12.9
+}

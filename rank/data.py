@@ -41,35 +41,65 @@ def load_split(path: Path | str) -> pd.DataFrame:
     missing = need - set(df.columns)
     if missing:
         raise ValueError(f"{path} 缺少列 {sorted(missing)}")
-    return df[["user_idx", "item_idx", "rating", "timestamp"]]
+    # 可选列：behavior（行为类型）
+    cols = ["user_idx", "item_idx", "rating", "timestamp"]
+    if "behavior" in df.columns:
+        cols.append("behavior")
+    return df[cols]
 
 
-def build_history(df: pd.DataFrame) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]]:
-    """{user_idx: (items, ratings, times)}，按 timestamp 升序（同一时刻保持原顺序）。"""
+# 行为类型 → 整数编码（与 rating 完美映射）
+# buy=5 → 3, collect=4 → 2, click=3 → 1, show=1/2 → 0
+BEHAVIOR_MAP = {"show": 0, "click": 1, "collect": 2, "buy": 3}
+
+
+def build_history(df: pd.DataFrame) -> dict[int, tuple]:
+    """{user_idx: (items, ratings, times[, behaviors])}，按 timestamp 升序。
+
+    如果 df 包含 behavior 列，返回 4 元组；否则 3 元组。
+    """
     df = df.sort_values(["user_idx", "timestamp"], kind="stable")
-    out: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+    has_behavior = "behavior" in df.columns
+    out: dict[int, tuple] = {}
     for u, g in df.groupby("user_idx", sort=True):
-        out[int(u)] = (
-            g["item_idx"].to_numpy(np.int64),
-            g["rating"].to_numpy(np.int64),
-            g["timestamp"].to_numpy(np.int64),
-        )
+        items = g["item_idx"].to_numpy(np.int64)
+        ratings = g["rating"].to_numpy(np.int64)
+        times = g["timestamp"].to_numpy(np.int64)
+        if has_behavior:
+            behaviors = g["behavior"].map(BEHAVIOR_MAP).to_numpy(np.int64)
+            out[int(u)] = (items, ratings, times, behaviors)
+        else:
+            out[int(u)] = (items, ratings, times)
     return out
 
 
-def merge_histories(*hists) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]]:
-    """把多份 split 的历史并成一份（test 的序列要用 train ∪ val）。"""
-    merged: dict[int, list[tuple[int, int, int]]] = {}
+def merge_histories(*hists) -> dict[int, tuple]:
+    """把多份 split 的历史并成一份（test 的序列要用 train ∪ val）。
+
+    输入可以是 3 元组或 4 元组（含 behavior），自动适配。
+    """
+    has_behavior = all(len(h[next(iter(h))]) == 4 for h in hists if h)
+    merged: dict[int, list] = {}
     for h in hists:
-        for u, (items, ratings, times) in h.items():
-            merged.setdefault(u, []).extend(
-                (int(i), int(r), int(t)) for i, r, t in zip(items, ratings, times)
-            )
+        for u, hist_tuple in h.items():
+            if has_behavior:
+                items, ratings, times, behaviors = hist_tuple
+                merged.setdefault(u, []).extend(
+                    (int(i), int(r), int(t), int(b)) for i, r, t, b in zip(items, ratings, times, behaviors)
+                )
+            else:
+                items, ratings, times = hist_tuple
+                merged.setdefault(u, []).extend(
+                    (int(i), int(r), int(t)) for i, r, t in zip(items, ratings, times)
+                )
     out = {}
     for u, rows in merged.items():
         rows.sort(key=lambda x: x[2])
         arr = np.asarray(rows, dtype=np.int64)
-        out[u] = (arr[:, 0], arr[:, 1], arr[:, 2])
+        if has_behavior:
+            out[u] = (arr[:, 0], arr[:, 1], arr[:, 2], arr[:, 3])
+        else:
+            out[u] = (arr[:, 0], arr[:, 1], arr[:, 2])
     return out
 
 
@@ -98,7 +128,7 @@ class TrainExamples:
 
 
 def build_train_examples(
-    hist: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]],
+    hist: dict[int, tuple],
     n_items: int,
     neg_per_pos: int = NEG_PER_POS,
     seed: int = 0,
@@ -108,7 +138,10 @@ def build_train_examples(
     rng = np.random.default_rng(seed)
     users, ks, items, times, labels = [], [], [], [], []
 
-    for u, (hi, hr, ht) in hist.items():
+    for u, hist_tuple in hist.items():
+        hi = hist_tuple[0]
+        hr = hist_tuple[1]
+        ht = hist_tuple[2]
         n = len(hi)
         if n < 2:
             continue
@@ -159,7 +192,7 @@ class EvalUser:
 
 def build_eval_users(
     split: pd.DataFrame,
-    seq_hist: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]],
+    seq_hist: dict[int, tuple],
     n_items: int,
     n_neg: int = EVAL_NEG,
     seed: int = 42,
@@ -197,20 +230,27 @@ def build_eval_users(
 def pad_sequences(
     user_ids: np.ndarray,
     ks: np.ndarray,
-    hist: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]],
+    hist: dict[int, tuple],
     max_seq: int = DEFAULT_MAX_SEQ,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """按实际长度构造 (items, times, mask)，右侧对齐。
+) -> tuple:
+    """按实际长度构造 (items, times, mask[, behaviors])，右侧对齐。
 
     mask 由长度决定，不看 item 值（item 0 是合法物品）。
     超出 max_seq 时取最近的 max_seq 条。
+    如果 hist 是 4 元组（含 behavior），返回 4 元组。
     """
+    has_behavior = len(hist[next(iter(hist))]) == 4
     b = len(user_ids)
     items = np.zeros((b, max_seq), np.int64)
     times = np.zeros((b, max_seq), np.int64)
     mask = np.zeros((b, max_seq), np.float32)
+    if has_behavior:
+        behaviors = np.zeros((b, max_seq), np.int64)
     for row, (u, k) in enumerate(zip(user_ids, ks)):
-        hi, _, ht = hist[int(u)]
+        h = hist[int(u)]
+        hi = h[0]
+        ht = h[2]
+        hb = h[3] if has_behavior else None
         n_used = min(int(k), max_seq, len(hi))
         if n_used <= 0:
             continue
@@ -218,19 +258,29 @@ def pad_sequences(
         items[row, -n_used:] = hi[lo:lo + n_used]
         times[row, -n_used:] = ht[lo:lo + n_used]
         mask[row, -n_used:] = 1.0
+        if has_behavior:
+            behaviors[row, -n_used:] = hb[lo:lo + n_used]
+    if has_behavior:
+        return items, times, mask, behaviors
     return items, times, mask
 
 
 def pad_fixed_sequences(
     seq_items: np.ndarray,
     seq_times: np.ndarray,
+    seq_behaviors: np.ndarray | None = None,
     max_seq: int = DEFAULT_MAX_SEQ,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """评估用：同一用户的序列在其全部候选上复用，直接整批 pad。"""
+) -> tuple:
+    """评估用：同一用户的序列在其全部候选上复用，直接整批 pad。
+
+    如果传入 seq_behaviors，返回 4 元组；否则 3 元组。
+    """
     b, n = seq_items.shape
     if n > max_seq:
         seq_items = seq_items[:, -max_seq:]
         seq_times = seq_times[:, -max_seq:]
+        if seq_behaviors is not None:
+            seq_behaviors = seq_behaviors[:, -max_seq:]
         n = max_seq
     items = np.zeros((b, max_seq), np.int64)
     times = np.zeros((b, max_seq), np.int64)
@@ -238,11 +288,15 @@ def pad_fixed_sequences(
     items[:, -n:] = seq_items
     times[:, -n:] = seq_times
     mask[:, -n:] = 1.0
+    if seq_behaviors is not None:
+        behaviors = np.zeros((b, max_seq), np.int64)
+        behaviors[:, -n:] = seq_behaviors
+        return items, times, mask, behaviors
     return items, times, mask
 
 
 def user_gap_days(
-    hist: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]],
+    hist: dict[int, tuple],
     users: np.ndarray,
     min_gap: float = 1.0,
     max_gap: float = 5000.0,
@@ -254,7 +308,8 @@ def user_gap_days(
     """
     out = np.empty(len(users), np.float64)
     for idx, u in enumerate(users):
-        _, _, ht = hist[int(u)]
+        h = hist[int(u)]
+        ht = h[2]  # times 始终是第 3 个元素
         if len(ht) < 2:
             out[idx] = max_gap
             continue

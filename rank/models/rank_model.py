@@ -1,4 +1,4 @@
-"""第四章排序模型：DIN → Temporal-DIN → 用户自适应 → MSTA
+"""第四章排序模型：DIN → Temporal-DIN → 用户自适应 → MSTA → BA-DIN
 
 变体（2026-12-05 决策，见 docs/decisions.md 与 docs/todo 创新决策文档）
 
@@ -6,6 +6,7 @@
     temporal_din     a = a0 - γ·Δt，γ = 0.1（全局）  第三章已验证的模型
     temporal_adaptive  a = a0 - γ_u·Δt，γ_u = ln2/gap_u   单尺度、逐用户
     msta             K 个尺度（近因 / 长周期 / 相对时钟）+ 候选感知门控
+    ba_din           行为感知 DIN：加入行为类型嵌入和信任度门控
 
 所有变体共用同一个 AttentivePool 与同一个输出 MLP，只有 logits 的偏置与融合方式不同，
 因此 A0/A1/A2 的退化等价是结构性的（见 tests/test_rank_layers.py）。

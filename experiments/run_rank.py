@@ -48,6 +48,9 @@ from rank.data import (  # noqa: E402
     user_gap_days,
 )
 from rank.models.rank_model import VARIANT_LABELS, build_model  # noqa: E402
+from rank.models.ba_din import build_ba_din  # noqa: E402
+
+VARIANT_LABELS["a8"] = "BA-DIN（行为感知）"
 
 DATA = REPO / "data" / "processed" / "IS"
 EVAL_CFG = REPO / "configs" / "rank" / "eval.yaml"
@@ -62,16 +65,18 @@ EXP_DIRS = {
     "a5": "ablation/a5_no_relative",
     "a6": "ablation/a6_no_long",
     "a7": "ablation/a7_no_recency",
+    "a8": "ba_din",  # 行为感知 DIN（方向 A 创新点）
 }
 
 
 # --------------------------------------------------------------------------- 评估
 @torch.no_grad()
 def score_candidates(model, hist, seq_users, cand_items, cand_times,
-                     gaps, max_seq, batch_size, device):
+                     gaps, max_seq, batch_size, device, variant=None):
     """对 (user, candidate) 对逐个打分。
 
     每个用户只切一次序列，在其 100 个候选上复用。
+    variant: 模型变体，用于决定是否传递 behavior 信息
     """
     n = len(cand_items)
     out = np.empty(n, dtype=np.float32)
@@ -80,15 +85,29 @@ def score_candidates(model, hist, seq_users, cand_items, cand_times,
         rows = slice(s, e)
         u_batch = seq_users[rows]
         # 序列：每个用户在其所有候选上重复
-        seq_i, seq_t, seq_m = pad_sequences(
+        pad_result = pad_sequences(
             u_batch, np.array([len(hist[int(u)][0]) for u in u_batch]), hist, max_seq)
-        si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
-        st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
-        sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
-        ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
-        ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
-        gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
-        out[rows] = model(si, st, sm, ci, ct, gp).cpu().numpy()
+
+        # BA-DIN 需要 behavior 序列
+        if variant == "a8" and len(pad_result) == 4:
+            seq_i, seq_t, seq_m, seq_b = pad_result
+            si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
+            st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
+            sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
+            sb = torch.as_tensor(seq_b, device=device, dtype=torch.long)
+            ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
+            ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
+            gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
+            out[rows] = model(si, st, sm, ci, ct, sb, gp).cpu().numpy()
+        else:
+            seq_i, seq_t, seq_m = pad_result[:3]
+            si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
+            st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
+            sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
+            ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
+            ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
+            gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
+            out[rows] = model(si, st, sm, ci, ct, gp).cpu().numpy()
     return out
 
 
@@ -133,7 +152,13 @@ def train_one(args, seed, cfg_eval, data, device):
     n_items = data["n_items"]
 
     variant = args.variant
-    model = build_model(variant, 1, n_items, emb_dim=args.emb_dim).to(device)
+    is_ba = variant == "a8"
+
+    # BA-DIN 用行为感知模型，其余用 RankModel
+    if is_ba:
+        model = build_ba_din(1, n_items, emb_dim=args.emb_dim).to(device)
+    else:
+        model = build_model(variant, 1, n_items, emb_dim=args.emb_dim).to(device)
 
     train_ex = build_train_examples(
         hist_train, n_items, neg_per_pos=args.neg_per_pos,
@@ -151,6 +176,12 @@ def train_one(args, seed, cfg_eval, data, device):
         val_es = val_active
     es_arrays = make_eval_arrays(val_es, hist_train, args.max_seq, data["gap_train"])
     es_scores_n = len(val_es) * (cfg_eval["NEG"] + 1)
+
+    # 预计算 gap 数组（避免每个 batch 查 dict，提升 GPU 利用率）
+    n_users_total = data["n_users"]
+    gap_train_arr = np.zeros(n_users_total, dtype=np.float32)
+    for u, g in data["gap_train"].items():
+        gap_train_arr[u] = g
 
     best = {"auc": -1.0, "epoch": -1, "state": None}
     patience_left = args.patience
@@ -177,19 +208,26 @@ def train_one(args, seed, cfg_eval, data, device):
             losses = []
             for s in range(0, len(shuffled), args.batch_size):
                 sl = slice(s, min(s + args.batch_size, len(shuffled)))
-                seq_i, seq_t, seq_m = pad_sequences(
+                pad_result = pad_sequences(
                     shuffled.user[sl], shuffled.k[sl], hist_train, args.max_seq)
+                if is_ba and len(pad_result) == 4:
+                    seq_i, seq_t, seq_m, seq_b = pad_result
+                else:
+                    seq_i, seq_t, seq_m = pad_result[:3]
+                    seq_b = None
                 si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
                 st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
                 sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
                 ci = torch.as_tensor(shuffled.item[sl], device=device, dtype=torch.long)
                 ct = torch.as_tensor(shuffled.time[sl], device=device, dtype=torch.long)
-                gp = torch.as_tensor(
-                    np.array([data["gap_train"][int(u)] for u in shuffled.user[sl]], np.float32),
-                    device=device)
+                gp = torch.as_tensor(gap_train_arr[shuffled.user[sl]], device=device, dtype=torch.float32)
                 y = torch.as_tensor(shuffled.label[sl], device=device, dtype=torch.float32)
                 opt.zero_grad()
-                p = model(si, st, sm, ci, ct, gp)
+                if is_ba and seq_b is not None:
+                    sb = torch.as_tensor(seq_b, device=device, dtype=torch.long)
+                    p = model(si, st, sm, ci, ct, sb, gp)
+                else:
+                    p = model(si, st, sm, ci, ct, gp)
                 loss = F.binary_cross_entropy(p, y)
                 loss.backward()
                 opt.step()
@@ -198,7 +236,8 @@ def train_one(args, seed, cfg_eval, data, device):
             model.eval()
             es_scores = score_candidates(
                 model, hist_train, es_arrays[0], es_arrays[1], es_arrays[2],
-                es_arrays[4], args.max_seq, args.eval_batch_size, device)
+                es_arrays[4], args.max_seq, args.eval_batch_size, device,
+                variant=variant)
             es_metrics, _, _ = per_user_metrics(
                 es_scores, cfg_eval["NEG"] + 1, tuple(cfg_eval["K"]))
             ep_seconds = time.time() - ep_t0
@@ -232,7 +271,8 @@ def train_one(args, seed, cfg_eval, data, device):
             gap_cache = data["gap_train"] if split_name == "val" else data["gap_test"]
             arr = make_eval_arrays(users, hist, args.max_seq, gap_cache)
             scores = score_candidates(model, hist, arr[0], arr[1], arr[2], arr[4],
-                                      args.max_seq, args.eval_batch_size, device)
+                                      args.max_seq, args.eval_batch_size, device,
+                                      variant=variant)
             metrics, auc, rank = per_user_metrics(
                 scores, cfg_eval["NEG"] + 1, tuple(cfg_eval["K"]))
             for k, v in metrics.items():

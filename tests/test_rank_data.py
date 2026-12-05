@@ -14,6 +14,7 @@ import pandas as pd
 import pytest
 
 from rank.data import (
+    BEHAVIOR_MAP,
     build_eval_users,
     build_history,
     build_train_examples,
@@ -24,7 +25,10 @@ from rank.data import (
 )
 
 
-def _df(rows):
+def _df(rows, with_behavior=False):
+    """rows: list of (user_idx, item_idx, rating, timestamp[, behavior])"""
+    if with_behavior:
+        return pd.DataFrame(rows, columns=["user_idx", "item_idx", "rating", "timestamp", "behavior"])
     return pd.DataFrame(rows, columns=["user_idx", "item_idx", "rating", "timestamp"])
 
 
@@ -146,3 +150,73 @@ class TestMergeAndGap:
         assert gap[0] == pytest.approx(2.0)
         assert gap[1] == pytest.approx(5000.0)
         assert gap[2] == pytest.approx(1.0)
+
+
+class TestBehaviorAware:
+    """行为类型感知相关的测试（方向 A 创新点）"""
+
+    def test_behavior_mapping(self):
+        """行为类型 → 整数编码映射正确"""
+        assert BEHAVIOR_MAP == {"show": 0, "click": 1, "collect": 2, "buy": 3}
+
+    def test_build_history_with_behavior(self):
+        """build_history 能正确提取 behavior 列"""
+        df = _df([
+            (0, 1, 5, 10, "buy"),
+            (0, 2, 3, 20, "click"),
+            (0, 3, 4, 30, "collect"),
+        ], with_behavior=True)
+        hist = build_history(df)
+        assert 0 in hist
+        items, ratings, times, behaviors = hist[0]
+        assert items.tolist() == [1, 2, 3]
+        assert behaviors.tolist() == [3, 1, 2]  # buy=3, click=1, collect=2
+
+    def test_build_history_without_behavior(self):
+        """无 behavior 列时返回 3 元组"""
+        df = _df([(0, 1, 5, 10), (0, 2, 3, 20)])
+        hist = build_history(df)
+        assert len(hist[0]) == 3
+
+    def test_merge_histories_with_behavior(self):
+        """merge_histories 保留 behavior 信息"""
+        a = build_history(_df([(0, 1, 5, 100, "buy")], with_behavior=True))
+        b = build_history(_df([(0, 2, 3, 50, "click")], with_behavior=True))
+        m = merge_histories(a, b)
+        items, ratings, times, behaviors = m[0]
+        assert items.tolist() == [2, 1]
+        assert behaviors.tolist() == [1, 3]  # click=1, buy=3
+
+    def test_pad_sequences_with_behavior(self):
+        """pad_sequences 返回 behavior 序列"""
+        df = _df([
+            (0, 1, 5, 10, "buy"),
+            (0, 2, 3, 20, "click"),
+            (0, 3, 4, 30, "collect"),
+        ], with_behavior=True)
+        hist = build_history(df)
+        result = pad_sequences(np.array([0]), np.array([3]), hist, max_seq=4)
+        assert len(result) == 4  # items, times, mask, behaviors
+        items, times, mask, behaviors = result
+        assert behaviors.tolist() == [[0, 3, 1, 2]]  # pad 0, then buy=3, click=1, collect=2
+
+    def test_pad_fixed_sequences_with_behavior(self):
+        """pad_fixed_sequences 支持 behavior"""
+        seq_items = np.array([[1, 2, 3, 4]])
+        seq_times = np.array([[10, 20, 30, 40]])
+        seq_behaviors = np.array([[3, 1, 2, 0]])
+        result = pad_fixed_sequences(seq_items, seq_times, seq_behaviors, max_seq=5)
+        assert len(result) == 4
+        items, times, mask, behaviors = result
+        assert behaviors.tolist() == [[0, 3, 1, 2, 0]]  # 左填充 0
+
+    def test_user_gap_days_with_behavior(self):
+        """user_gap_days 兼容 4 元组 hist"""
+        df = _df([
+            (0, 1, 5, 0, "buy"),
+            (0, 2, 5, 86400 * 2, "click"),
+            (0, 3, 5, 86400 * 4, "collect"),
+        ], with_behavior=True)
+        hist = build_history(df)
+        gap = user_gap_days(hist, np.array([0]), min_gap=1.0, max_gap=5000.0)
+        assert gap[0] == pytest.approx(2.0)

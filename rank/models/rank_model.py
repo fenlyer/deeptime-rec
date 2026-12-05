@@ -63,7 +63,7 @@ class RankModel(nn.Module):
         if variant == "din":
             self.scales: tuple[str, ...] = ()
         elif variant in {"temporal_din", "temporal_adaptive"}:
-            self.scales = ("recency",)
+            self.scales = ("recency",) if variant == "temporal_din" else ("relative",)
         else:
             self.scales = tuple(scales)
             if not self.scales:

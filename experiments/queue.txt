@@ -241,3 +241,19 @@
 # 冒烟已通过（6 epoch / CPU）：epoch 从 0 起、loss 单调降、n_eval 只在评估轮出现。
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_17_diagnostics.py --diag main d1 d2 d3 d4 --seeds 0 1 2 3 4
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table3_17.py
+
+# --- 第四章排序主实验与消融（8 变体 × 5 seed，GPU）2026-12-05 ---
+# 口径：1 正 + 99 负负采样评估，负样本 seed=42 跨模型共享；训练修了 L1/L2 泄漏，
+# test 的输入序列 = train ∪ val。冒烟已通过（GPU 2 epoch：val AUC 0.6905 / test 0.6703，
+# 单 epoch 3.3s，产物落 results/_smoke 且 git_dirty 正确判定）。
+# 预计 40 run × 3-5 分钟 ≈ 3 小时（含最终全集评估）。
+# 按 A0→A1→A2 先跑，出 G-1/G-2 关口结果；A3-A7 随后。
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a0 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a1 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a2 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a4 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a3 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a5 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a6 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a7 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table4_1.py

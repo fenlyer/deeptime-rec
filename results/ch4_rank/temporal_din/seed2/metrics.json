@@ -1,0 +1,21 @@
+{
+  "val_auc": 0.7510548093237859,
+  "val_ndcg@10": 0.25316938791841753,
+  "val_hit@10": 0.4363737563487094,
+  "val_ndcg@20": 0.2891070074643882,
+  "val_hit@20": 0.5787471880145644,
+  "val_n_users": 43119,
+  "test_auc": 0.7258117512228125,
+  "test_ndcg@10": 0.22994449873364176,
+  "test_hit@10": 0.4016893254561416,
+  "test_ndcg@20": 0.26576314551023256,
+  "test_hit@20": 0.543597409068261,
+  "test_n_users": 42147,
+  "variant": "a1",
+  "variant_label": "Temporal-DIN（全局 γ=0.1）",
+  "seed": 2,
+  "best_epoch": 5,
+  "best_es_auc": 0.7514671717171717,
+  "stop_reason": "patience",
+  "elapsed_s": 93.5
+}

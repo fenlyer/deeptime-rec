@@ -1,0 +1,36 @@
+{
+  "exp": "ch4_rank",
+  "model": "ablation/a3_msta_equal",
+  "seed": 1,
+  "git_commit": "fd42f0c1869d6cd1fcf140d8e5f475cf62ea3379",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "run_rank.py --variant a3 --seeds 0 1 2 3 4",
+  "started_at": "2026-12-05T23:52:45.268065+08:00",
+  "ended_at": "2026-12-05T23:54:19.063575+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 D",
+    "total_memory_mb": 24111.1,
+    "peak_memory_mb": 957.3
+  },
+  "epoch_seconds": [
+    4.801028490066528,
+    4.917679786682129,
+    5.729214906692505,
+    5.72123122215271,
+    5.109298944473267,
+    5.671494245529175,
+    5.753178834915161,
+    5.747804641723633,
+    5.710176229476929,
+    5.6821911334991455,
+    5.769878625869751,
+    5.737531423568726,
+    5.6325523853302
+  ],
+  "best_epoch": 4,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null
+}

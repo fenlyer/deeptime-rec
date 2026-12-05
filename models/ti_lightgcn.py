@@ -66,6 +66,10 @@ if _RECBOLE_AVAILABLE:
             self.alpha5_override = (
                 float(config["alpha5"]) if "alpha5" in config else None
             )
+            # 诊断4（表 3-17）：用户相对时钟，每条边的基准取该用户最晚交互时刻
+            self.relative_clock = (
+                bool(config["relative_clock"]) if "relative_clock" in config else False
+            )
 
             # 读取训练集边权数据（从 processed/IS/train.parquet）
             # 注意：必须在 super().__init__() 之前设置，因为 super 会调 get_norm_adj_mat()
@@ -107,9 +111,18 @@ if _RECBOLE_AVAILABLE:
             }
 
         def _compute_edge_weights(self) -> np.ndarray:
-            """计算所有边的权重：w = α_r × exp(-λ × (T_now - t) / T)"""
+            """计算所有边的权重：w = α_r × exp(-λ × (T_now - t) / T)
+
+            诊断4：relative_clock=True 时把全局 T_now 换成逐用户最晚交互时刻。
+            """
+            from models.edge_weight import user_relative_base
+
             d = self._ti_edge_data
-            delta_t = d["t_now"] - d["timestamp"]
+            if self.relative_clock:
+                t_base = user_relative_base(d["user_idx"], d["timestamp"])
+            else:
+                t_base = d["t_now"]
+            delta_t = t_base - d["timestamp"]
             if self.alpha_override is not None:
                 alpha = self.alpha_override
             elif self.alpha5_override is not None:

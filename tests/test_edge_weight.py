@@ -136,3 +136,35 @@ def test_tisgl_importable():
     """TISGL 只有在 RecBole 环境可导入；此处只断言模块可解析。"""
     import models.ti_sgl as m
     assert hasattr(m, 'TISGL')
+
+
+class TestUserRelativeClock:
+    """诊断4（表 3-17）：用户相对时钟。"""
+
+    def test_base_is_per_user_latest(self):
+        from models.edge_weight import user_relative_base
+
+        base = user_relative_base(
+            np.array([0, 0, 1, 1, 1]), np.array([100, 500, 20, 900, 400]))
+        np.testing.assert_allclose(base, [500, 500, 900, 900, 900])
+
+    def test_single_interaction_user_has_no_decay(self):
+        from models.edge_weight import user_relative_base
+
+        base = user_relative_base(np.array([7]), np.array([12345]))
+        assert base[0] == 12345
+
+    def test_relative_clock_ignores_global_gap(self):
+        """全局时钟下越晚的交互权重越大；相对时钟下只比用户内部的新旧。"""
+        from models.edge_weight import user_relative_base
+
+        ts = np.array([100, 200, 1000])
+        users = np.array([0, 0, 1])
+        w_global = edge_weights(np.ones(3), ts, 2000)
+        w_rel = edge_weights(np.ones(3), ts, 2000,
+                             t_base=user_relative_base(users, ts))
+        # 用户0 内部：100 早于 200；用户1 只有一条，Δt=0
+        assert w_rel[0] < w_rel[1]
+        assert abs(w_rel[2] - 1.0) < 1e-6
+        # 全局时钟会按绝对时间拉开，用户1 的 1000 反而更重
+        assert w_global[2] > w_global[1]

@@ -257,3 +257,16 @@
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a6 --seeds 0 1 2 3 4
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a7 --seeds 0 1 2 3 4
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table4_1.py
+
+# --- 第四章 CL-DIN λ 敏感性 + 表4-1 重做 2026-12-06 ---
+# λ∈{0.05, 0.2} 各 5 seed（0.1 已有 5 run），结果落 cl_din_lam{005,02} 不覆盖主结果
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --cl_lambda 0.05 --variant_name_suffix _lam005
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --cl_lambda 0.2 --variant_name_suffix _lam02
+
+# --- 公平性对照重跑（原 run 因目录整理事故丢失，日志数字已核对无误）2026-12-06 ---
+# DIN@256 与 CL-DIN@64 各 5 seed；恢复后 mv 到 fairness/，与 decisions.md 记录的
+# 0.74099 / 0.76762 应逐 seed 一致（experiments/{a0_d256,a10_d64}.log 为准）
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a0 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --variant_name_suffix _d256real
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --emb_dim 64 --batch_size 8192 --variant_name_suffix _d64real
+bash -c "cd /root/autodl-tmp/deeptime-rec && mv results/ch4_rank/baselines/din_d256real results/ch4_rank/fairness/din_d256 && mv results/ch4_rank/cl_din_d64real results/ch4_rank/fairness/cl_din_d64 && echo MOVED-OK"
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table4_1.py

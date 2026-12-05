@@ -233,3 +233,11 @@ python3 -c "pass"  # recdcl skipped (plan A)
 # 只做 GPU 前向推理，不训练；单 seed 单 split 约 340s → 10 次约 60 分钟
 # 自检：k=60 与既有 ab.rrf_fuse 逐位一致 + 与已落盘 per_user 的 NDCG@20 相对差<1e-4
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_12_rrf_k_sensitivity.py --seeds 0 1 2 3 4 --splits val test
+
+# --- 表3-17 TI-LightGCN 诊断（主实验重跑 + 诊断1-4，各 5 seed）2026-12-05 ---
+# 必须重跑：现有 results/ch3_recall/ti_lightgcn 与 ablation/ 跑在 wd=1e-4 的作废配置上
+# （train_log 的 loss 恒为 ln2，embedding 被双正则压到 0）。
+# 单 run 跑满 400 epoch 上限约 19 分钟（GPU）；5 组 × 5 seed 约 8 小时。
+# 冒烟已通过（6 epoch / CPU）：epoch 从 0 起、loss 单调降、n_eval 只在评估轮出现。
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_17_diagnostics.py --diag main d1 d2 d3 d4 --seeds 0 1 2 3 4
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table3_17.py

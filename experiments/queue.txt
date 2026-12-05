@@ -211,7 +211,7 @@
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 1 --dataset MI
 # done python3 -c "pass"  # recdcl skipped (plan A)                                                              
 # done python3 -c "pass"  # recdcl skipped (plan A)                                                              
-python3 -c "pass"  # recdcl skipped (plan A)                                                              
+# done python3 -c "pass"  # recdcl skipped (plan A)                                                              
 
 # --- 第三章消融：通道选择矩阵（5 主模型 × 2 辅助通道 × 8 策略）2026-12-02 ---
 # 用法：脚本一次跑完所有 seed/模型，队列里放一条即可
@@ -239,5 +239,5 @@ python3 -c "pass"  # recdcl skipped (plan A)
 # （train_log 的 loss 恒为 ln2，embedding 被双正则压到 0）。
 # 单 run 跑满 400 epoch 上限约 19 分钟（GPU）；5 组 × 5 seed 约 8 小时。
 # 冒烟已通过（6 epoch / CPU）：epoch 从 0 起、loss 单调降、n_eval 只在评估轮出现。
-/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_17_diagnostics.py --diag main d1 d2 d3 d4 --seeds 0 1 2 3 4
-/root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table3_17.py
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_17_diagnostics.py --diag main d1 d2 d3 d4 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table3_17.py

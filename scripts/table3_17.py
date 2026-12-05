@@ -25,11 +25,11 @@ OUT = DIAG_DIR / "table3_17.json"
 
 ROWS: list[tuple[str, str, str]] = [
     ("lightgcn", "LightGCN（基线）", LIGHTGCN_DIR),
-    ("main", "TI-LightGCN（λ=0.001）", DIAG_DIR / "main"),
-    ("d1", "诊断1：λ=0 且 α_r≡1", DIAG_DIR / "d1"),
-    ("d2", "诊断2：仅评分权重（λ=0）", DIAG_DIR / "d2"),
-    ("d3", "诊断3：仅时间衰减（α_r≡1）", DIAG_DIR / "d3"),
-    ("d4", "诊断4：用户相对时钟", DIAG_DIR / "d4"),
+    ("main", "TI-LightGCN（λ=0.001）", DIAG_DIR / "main" / "ti_lightgcn"),
+    ("d1", "诊断1：λ=0 且 α_r≡1", DIAG_DIR / "d1" / "ti_lightgcn"),
+    ("d2", "诊断2：仅评分权重（λ=0）", DIAG_DIR / "d2" / "ti_lightgcn"),
+    ("d3", "诊断3：仅时间衰减（α_r≡1）", DIAG_DIR / "d3" / "ti_lightgcn"),
+    ("d4", "诊断4：用户相对时钟", DIAG_DIR / "d4" / "ti_lightgcn"),
 ]
 
 METRICS = ["NDCG@20", "NDCG@10", "Recall@10", "Recall@20"]

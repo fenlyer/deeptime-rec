@@ -1,0 +1,30 @@
+{
+  "dataset": "IS",
+  "description": "HMRC pipeline benchmark for Table 3-16",
+  "recdcl_training": {
+    "epoch_seconds": 17.5,
+    "best_epoch": 284,
+    "total_epochs": 400,
+    "fit_seconds": 6054.3,
+    "peak_memory_mb": 262.2,
+    "note": "from manifest.json seed0"
+  },
+  "recdcl_inference": {
+    "status": "SKIP",
+    "reason": "no checkpoint saved, need retrain to measure"
+  },
+  "itemknn_build": {
+    "build_seconds": 0.16,
+    "n_items": 25848,
+    "similarity_nnz": 3676470
+  },
+  "itemknn_inference": {
+    "inference_seconds": 21.6,
+    "n_users_scored": 50985
+  },
+  "fusion": {
+    "fusion_seconds": 0.23,
+    "n_users": 50985,
+    "note": "using simulated data due to parquet version mismatch"
+  }
+}

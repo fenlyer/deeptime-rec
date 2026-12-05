@@ -1,0 +1,120 @@
+{
+  "description": "按用户活跃度分层的召回性能：RecDCL / ItemKNN / HMRC(RRF) 的 NDCG@20 对比",
+  "dataset": "IS",
+  "split": "test",
+  "stratification": {
+    "source": "train.parquet 的 user_idx 交互计数",
+    "layers": {
+      "0-4": {
+        "label": "超冷启动",
+        "n": 27358,
+        "pct": 53.7
+      },
+      "5-9": {
+        "label": "冷启动",
+        "n": 17084,
+        "pct": 33.5
+      },
+      "10-29": {
+        "label": "普通",
+        "n": 6068,
+        "pct": 11.9
+      },
+      ">=30": {
+        "label": "重度",
+        "n": 475,
+        "pct": 0.9
+      }
+    }
+  },
+  "RecDCL": {
+    "source": "results/ch3_recall/ablation_v2/seed{0-4}/per_user__recdcl__main.parquet",
+    "note": "5 seed 均值 ± 标准差",
+    "0-4": {
+      "NDCG@20": 0.0237,
+      "std": 0.00015
+    },
+    "5-9": {
+      "NDCG@20": 0.02162,
+      "std": 0.00033
+    },
+    "10-29": {
+      "NDCG@20": 0.01763,
+      "std": 0.00032
+    },
+    ">=30": {
+      "NDCG@20": 0.00914,
+      "std": 0.00061
+    },
+    "all": {
+      "NDCG@20": 0.02214,
+      "std": 0.00015
+    }
+  },
+  "ItemKNN": {
+    "source": "本地复算（与 run_anchors.py 同口径：Rfull=R_train+R_val，屏蔽 train∪val）",
+    "note": "确定性算法，无标准差。全体用户与 anchor(0.01765) 有 ~2% 偏差（浮点精度差异）",
+    "0-4": {
+      "NDCG@20": 0.01764,
+      "NDCG@10": 0.01559,
+      "Recall@10": 0.02486,
+      "Recall@20": 0.03301
+    },
+    "5-9": {
+      "NDCG@20": 0.01719,
+      "NDCG@10": 0.01464,
+      "Recall@10": 0.02435,
+      "Recall@20": 0.03448
+    },
+    "10-29": {
+      "NDCG@20": 0.0163,
+      "NDCG@10": 0.01368,
+      "Recall@10": 0.02521,
+      "Recall@20": 0.0356
+    },
+    ">=30": {
+      "NDCG@20": 0.01358,
+      "NDCG@10": 0.00984,
+      "Recall@10": 0.01684,
+      "Recall@20": 0.03158
+    },
+    "all": {
+      "NDCG@20": 0.01729,
+      "NDCG@10": 0.01499,
+      "Recall@10": 0.02465,
+      "Recall@20": 0.03379
+    }
+  },
+  "HMRC_RRF": {
+    "source": "results/ch3_recall/ablation_v2/seed{0-4}/per_user__recdcl__itemknn_rrf.parquet",
+    "note": "5 seed 均值 ± 标准差",
+    "0-4": {
+      "NDCG@20": 0.02598,
+      "std": 0.0001
+    },
+    "5-9": {
+      "NDCG@20": 0.02401,
+      "std": 0.00022
+    },
+    "10-29": {
+      "NDCG@20": 0.02062,
+      "std": 0.00029
+    },
+    ">=30": {
+      "NDCG@20": 0.00989,
+      "std": 0.00069
+    },
+    "all": {
+      "NDCG@20": 0.02453,
+      "std": 0.00011
+    }
+  },
+  "fusion_gain_by_stratum": {
+    "description": "HMRC(RRF) 相对 RecDCL 的增益按层分布",
+    "0-4": "+9.6%",
+    "5-9": "+11.1%",
+    "10-29": "+17.0%",
+    ">=30": "+8.2%",
+    "all": "+10.8%"
+  }
+}

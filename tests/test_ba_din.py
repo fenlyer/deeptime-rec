@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import torch
+import torch.nn as nn
 import pytest
 
 from rank.models.ba_din import BehaviorAwareDIN
@@ -18,8 +19,8 @@ def test_ba_din_degenerates_to_din_without_behavior():
     emb_dim = 64
 
     # 构造两个模型：一个用行为，一个不用
-    model_with_behavior = BehaviorAwareDIN(n_items=n_items, emb_dim=emb_dim, use_behavior=True)
-    model_without_behavior = BehaviorAwareDIN(n_items=n_items, emb_dim=emb_dim, use_behavior=False)
+    model_with_behavior = BehaviorAwareDIN(n_users=50, n_items=n_items, emb_dim=emb_dim, use_behavior=True)
+    model_without_behavior = BehaviorAwareDIN(n_users=50, n_items=n_items, emb_dim=emb_dim, use_behavior=False)
 
     # 复制权重（除了 behavior_emb 和 trust_mlp）
     model_without_behavior.item_emb.weight.data = model_with_behavior.item_emb.weight.data.clone()
@@ -51,7 +52,7 @@ def test_ba_din_with_constant_trust_equals_din():
     n_items = 100
     emb_dim = 64
 
-    model = BehaviorAwareDIN(n_items=n_items, emb_dim=emb_dim, use_behavior=True)
+    model = BehaviorAwareDIN(n_users=50, n_items=n_items, emb_dim=emb_dim, use_behavior=True)
 
     # 将 trust_mlp 输出固定为 1（通过设置权重为 0，偏置为 1）
     with torch.no_grad():
@@ -83,7 +84,7 @@ def test_ba_din_output_shape():
     n_items = 100
     emb_dim = 64
 
-    model = BehaviorAwareDIN(n_items=n_items, emb_dim=emb_dim, use_behavior=True)
+    model = BehaviorAwareDIN(n_users=50, n_items=n_items, emb_dim=emb_dim, use_behavior=True)
 
     seq_items = torch.randint(0, n_items, (B, L))
     seq_times = torch.randint(0, 1000000, (B, L))
@@ -105,7 +106,7 @@ def test_ba_din_trust_values_in_range():
     n_items = 100
     emb_dim = 64
 
-    model = BehaviorAwareDIN(n_items=n_items, emb_dim=emb_dim, use_behavior=True)
+    model = BehaviorAwareDIN(n_users=50, n_items=n_items, emb_dim=emb_dim, use_behavior=True)
 
     seq_items = torch.randint(0, n_items, (B, L))
     seq_times = torch.randint(0, 1000000, (B, L))

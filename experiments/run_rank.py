@@ -237,7 +237,7 @@ def train_one(args, seed, cfg_eval, data, device):
     patience_left = args.patience
     stop_reason = "max_epoch"
 
-    model_dir = EXP_DIRS[variant]
+    model_dir = EXP_DIRS[variant] + args.variant_name_suffix
     with start_run("ch4_rank", model_dir, seed=seed, config={
         "variant": variant, "variant_label": VARIANT_LABELS[variant],
         "seed": seed, "epochs": args.epochs, "emb_dim": args.emb_dim,
@@ -285,7 +285,7 @@ def train_one(args, seed, cfg_eval, data, device):
                     p, h_u = model(si, st, sm, ci, ct)
                     ce = F.binary_cross_entropy(p, y)
                     cl = contrastive_loss(h_u, model.item_emb(ci), y)
-                    loss = ce + LAMBDA_CL * cl
+                    loss = ce + args.cl_lambda * cl
                 else:
                     p = model(si, st, sm, ci, ct, gp)
                     loss = F.binary_cross_entropy(p, y)
@@ -410,7 +410,8 @@ def load_data(args):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="第四章排序模型 runner")
-    ap.add_argument("--variant", required=True, choices=sorted(EXP_DIRS))
+    ap.add_argument("--variant", required=True, choices=sorted(EXP_DIRS),
+                    help="变体代号 a0-a10；λ 扫描时配 --variant_name_suffix")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--emb_dim", type=int, default=64)
@@ -422,6 +423,10 @@ def main() -> int:
     ap.add_argument("--patience", type=int, default=8)
     ap.add_argument("--early_stop_users", type=int, default=8000,
                     help="早停用的 val 用户子集（0 = 全量）")
+    ap.add_argument("--cl_lambda", type=float, default=0.1,
+                    help="CL-DIN 对比损失权重 λ（敏感性分析用）")
+    ap.add_argument("--variant_name_suffix", type=str, default="",
+                    help="结果目录后缀（λ 扫描时避免覆盖，如 _lam005）")
     ap.add_argument("--no-gpu", action="store_true")
     ap.add_argument("--smoke", action="store_true",
                     help="2 epoch、小样本，产物落 results/_smoke/")

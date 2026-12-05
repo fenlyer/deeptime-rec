@@ -22,20 +22,30 @@ RANK_DIR = RESULTS / "ch4_rank"
 OUT = RANK_DIR / "table4_1.json"
 
 # (代号, 展示名, 目录, 分组)
+# 2026-12-06 重构：CL-DIN 定稿为第四章创新点，DIN@256 为同容量对照，
+# MSTA 系列降为时间机制消融，A/B 方向负结果入 boundary 组
 ROWS: list[tuple[str, str, str, str]] = [
-    ("a0", "DIN（无时间偏置）", "baselines/din", "main"),
-    ("a1", "Temporal-DIN（全局 γ=0.1）", "temporal_din", "main"),
-    ("a2", "用户自适应单尺度（γ_u）", "temporal_adaptive", "main"),
-    ("a4", "MSTA + 门控（完整模型）", "msta", "main"),
+    ("a0", "DIN（排序基线）", "baselines/din", "main"),
+    ("a10", "CL-DIN（对比正则化，本文模型）", "cl_din", "main"),
+    ("a0d256", "DIN@256（同容量对照）", "fairness/din_d256", "main"),
+    ("a1", "Temporal-DIN（全局 γ=0.1）", "temporal_din", "ablation"),
+    ("a2", "用户自适应单尺度（γ_u）", "temporal_adaptive", "ablation"),
     ("a3", "MSTA 等权（无门控）", "ablation/a3_msta_equal", "ablation"),
-    ("a5", "MSTA − 相对时钟尺度", "ablation/a5_no_relative", "ablation"),
-    ("a6", "MSTA − 长周期尺度", "ablation/a6_no_long", "ablation"),
-    ("a7", "MSTA − 近因尺度", "ablation/a7_no_recency", "ablation"),
+    ("a4", "MSTA + 门控", "msta", "ablation"),
+    ("a5", "MSTA − 相对时钟", "ablation/a5_no_relative", "ablation"),
+    ("a6", "MSTA − 长周期", "ablation/a6_no_long", "ablation"),
+    ("a7", "MSTA − 近因", "ablation/a7_no_recency", "ablation"),
+    # λ 敏感性（若已跑完则自动收录）
+    ("lam005", "CL-DIN λ=0.05", "cl_din_lam005", "sensitivity"),
+    ("lam02", "CL-DIN λ=0.2", "cl_din_lam02", "sensitivity"),
+    # 负结果（方向 A/B，边界分析素材）
+    ("a8", "BA-DIN（行为感知，方向A负结果）", "ba_din", "boundary"),
+    ("a9", "AK-DIN（自适应时间核，方向B负结果）", "adaptive_kernel", "boundary"),
 ]
 
 METRICS = ["test_auc", "test_ndcg@10", "test_ndcg@20",
            "val_auc", "val_ndcg@10", "val_ndcg@20"]
-BASELINE = "a1"
+BASELINE = "a0"
 
 
 def _seed_metrics(model_dir: Path) -> list[tuple[int, dict]]:

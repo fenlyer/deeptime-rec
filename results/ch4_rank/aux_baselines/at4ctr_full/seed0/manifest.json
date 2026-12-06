@@ -1,0 +1,21 @@
+{
+  "exp": "ch4_rank",
+  "model": "aux_baselines/at4ctr_full",
+  "seed": 0,
+  "git_commit": "cec59e92e91c06e7ae223fd3269865a28e26e4b4",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "run_rank.py --variant a13 --seeds 0 --emb_dim 256 --batch_size 8192",
+  "started_at": "2026-12-06T15:21:51.522294+08:00",
+  "ended_at": "2026-12-06T15:21:51.930281+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 D",
+    "total_memory_mb": 24111.1
+  },
+  "epoch_seconds": [],
+  "best_epoch": null,
+  "stop_reason": "failed",
+  "data_scope": "train",
+  "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 7.27 GiB. GPU 0 has a total capacity of 23.55 GiB of which 2.28 GiB is free. Including non-PyTorch memory, this process has 0 bytes memory in use. Of the allocated memory 20.33 GiB is allocated by PyTorch, and 536.52 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
+}

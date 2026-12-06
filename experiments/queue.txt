@@ -295,3 +295,11 @@
 
 # --- 组合补齐 5 seed（2026-12-06）---
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a20 --seeds 2 3 4 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1
+
+# --- 第四章 MI 跨域复现（2026-12-06）---
+# 沿用 IS 选定配置（emb=256, bs=8192, λ=0.1, μ=0.1），不重新调参。
+# 4 个关键配置 × 5 seed：DIN@64 基线、CL-DIN@256、D2、D3、组合（各 5）实际 5 组
+# 预计 25 run × ~4min ≈ 100 分钟
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a0 --seeds 0 1 2 3 4 --dataset MI
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --dataset MI --emb_dim 256 --batch_size 8192
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a20 --seeds 0 1 2 3 4 --dataset MI --emb_dim 256 --batch_size 8192 --cooc_weight 0.1

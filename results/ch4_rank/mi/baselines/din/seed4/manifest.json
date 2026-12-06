@@ -1,0 +1,37 @@
+{
+  "exp": "ch4_rank",
+  "model": "mi/baselines/din",
+  "seed": 4,
+  "git_commit": "95e2d0865d4e5de14ca7ffa4a6d16af079694824",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "run_rank.py --variant a0 --seeds 0 1 2 3 4 --dataset MI",
+  "started_at": "2026-12-06T13:28:27.105166+08:00",
+  "ended_at": "2026-12-06T13:30:24.873140+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 D",
+    "total_memory_mb": 24111.1,
+    "peak_memory_mb": 954.6
+  },
+  "epoch_seconds": [
+    7.9218363761901855,
+    8.300442934036255,
+    6.814814567565918,
+    6.178793668746948,
+    6.140328884124756,
+    6.118483304977417,
+    6.146117448806763,
+    6.836552858352661,
+    6.203011751174927,
+    6.143991231918335,
+    6.130241870880127,
+    6.15347695350647,
+    6.184405565261841,
+    6.092439651489258
+  ],
+  "best_epoch": 5,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null
+}

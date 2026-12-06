@@ -93,6 +93,21 @@ def normalized_weighted_adj(
     return L.tocoo()
 
 
+def user_relative_base(user_idx: np.ndarray, timestamp: np.ndarray) -> np.ndarray:
+    """用户相对时钟：每条边的基准时刻取「该用户训练集内最晚的交互时刻」。
+
+    诊断4（表 3-17）：把全局 T_now 换成逐用户 T_u^now，使 Δt 只反映用户在
+    自己历史内部的新旧，而不受「用户最后活跃时间距数据集末尾多远」影响。
+
+    用户只有一条训练交互时 Δt=0，权重退化为 α_r（与全局时钟下不同）。
+    """
+    import pandas as pd
+
+    df = pd.DataFrame({"u": np.asarray(user_idx), "t": np.asarray(timestamp)})
+    latest = df.groupby("u")["t"].transform("max").to_numpy()
+    return latest.astype(np.float64)
+
+
 class TimeWeightedGraphMixin:
     """给 RecBole-GNN 的图模型换上加权邻接矩阵。
 
@@ -110,6 +125,8 @@ class TimeWeightedGraphMixin:
         self.alpha5_override = (
             float(config['alpha5']) if 'alpha5' in config else None
         )
+        # 诊断4：用户相对时钟（表 3-17）
+        self.relative_clock = bool(config['relative_clock']) if 'relative_clock' in config else False
         self._ti_data_path = self._resolve_ti_data_path(config)
         self._ti_edge_data = self._load_edge_data()
         self._uid_token2id = dict(dataset.field2token_id[dataset.uid_field])
@@ -136,6 +153,10 @@ class TimeWeightedGraphMixin:
         }
 
     def _compute_edge_weights(self) -> np.ndarray:
+        t_base = None
+        if getattr(self, 'relative_clock', False):
+            t_base = user_relative_base(
+                self._ti_edge_data['user_idx'], self._ti_edge_data['timestamp'])
         return edge_weights(
             self._ti_edge_data['alpha'],
             self._ti_edge_data['timestamp'],
@@ -143,6 +164,7 @@ class TimeWeightedGraphMixin:
             lambda_=self.lambda_,
             alpha_override=self.alpha_override,
             alpha5_override=self.alpha5_override,
+            t_base=t_base,
         )
 
     def _map_to_internal(self) -> tuple[np.ndarray, np.ndarray]:

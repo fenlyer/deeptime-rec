@@ -1,0 +1,469 @@
+"""第四章排序模型实验 runner（唯一实现）
+
+用法
+----
+    # 冒烟（2 epoch，落 results/_smoke/）
+    python -u experiments/run_rank.py --variant a1 --seeds 0 --epochs 2 --smoke
+
+    # 正式
+    python -u experiments/run_rank.py --variant a1 --seeds 0 1 2 3 4
+
+口径（2026-12-05 决策，docs/decisions.md）
+----
+- 训练样本：每个用户 k=1..n-1 一条（修 L1/L2，见 rank/data.py）
+- 评估：1 正 + 99 负（configs/rank/eval.yaml），负样本 seed 固定、跨模型共享
+- val 的序列 = train；test 的序列 = train ∪ val（修 L3）
+- val 只在训练期早停使用；test 只在训练结束后读一次
+- 每个 run 经 common/run.py 落 results/ch4_rank/{model}/seed{n}/
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+import yaml
+
+REPO = Path(__file__).resolve().parent.parent
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from common.run import start_run  # noqa: E402
+from rank.data import (  # noqa: E402
+    build_eval_users,
+    build_history,
+    build_train_examples,
+    merge_histories,
+    pad_fixed_sequences,
+    pad_sequences,
+    user_gap_days,
+)
+from rank.models.rank_model import VARIANT_LABELS, build_model  # noqa: E402
+from rank.models.ba_din import build_ba_din  # noqa: E402
+from rank.models.adaptive_kernel import build_adaptive_kernel_din  # noqa: E402
+from rank.models.cl_din import build_cl_din, contrastive_loss, LAMBDA_CL  # noqa: E402
+
+VARIANT_LABELS["a8"] = "BA-DIN（行为感知）"
+VARIANT_LABELS["a9"] = "自适应时间核（可学习 γ/scale/p）"
+VARIANT_LABELS["a10"] = "CL-DIN（对比正则化，零新参数）"
+
+DATA = REPO / "data" / "processed" / "IS"
+EVAL_CFG = REPO / "configs" / "rank" / "eval.yaml"
+
+# variant → results 目录（满足 G4-5 / G5-1..3 的路径要求）
+EXP_DIRS = {
+    "a0": "baselines/din",
+    "a1": "temporal_din",
+    "a2": "temporal_adaptive",
+    "a3": "ablation/a3_msta_equal",
+    "a4": "msta",
+    "a5": "ablation/a5_no_relative",
+    "a6": "ablation/a6_no_long",
+    "a7": "ablation/a7_no_recency",
+    "a8": "ba_din",  # 行为感知 DIN（方向 A 创新点）
+    "a9": "adaptive_kernel",  # 自适应时间核（方向 B 创新点）
+    "a10": "cl_din",  # 对比正则化 DIN（方向 C 创新点）
+}
+
+
+# --------------------------------------------------------------------------- 评估
+@torch.no_grad()
+def score_candidates(model, hist, seq_users, cand_items, cand_times,
+                     gaps, max_seq, batch_size, device, variant=None):
+    """对 (user, candidate) 对逐个打分。
+
+    每个用户只切一次序列，在其 100 个候选上复用。
+    variant: 模型变体，用于决定是否传递 behavior 信息
+    """
+    n = len(cand_items)
+    out = np.empty(n, dtype=np.float32)
+    for s in range(0, n, batch_size):
+        e = min(s + batch_size, n)
+        rows = slice(s, e)
+        u_batch = seq_users[rows]
+        # 序列：每个用户在其所有候选上重复
+        pad_result = pad_sequences(
+            u_batch, np.array([len(hist[int(u)][0]) for u in u_batch]), hist, max_seq)
+
+        # BA-DIN 需要 behavior 序列，AK-DIN 不需要 gap
+        if variant == "a8" and len(pad_result) == 4:
+            seq_i, seq_t, seq_m, seq_b = pad_result
+            si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
+            st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
+            sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
+            sb = torch.as_tensor(seq_b, device=device, dtype=torch.long)
+            ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
+            ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
+            gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
+            out[rows] = model(si, st, sm, ci, ct, sb, gp).cpu().numpy()
+        elif variant in ("a9", "a10"):
+            seq_i, seq_t, seq_m = pad_result[:3]
+            si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
+            st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
+            sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
+            ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
+            ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
+            res = model(si, st, sm, ci, ct)
+            out[rows] = (res[0] if isinstance(res, tuple) else res).cpu().numpy()
+        else:
+            seq_i, seq_t, seq_m = pad_result[:3]
+            si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
+            st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
+            sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
+            ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
+            ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
+            gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
+            out[rows] = model(si, st, sm, ci, ct, gp).cpu().numpy()
+    return out
+
+
+def per_user_metrics(scores: np.ndarray, n_cand: int, ks=(10, 20)) -> dict:
+    """把 (n_users × n_cand) 的打分换成逐用户 AUC / pessimistic rank / NDCG@K。
+
+    悲观并列：与正样本同分的负样本都算排在它前面。
+    """
+    m = scores.reshape(-1, n_cand)
+    pos_score = m[:, 0][:, None]          # 正样本恒为候选列表第 0 位（rank/data.py）
+    neg_mask = np.ones_like(m, dtype=bool)
+    neg_mask[:, 0] = False
+    neg = m[neg_mask].reshape(len(m), n_cand - 1)
+
+    wins = (neg < pos_score).sum(axis=1)
+    ties = (neg == pos_score).sum(axis=1)
+    auc = (wins + 0.5 * ties) / (n_cand - 1)
+
+    rank = (neg > pos_score).sum(axis=1) + ties + 1      # 1-based 悲观排名
+    res = {"auc": float(auc.mean())}
+    for k in ks:
+        hit = (rank <= k)
+        res[f"ndcg@{k}"] = float(np.where(hit, 1.0 / np.log2(rank + 1.0), 0.0).mean())
+        res[f"hit@{k}"] = float(hit.mean())
+    return res, auc, rank
+
+
+def make_eval_arrays(users, hist, max_seq, gap_cache, device_np=True):
+    """EvalUser 列表 → 扁平候选数组（序列在 score_candidates 里按批切）。"""
+    seq_users = np.concatenate([np.full(len(u.cand_items), u.user, np.int32) for u in users])
+    cand_items = np.concatenate([u.cand_items for u in users])
+    cand_times = np.concatenate([np.full(len(u.cand_items), u.cand_time, np.int64) for u in users])
+    pos_index = np.concatenate([np.full(len(u.cand_items), u.pos_index, np.int32) for u in users])
+    gaps = np.array([gap_cache[u.user] for u in users for _ in u.cand_items], np.float32)
+    return seq_users, cand_items, cand_times, pos_index, gaps
+
+
+# --------------------------------------------------------------------------- 训练
+def train_one(args, seed, cfg_eval, data, device):
+    t0 = time.time()
+    hist_train, hist_eval_test = data["hist_train"], data["hist_train_val"]
+    n_items = data["n_items"]
+
+    variant = args.variant
+    is_ba = variant == "a8"
+    is_ak = variant == "a9"
+    is_cl = variant == "a10"
+
+    # BA-DIN 用行为感知模型，AK-DIN 用自适应时间核，CL-DIN 用对比正则化，其余用 RankModel
+    if is_ba:
+        model = build_ba_din(1, n_items, emb_dim=args.emb_dim).to(device)
+    elif is_ak:
+        model = build_adaptive_kernel_din(1, n_items, emb_dim=args.emb_dim).to(device)
+    elif is_cl:
+        model = build_cl_din(1, n_items, emb_dim=args.emb_dim).to(device)
+    else:
+        model = build_model(variant, 1, n_items, emb_dim=args.emb_dim).to(device)
+
+    train_ex = build_train_examples(
+        hist_train, n_items, neg_per_pos=args.neg_per_pos,
+        seed=seed, pos_threshold=cfg_eval["POS_THRESHOLD"],
+    )
+    rng = np.random.default_rng(seed)
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr)
+
+    # 早停用的 val 子集（只用于选 epoch，不影响最终报告）
+    val_active = data["val_users"]
+    if args.early_stop_users and args.early_stop_users < len(val_active):
+        sub = np.random.default_rng(1234).choice(len(val_active), args.early_stop_users, replace=False)
+        val_es = [val_active[i] for i in sorted(sub)]
+    else:
+        val_es = val_active
+    es_arrays = make_eval_arrays(val_es, hist_train, args.max_seq, data["gap_train"])
+    es_scores_n = len(val_es) * (cfg_eval["NEG"] + 1)
+
+    # 预计算 gap 数组（避免每个 batch 查 dict，提升 GPU 利用率）
+    n_users_total = data["n_users"]
+    gap_train_arr = np.zeros(n_users_total, dtype=np.float32)
+    for u, g in data["gap_train"].items():
+        gap_train_arr[u] = g
+
+    # BA-DIN：预计算序列 numpy 数组，向量化切片替代 pad_sequences 的 Python 循环
+    # GPU 利用率从 23% → 84%（emb_dim=256, bs=8192 时）
+    if is_ba:
+        _max_seq = args.max_seq
+        _pu = n_users_total
+        _pre_items = np.zeros((_pu, _max_seq), dtype=np.int64)
+        _pre_times = np.zeros((_pu, _max_seq), dtype=np.int64)
+        _pre_behaviors = np.zeros((_pu, _max_seq), dtype=np.int64)
+        _pre_mask = np.zeros((_pu, _max_seq), dtype=np.float32)
+        _pre_lengths = np.zeros(_pu, dtype=np.int32)
+        for u, h in hist_train.items():
+            n = min(len(h[0]), _max_seq)
+            _pre_items[u, -n:] = h[0][-n:]
+            _pre_times[u, -n:] = h[2][-n:]
+            _pre_behaviors[u, -n:] = h[3][-n:]
+            _pre_mask[u, -n:] = 1.0
+            _pre_lengths[u] = n
+        _col_idx = np.arange(_max_seq)[None, :]  # (1, max_seq) 用于 mask 构造
+
+        def _fast_batch(users, ks):
+            """向量化 batch 切片，替代 pad_sequences"""
+            ak = np.minimum(ks, _pre_lengths[users])
+            ak = np.minimum(ak, _max_seq)
+            bi = _pre_items[users]
+            bt = _pre_times[users]
+            bb = _pre_behaviors[users]
+            bm = (_col_idx >= (_max_seq - ak[:, None])).astype(np.float32)
+            return bi, bt, bb, bm
+
+    best = {"auc": -1.0, "epoch": -1, "state": None}
+    patience_left = args.patience
+    stop_reason = "max_epoch"
+
+    model_dir = EXP_DIRS[variant] + args.variant_name_suffix
+    with start_run("ch4_rank", model_dir, seed=seed, config={
+        "variant": variant, "variant_label": VARIANT_LABELS[variant],
+        "seed": seed, "epochs": args.epochs, "emb_dim": args.emb_dim,
+        "lr": args.lr, "batch_size": args.batch_size,
+        "neg_per_pos": args.neg_per_pos, "max_seq": args.max_seq,
+        "eval": cfg_eval, "early_stop_users": args.early_stop_users,
+        "patience": args.patience, "n_items": n_items,
+        "n_train_samples": int(len(train_ex)),
+        "leakage_fix": "target_excluded_from_seq; no_future_in_seq; test_seq=train+val",
+        "dataset": "IS",
+    }) as h:
+        print(f"[{variant}/seed{seed}] train samples={len(train_ex)} "
+              f"val users={len(val_active)} es users={len(val_es)} device={device}", flush=True)
+        for ep in range(args.epochs):
+            ep_t0 = time.time()
+            model.train()
+            shuffled = train_ex.shuffle(rng)
+            losses = []
+            for s in range(0, len(shuffled), args.batch_size):
+                sl = slice(s, min(s + args.batch_size, len(shuffled)))
+                if is_ba:
+                    seq_i, seq_t, seq_b, seq_m = _fast_batch(
+                        shuffled.user[sl], shuffled.k[sl])
+                else:
+                    pad_result = pad_sequences(
+                        shuffled.user[sl], shuffled.k[sl], hist_train, args.max_seq)
+                    seq_i, seq_t, seq_m = pad_result[:3]
+                    seq_b = None
+                si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
+                st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
+                sm = torch.as_tensor(seq_m, device=device, dtype=torch.float32)
+                ci = torch.as_tensor(shuffled.item[sl], device=device, dtype=torch.long)
+                ct = torch.as_tensor(shuffled.time[sl], device=device, dtype=torch.long)
+                gp = torch.as_tensor(gap_train_arr[shuffled.user[sl]], device=device, dtype=torch.float32)
+                y = torch.as_tensor(shuffled.label[sl], device=device, dtype=torch.float32)
+                opt.zero_grad()
+                if is_ba and seq_b is not None:
+                    sb = torch.as_tensor(seq_b, device=device, dtype=torch.long)
+                    p = model(si, st, sm, ci, ct, sb, gp)
+                    loss = F.binary_cross_entropy(p, y)
+                elif is_ak:
+                    p = model(si, st, sm, ci, ct)
+                    loss = F.binary_cross_entropy(p, y)
+                elif is_cl:
+                    p, h_u = model(si, st, sm, ci, ct)
+                    ce = F.binary_cross_entropy(p, y)
+                    cl = contrastive_loss(h_u, model.item_emb(ci), y)
+                    loss = ce + args.cl_lambda * cl
+                else:
+                    p = model(si, st, sm, ci, ct, gp)
+                    loss = F.binary_cross_entropy(p, y)
+                loss.backward()
+                opt.step()
+                losses.append(float(loss))
+
+            model.eval()
+            es_scores = score_candidates(
+                model, hist_train, es_arrays[0], es_arrays[1], es_arrays[2],
+                es_arrays[4], args.max_seq, args.eval_batch_size, device,
+                variant=variant)
+            es_metrics, _, _ = per_user_metrics(
+                es_scores, cfg_eval["NEG"] + 1, tuple(cfg_eval["K"]))
+            ep_seconds = time.time() - ep_t0
+            h.log_epoch(epoch=ep, loss=float(np.mean(losses)), seconds=ep_seconds,
+                        n_eval=es_metrics["auc"])
+
+            improved = es_metrics["auc"] > best["auc"]
+            if improved:
+                best = {"auc": es_metrics["auc"], "epoch": ep,
+                        "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}}
+                patience_left = args.patience
+            else:
+                patience_left -= 1
+            print(f"  ep{ep:>3d} loss={np.mean(losses):.5f} es_auc={es_metrics['auc']:.5f} "
+                  f"{'*' if improved else ''} {ep_seconds:.1f}s", flush=True)
+            if patience_left <= 0:
+                stop_reason = "patience"
+                print(f"  early stop at ep{ep}", flush=True)
+                break
+
+        model.load_state_dict({k: v.to(device) for k, v in best["state"].items()})
+        model.eval()
+
+        # ---------------- 最终评估：val（全量）+ test（只读一次）
+        results = {}
+        per_user_frames = []
+        for split_name, users, hist in (
+            ("val", val_active, hist_train),
+            ("test", data["test_users"], hist_eval_test),
+        ):
+            gap_cache = data["gap_train"] if split_name == "val" else data["gap_test"]
+            arr = make_eval_arrays(users, hist, args.max_seq, gap_cache)
+            scores = score_candidates(model, hist, arr[0], arr[1], arr[2], arr[4],
+                                      args.max_seq, args.eval_batch_size, device,
+                                      variant=variant)
+            metrics, auc, rank = per_user_metrics(
+                scores, cfg_eval["NEG"] + 1, tuple(cfg_eval["K"]))
+            for k, v in metrics.items():
+                results[f"{split_name}_{k}"] = v
+            results[f"{split_name}_n_users"] = int(len(users))
+            per_user_frames.append(pd.DataFrame({
+                "split": split_name,
+                "user_id": np.array([u.user for u in users], np.int64),
+                "test_item": np.array([int(u.cand_items[0]) for u in users], np.int64),
+                "rank": rank.astype(np.int64),
+                "auc": auc.astype(np.float32),
+            }))
+            print(f"  {split_name}: AUC={metrics['auc']:.5f} "
+                  f"NDCG@10={metrics['ndcg@10']:.5f} NDCG@20={metrics['ndcg@20']:.5f}", flush=True)
+
+        results.update({
+            "variant": variant, "variant_label": VARIANT_LABELS[variant],
+            "seed": seed, "best_epoch": best["epoch"], "best_es_auc": best["auc"],
+            "stop_reason": stop_reason, "elapsed_s": round(time.time() - t0, 1),
+        })
+        h.write_metrics(results)
+        pd.concat(per_user_frames).to_parquet(h.dir / "per_user.parquet", index=False)
+        h.set_best_epoch(best["epoch"])
+        h.set_stop_reason(stop_reason)
+        peak = torch.cuda.max_memory_allocated(device) / 2**20 if device.type == "cuda" else 0
+        if device.type == "cuda":
+            h.set_peak_memory(peak)
+        torch.save(model.state_dict(), h.dir / "model.pt")
+        print(f"  done in {time.time() - t0:.0f}s  best_ep={best['epoch']} "
+              f"stop={stop_reason}", flush=True)
+    return results
+
+
+# --------------------------------------------------------------------------- 主流程
+def load_data(args):
+    train = pd.read_parquet(DATA / "train.parquet")
+    val = pd.read_parquet(DATA / "val.parquet")
+    test = pd.read_parquet(DATA / "test.parquet")
+    for df in (train, val, test):
+        for c in ("user_idx", "item_idx", "rating", "timestamp"):
+            if c not in df.columns:
+                raise ValueError(f"缺少列 {c}")
+    hist_train = build_history(train)
+    hist_train_val = merge_histories(hist_train, build_history(val))
+
+    n_items = int(max(train["item_idx"].max(), val["item_idx"].max(),
+                      test["item_idx"].max())) + 1
+    n_users = int(max(train["user_idx"].max(), val["user_idx"].max())) + 1
+
+    cfg_eval = yaml.safe_load(EVAL_CFG.read_text())
+
+    val_users = build_eval_users(val, hist_train, n_items, cfg_eval["NEG"],
+                                 cfg_eval["NEG_SEED"], cfg_eval["POS_THRESHOLD"],
+                                 only_positive=True)
+    test_users = build_eval_users(test, hist_train_val, n_items, cfg_eval["NEG"],
+                                  cfg_eval["NEG_SEED"], cfg_eval["POS_THRESHOLD"],
+                                  only_positive=True)
+
+    gap_train = {u: float(g) for u, g in zip(
+        list(hist_train.keys()),
+        user_gap_days(hist_train, np.array(list(hist_train.keys()))))}
+    gu, gd = list(hist_train_val.keys()), user_gap_days(
+        hist_train_val, np.array(list(hist_train_val.keys())))
+    gap_test = {u: float(g) for u, g in zip(gu, gd)}
+
+    print(f"users={n_users} items={n_items} val_users={len(val_users)} "
+          f"test_users={len(test_users)}", flush=True)
+    return {
+        "hist_train": hist_train, "hist_train_val": hist_train_val,
+        "n_items": n_items, "n_users": n_users,
+        "val_users": val_users, "test_users": test_users,
+        "gap_train": gap_train, "gap_test": gap_test,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="第四章排序模型 runner")
+    ap.add_argument("--variant", required=True, choices=sorted(EXP_DIRS),
+                    help="变体代号 a0-a10；λ 扫描时配 --variant_name_suffix")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--emb_dim", type=int, default=64)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--batch_size", type=int, default=2048)
+    ap.add_argument("--eval_batch_size", type=int, default=8192)
+    ap.add_argument("--neg_per_pos", type=int, default=1)
+    ap.add_argument("--max_seq", type=int, default=50)
+    ap.add_argument("--patience", type=int, default=8)
+    ap.add_argument("--early_stop_users", type=int, default=8000,
+                    help="早停用的 val 用户子集（0 = 全量）")
+    ap.add_argument("--cl_lambda", type=float, default=0.1,
+                    help="CL-DIN 对比损失权重 λ（敏感性分析用）")
+    ap.add_argument("--variant_name_suffix", type=str, default="",
+                    help="结果目录后缀（λ 扫描时避免覆盖，如 _lam005）")
+    ap.add_argument("--no-gpu", action="store_true")
+    ap.add_argument("--smoke", action="store_true",
+                    help="2 epoch、小样本，产物落 results/_smoke/")
+    args = ap.parse_args()
+
+    # tools/ 与数据无关的确定性
+    torch.set_num_threads(4)
+    torch.manual_seed(args.seeds[0])
+    np.random.seed(args.seeds[0])
+
+    device = torch.device("cpu" if args.no_gpu or not torch.cuda.is_available() else "cuda")
+
+    if args.smoke:
+        # 冒烟产物必须落在 results/_smoke/，不能混进正式目录（CLAUDE.md 复核校验第 1 条）
+        import common.run as _cr
+        _cr.RESULTS_DIR = REPO / "results" / "_smoke"
+        print(f"[smoke] 结果写入 {_cr.RESULTS_DIR}", flush=True)
+
+    data = load_data(args)
+    cfg_eval = yaml.safe_load(EVAL_CFG.read_text())
+
+    if args.smoke:
+        args.epochs = 2
+        args.early_stop_users = 1000
+        data["val_users"] = data["val_users"][:2000]
+        data["test_users"] = data["test_users"][:2000]
+
+    all_res = []
+    for seed in args.seeds:
+        all_res.append(train_one(args, seed, cfg_eval, data, device))
+    print("\n=== summary ===")
+    for r in all_res:
+        print(f"seed{r['seed']} best_ep={r['best_epoch']:>2d} "
+              f"val_auc={r['val_auc']:.5f} test_auc={r['test_auc']:.5f} "
+              f"test_ndcg@10={r['test_ndcg@10']:.5f}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

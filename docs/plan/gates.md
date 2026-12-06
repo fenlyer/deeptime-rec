@@ -50,15 +50,15 @@
 | 3 | 跨域完成 | TH / OP 各 LightGCN + TI-LightGCN × 3 seed；AJ 列已决（跑或删） |
 | 4 | 效率表可填 | 训练日志含单 epoch 耗时、峰值显存、收敛 epoch |
 | 5 | DIN 基线 5 seed | `results/ch4_rank/baselines/din/seed{0..4}/metrics.json` |
-| 6 | 候选集固定 | `results/ch4_rank/candidates/ti_top100.parquet` 存在且与主实验结果同源 |
+| 6 | 评估口径固定 | `configs/rank/eval.yaml` 存在，负采样 1:99、负样本 seed=42 跨模型共享（2026-12-05 决策作废原「候选集 parquet」条件） |
 
 ## G5 · 12/19（W5 前段）排序 + 系统 + 回填
 
 | # | 条件 | 验证方式 |
 |---|------|---------|
-| 1 | Temporal-DIN 5 seed | `results/ch4_rank/temporal_din/seed{0..4}/` |
-| 2 | 蒸馏版 5 seed | `results/ch4_rank/temporal_din_distill/seed{0..4}/` |
-| 3 | User Memory 产物 | `artifacts_llm/user_memory.*` 与 manifest 的 data_scope |
+| 1 | 主模型（MSTA）5 seed | `results/ch4_rank/msta/seed{0..4}/` |
+| 2 | 核心变体（用户自适应单尺度）5 seed | `results/ch4_rank/temporal_adaptive/seed{0..4}/` |
+| 3 | 蒸馏版 5 seed（若做）或多尺度消融齐 | 见 2026-12-05 决策；不做蒸馏则改为 `results/ch4_rank/ablation/` 全变体齐 |
 | 4 | 服务可启动且接口一致 | `serving/`（或 backend/）启动后 `/api/recommend` 返回 200；路径与表 5-7 一致 |
 | 5 | 系统评测三项 | 压测（50 并发）、延迟分解、一致性校验结果文件齐 |
 | 6 | 第三章/第四章无待实验 | 正文中 `【待实验` 在第三、四章计数为 0 |

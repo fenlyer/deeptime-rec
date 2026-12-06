@@ -77,16 +77,20 @@ def build_config(cfg: dict, seed: int, data_path: Path, use_gpu: bool) -> dict:
         "save_dataset": False,
         "load_col": {"inter": ["user_id", "item_id", "rating", "timestamp"]},
         # TI-LightGCN 专有
+        "relative_clock": bool(cfg.get("relative_clock", False)),
         "lambda_": float(cfg.get("lambda_", 0.001)),
         "gamma": float(cfg.get("gamma", 0.0)),
         "theta": int(cfg.get("theta", 10)),
     }
+    # yaml 覆盖默认值。2026-12-05 修复：原写法是 `if k not in d: d[k] = v`，
+    # 导致 yaml 里的 valid_metric=NDCG@20 被上面的硬编码 Recall@10 挡住，
+    # 早停仍按噪声大的 Recall@10 判定（ti_lightgcn 旧结果在第 24 epoch 就停了）。
+    # 与 run_recall_baseline.build_config 的口径保持一致：yaml 优先。
     skip = {"seeds", "stopping_step", "eval_batch_size"}
     for k, v in cfg.items():
         if k in skip:
             continue
-        if k not in d:
-            d[k] = v
+        d[k] = v
     return d
 
 
@@ -279,7 +283,10 @@ def train_and_eval(
     _orig_train_epoch = trainer._train_epoch
 
     def _timed_train_epoch(*args, **kwargs):
-        epoch_stats.append({"seconds": 0.0, "loss_sum": 0.0, "n_batches": 0})
+        # epoch 编号由训练轮次自己计数（0 起）。不能依赖 _on_epoch 回调：
+        # eval_step>1 时回调只在评估轮触发，前几个 epoch 会没有编号（写成 -1）。
+        epoch_stats.append({"epoch": len(epoch_stats), "seconds": 0.0,
+                            "loss_sum": 0.0, "n_batches": 0})
         t0 = time.time()
         raw = _orig_train_epoch(*args, **kwargs)
         dt = time.time() - t0
@@ -297,9 +304,10 @@ def train_and_eval(
 
     def _on_epoch(epoch_idx, valid_score):
         best_epoch_box[0] = epoch_idx
-        if epoch_stats:
-            epoch_stats[-1]["epoch"] = int(epoch_idx)
-            epoch_stats[-1]["valid_score"] = float(valid_score)
+        # RecBole 的 epoch_idx 从 self.start_epoch（默认 0）起，与 epoch_stats 下标一致
+        idx = int(epoch_idx) - int(getattr(trainer, "start_epoch", 0))
+        if 0 <= idx < len(epoch_stats):
+            epoch_stats[idx]["valid_score"] = float(valid_score)
 
     t_fit = time.time()
     trainer.fit(train_data, valid_data, saved=True,
@@ -375,6 +383,8 @@ def main() -> int:
                     help="覆盖配置的时间衰减率（验证集选参时用；默认读 yaml）")
     ap.add_argument("--exp", type=str, default=None,
                     help="覆盖结果目录前缀（验证集选参走 ch3_recall/_sens 等独立目录）")
+    ap.add_argument("--relative-clock", action="store_true",
+                    help="诊断4（表 3-17）：以各用户最后交互时刻为基准的用户相对时钟")
     args = ap.parse_args()
 
     cfg = load_config(args.config_path)
@@ -384,6 +394,8 @@ def main() -> int:
         cfg["alpha_override"] = args.alpha_override
     if args.alpha5 is not None:
         cfg["alpha5"] = args.alpha5
+    if args.relative_clock:
+        cfg["relative_clock"] = True
     use_gpu = not args.no_gpu
     exp = args.exp or EXP
 
@@ -439,6 +451,9 @@ def main() -> int:
             "lambda_": cfg.get("lambda_"),
             "gamma": cfg.get("gamma"),
             "theta": cfg.get("theta"),
+            "relative_clock": bool(cfg.get("relative_clock", False)),
+            "alpha_override": cfg.get("alpha_override"),
+            "alpha5": cfg.get("alpha5"),
         })
 
         print(f"[ti_lightgcn/seed{args.seed}] " + "  ".join(

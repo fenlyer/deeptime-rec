@@ -211,7 +211,7 @@
 # done conda run -n recbole_env python -u experiments/run_recall_baseline.py --model recdcl --seed 1 --dataset MI
 # done python3 -c "pass"  # recdcl skipped (plan A)                                                              
 # done python3 -c "pass"  # recdcl skipped (plan A)                                                              
-python3 -c "pass"  # recdcl skipped (plan A)                                                              
+# done python3 -c "pass"  # recdcl skipped (plan A)                                                              
 
 # --- 第三章消融：通道选择矩阵（5 主模型 × 2 辅助通道 × 8 策略）2026-12-02 ---
 # 用法：脚本一次跑完所有 seed/模型，队列里放一条即可
@@ -233,3 +233,40 @@ python3 -c "pass"  # recdcl skipped (plan A)
 # 只做 GPU 前向推理，不训练；单 seed 单 split 约 340s → 10 次约 60 分钟
 # 自检：k=60 与既有 ab.rrf_fuse 逐位一致 + 与已落盘 per_user 的 NDCG@20 相对差<1e-4
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_12_rrf_k_sensitivity.py --seeds 0 1 2 3 4 --splits val test
+
+# --- 表3-17 TI-LightGCN 诊断（主实验重跑 + 诊断1-4，各 5 seed）2026-12-05 ---
+# 必须重跑：现有 results/ch3_recall/ti_lightgcn 与 ablation/ 跑在 wd=1e-4 的作废配置上
+# （train_log 的 loss 恒为 ln2，embedding 被双正则压到 0）。
+# 单 run 跑满 400 epoch 上限约 19 分钟（GPU）；5 组 × 5 seed 约 8 小时。
+# 冒烟已通过（6 epoch / CPU）：epoch 从 0 起、loss 单调降、n_eval 只在评估轮出现。
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/table3_17_diagnostics.py --diag main d1 d2 d3 d4 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table3_17.py
+
+# --- 第四章排序主实验与消融（8 变体 × 5 seed，GPU）2026-12-05 ---
+# 口径：1 正 + 99 负负采样评估，负样本 seed=42 跨模型共享；训练修了 L1/L2 泄漏，
+# test 的输入序列 = train ∪ val。冒烟已通过（GPU 2 epoch：val AUC 0.6905 / test 0.6703，
+# 单 epoch 3.3s，产物落 results/_smoke 且 git_dirty 正确判定）。
+# 预计 40 run × 3-5 分钟 ≈ 3 小时（含最终全集评估）。
+# 按 A0→A1→A2 先跑，出 G-1/G-2 关口结果；A3-A7 随后。
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a0 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a1 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a2 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a4 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a3 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a5 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a6 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a7 --seeds 0 1 2 3 4
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table4_1.py
+
+# --- 第四章 CL-DIN λ 敏感性 + 表4-1 重做 2026-12-06 ---
+# λ∈{0.05, 0.2} 各 5 seed（0.1 已有 5 run），结果落 cl_din_lam{005,02} 不覆盖主结果
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --cl_lambda 0.05 --variant_name_suffix _lam005
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --cl_lambda 0.2 --variant_name_suffix _lam02
+
+# --- 公平性对照重跑（原 run 因目录整理事故丢失，日志数字已核对无误）2026-12-06 ---
+# DIN@256 与 CL-DIN@64 各 5 seed；恢复后 mv 到 fairness/，与 decisions.md 记录的
+# 0.74099 / 0.76762 应逐 seed 一致（experiments/{a0_d256,a10_d64}.log 为准）
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a0 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --variant_name_suffix _d256real
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --emb_dim 64 --batch_size 8192 --variant_name_suffix _d64real
+# done bash -c "cd /root/autodl-tmp/deeptime-rec && mv results/ch4_rank/baselines/din_d256real results/ch4_rank/fairness/din_d256 && mv results/ch4_rank/cl_din_d64real results/ch4_rank/fairness/cl_din_d64 && echo MOVED-OK"
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table4_1.py

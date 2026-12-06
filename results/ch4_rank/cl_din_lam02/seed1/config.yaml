@@ -1,0 +1,26 @@
+variant: a10
+variant_label: CL-DIN（对比正则化，零新参数）
+seed: 1
+epochs: 30
+emb_dim: 256
+lr: 0.001
+batch_size: 8192
+neg_per_pos: 1
+max_seq: 50
+eval:
+  NEG: 99
+  NEG_SEED: 42
+  POS_THRESHOLD: 4
+  K:
+  - 10
+  - 20
+  METRICS:
+  - auc
+  - ndcg@10
+  - ndcg@20
+early_stop_users: 8000
+patience: 8
+n_items: 25848
+n_train_samples: 519984
+leakage_fix: target_excluded_from_seq; no_future_in_seq; test_seq=train+val
+dataset: IS

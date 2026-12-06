@@ -1,0 +1,48 @@
+{
+  "n_pairs": 25754,
+  "baselines/din@64": {
+    "run": "results/ch4_rank/baselines/din/seed0",
+    "cos_knn_pairs": {
+      "mean": 0.10593771934509277,
+      "std": 0.508500337600708
+    },
+    "cos_random_pairs": {
+      "mean": 0.04067458212375641,
+      "std": 0.4500328600406647
+    },
+    "spearman_simknn_vs_cosemb": {
+      "rho": 0.13123044103514955,
+      "p": 2.7343551675415737e-99
+    }
+  },
+  "baselines/din@256": {
+    "run": "results/ch4_rank/fairness/din_d256/seed0",
+    "cos_knn_pairs": {
+      "mean": 0.11092487722635269,
+      "std": 0.4619615077972412
+    },
+    "cos_random_pairs": {
+      "mean": 0.03754765912890434,
+      "std": 0.4124583601951599
+    },
+    "spearman_simknn_vs_cosemb": {
+      "rho": 0.11605655951900447,
+      "p": 6.306260651690734e-78
+    }
+  },
+  "cl_din@256": {
+    "run": "results/ch4_rank/cl_din/seed0",
+    "cos_knn_pairs": {
+      "mean": 0.2915145754814148,
+      "std": 0.2660682797431946
+    },
+    "cos_random_pairs": {
+      "mean": 0.036270711570978165,
+      "std": 0.214032381772995
+    },
+    "spearman_simknn_vs_cosemb": {
+      "rho": 0.35398608225828326,
+      "p": 0.0
+    }
+  }
+}

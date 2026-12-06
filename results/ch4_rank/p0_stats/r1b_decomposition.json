@@ -1,0 +1,15 @@
+{
+  "anchors_per_epoch": 226512,
+  "anchor_rate": {
+    "hist_same": 0.13064649996468178,
+    "hist_other": 0.8637776365049092,
+    "hist_any": 0.8692696192696193
+  },
+  "avg_masked_negatives_per_anchor": {
+    "dup": 0.6160203432930705,
+    "hist": 7.053312848767394,
+    "knn": 1.9232270254997528
+  },
+  "avg_negatives_per_anchor_in_batch": 3553.8167337712794,
+  "note": "mask_hist 含同用户与跨用户；同用户样本即该用户不同 k 的训练样本"
+}

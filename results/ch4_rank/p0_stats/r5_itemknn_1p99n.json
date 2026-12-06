@@ -1,0 +1,14 @@
+{
+  "protocol": "1 pos + 99 neg（NEG_SEED=42，与 run_rank 同一批候选）",
+  "scoring": "score(u,i) = sum_{j in H_train(u)} cos_sim(i,j)，train-only 图",
+  "val": {
+    "auc": 0.6510126661452064,
+    "ndcg@10": 0.2171283795490861,
+    "n_users": 43119
+  },
+  "test": {
+    "auc": 0.6430704415258477,
+    "ndcg@10": 0.2011070578080938,
+    "n_users": 42147
+  }
+}

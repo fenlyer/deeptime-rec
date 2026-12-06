@@ -51,10 +51,21 @@ from rank.models.rank_model import VARIANT_LABELS, build_model  # noqa: E402
 from rank.models.ba_din import build_ba_din  # noqa: E402
 from rank.models.adaptive_kernel import build_adaptive_kernel_din  # noqa: E402
 from rank.models.cl_din import build_cl_din, contrastive_loss, LAMBDA_CL  # noqa: E402
+from rank.models.debiased_cl import (  # noqa: E402
+    build_tables, config_for, debiased_contrastive_loss,
+)
 
 VARIANT_LABELS["a8"] = "BA-DIN（行为感知）"
 VARIANT_LABELS["a9"] = "自适应时间核（可学习 γ/scale/p）"
 VARIANT_LABELS["a10"] = "CL-DIN（对比正则化，零新参数）"
+VARIANT_LABELS["a15"] = "DeCL-a：假负例硬屏蔽（D1-a）"
+VARIANT_LABELS["a16"] = "DeCL-b：同目标多正例（D1-b）"
+VARIANT_LABELS["a17"] = "DeCL-c：共现软去偏（D1-c）"
+VARIANT_LABELS["a18"] = "DeCL-q：logQ 采样去偏（D2）"
+VARIANT_LABELS["a19"] = "DeCL-co：共现引导物品侧对比（D3）"
+
+# 走对比损失族（同一前向 CLDIN + 不同训练期损失）
+CL_FAMILY = {"a10", "a15", "a16", "a17", "a18", "a19"}
 
 DATA = REPO / "data" / "processed" / "IS"
 EVAL_CFG = REPO / "configs" / "rank" / "eval.yaml"
@@ -72,6 +83,11 @@ EXP_DIRS = {
     "a8": "ba_din",  # 行为感知 DIN（方向 A 创新点）
     "a9": "adaptive_kernel",  # 自适应时间核（方向 B 创新点）
     "a10": "cl_din",  # 对比正则化 DIN（方向 C 创新点）
+    "a15": "decl/d1a_mask",       # D1-a 假负例硬屏蔽
+    "a16": "decl/d1b_multipos",   # D1-b 同目标多正例
+    "a17": "decl/d1c_softknn",    # D1-c 共现软去偏
+    "a18": "decl/d2_logq",        # D2 logQ 采样去偏
+    "a19": "decl/d3_cooc",        # D3 共现引导物品侧对比
 }
 
 
@@ -105,7 +121,7 @@ def score_candidates(model, hist, seq_users, cand_items, cand_times,
             ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
             gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
             out[rows] = model(si, st, sm, ci, ct, sb, gp).cpu().numpy()
-        elif variant in ("a9", "a10"):
+        elif variant == "a9" or variant in CL_FAMILY:
             seq_i, seq_t, seq_m = pad_result[:3]
             si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
             st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
@@ -169,7 +185,7 @@ def train_one(args, seed, cfg_eval, data, device):
     variant = args.variant
     is_ba = variant == "a8"
     is_ak = variant == "a9"
-    is_cl = variant == "a10"
+    is_cl = variant in CL_FAMILY
 
     # BA-DIN 用行为感知模型，AK-DIN 用自适应时间核，CL-DIN 用对比正则化，其余用 RankModel
     if is_ba:
@@ -233,6 +249,16 @@ def train_one(args, seed, cfg_eval, data, device):
             bm = (_col_idx >= (_max_seq - ak[:, None])).astype(np.float32)
             return bi, bt, bb, bm
 
+    # 对比损失族（a15–a19）的训练期常量表：只用训练集构建
+    decl_cfg, decl_tables = None, None
+    if is_cl and variant != "a10":
+        decl_cfg = config_for(variant, cooc_weight=args.cooc_weight)
+        _tr = pd.read_parquet(DATA / "train.parquet",
+                              columns=["user_idx", "item_idx", "timestamp"])
+        decl_tables = build_tables(
+            _tr, n_users_total, n_items, max_seq=args.max_seq,
+            knn_k=10, device=str(device))
+
     best = {"auc": -1.0, "epoch": -1, "state": None}
     patience_left = args.patience
     stop_reason = "max_epoch"
@@ -248,6 +274,7 @@ def train_one(args, seed, cfg_eval, data, device):
         "n_train_samples": int(len(train_ex)),
         "leakage_fix": "target_excluded_from_seq; no_future_in_seq; test_seq=train+val",
         "dataset": "IS",
+        **({"decl": decl_cfg.__dict__} if decl_cfg is not None else {}),
     }) as h:
         print(f"[{variant}/seed{seed}] train samples={len(train_ex)} "
               f"val users={len(val_active)} es users={len(val_es)} device={device}", flush=True)
@@ -284,7 +311,14 @@ def train_one(args, seed, cfg_eval, data, device):
                 elif is_cl:
                     p, h_u = model(si, st, sm, ci, ct)
                     ce = F.binary_cross_entropy(p, y)
-                    cl = contrastive_loss(h_u, model.item_emb(ci), y)
+                    if variant == "a10":
+                        cl = contrastive_loss(h_u, model.item_emb(ci), y)
+                    else:
+                        su = torch.as_tensor(shuffled.user[sl], device=device, dtype=torch.long)
+                        si_id = torch.as_tensor(shuffled.item[sl], device=device, dtype=torch.long)
+                        cl = debiased_contrastive_loss(
+                            h_u, model.item_emb(ci), y, su, si_id,
+                            decl_cfg, decl_tables, item_emb=model.item_emb)
                     loss = ce + args.cl_lambda * cl
                 else:
                     p = model(si, st, sm, ci, ct, gp)
@@ -427,6 +461,8 @@ def main() -> int:
                     help="CL-DIN 对比损失权重 λ（敏感性分析用）")
     ap.add_argument("--variant_name_suffix", type=str, default="",
                     help="结果目录后缀（λ 扫描时避免覆盖，如 _lam005）")
+    ap.add_argument("--cooc_weight", type=float, default=0.1,
+                    help="D3（a19）共现项权重 μ，只在验证集上从 {0.05,0.1,0.2} 选")
     ap.add_argument("--no-gpu", action="store_true")
     ap.add_argument("--smoke", action="store_true",
                     help="2 epoch、小样本，产物落 results/_smoke/")

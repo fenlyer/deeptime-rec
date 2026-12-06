@@ -292,3 +292,6 @@
 # 基准 CL-DIN@256 val 0.80680；D3 已过闸（+0.66%），组合验证能否叠加
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a19 --seeds 2 3 4 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a20 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1
+
+# --- 组合补齐 5 seed（2026-12-06）---
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a20 --seeds 2 3 4 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1

@@ -284,4 +284,3 @@
 # --- P0 筛选续跑（2026-12-06 12:2x）：a16 已判负（val −2.5%），不重跑 ---
 # a18（D2）两 seed 同号过闸（val +0.47% / +0.70%）→ 补 5 seed
 /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 2 3 4 --emb_dim 256 --batch_size 8192
-/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 0 1 --emb_dim 256 --batch_size 8192 --variant_name_suffix _rerun

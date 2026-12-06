@@ -308,3 +308,9 @@
 # 旧 a8 结果基于"取历史尾部"的错误批构造（含未来物品），其 −11.23% 与
 # best_epoch=0 不可引用；边界分析必须用重跑结果
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a8 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --variant_name_suffix _leakfix
+
+# --- 防守基线：DMR / AT4CTR 同协议 5 seed（2026-12-06）---
+# 同容量 emb=256、bs=8192、λ=0.1，与 CL-DIN/组合直接同表比较
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a12 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a11 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a13 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192

@@ -1,0 +1,38 @@
+{
+  "exp": "ch4_rank",
+  "model": "ba_din_leakfix",
+  "seed": 0,
+  "git_commit": "7b165030a016b0c8913e3b568b3bb8f06027fd27",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "run_rank.py --variant a8 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --variant_name_suffix _leakfix",
+  "started_at": "2026-12-06T14:25:04.104022+08:00",
+  "ended_at": "2026-12-06T14:27:27.391589+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 D",
+    "total_memory_mb": 24111.1,
+    "peak_memory_mb": 5397.7
+  },
+  "epoch_seconds": [
+    7.515023708343506,
+    7.057095527648926,
+    7.133894205093384,
+    7.081248760223389,
+    7.030188322067261,
+    7.1010353565216064,
+    7.214492321014404,
+    7.464207887649536,
+    7.289050340652466,
+    7.31566858291626,
+    7.1760358810424805,
+    7.058067321777344,
+    7.127902269363403,
+    7.1439924240112305,
+    7.082426309585571
+  ],
+  "best_epoch": 6,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null
+}

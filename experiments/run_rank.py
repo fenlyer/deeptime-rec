@@ -266,6 +266,8 @@ def train_one(args, seed, cfg_eval, data, device):
     stop_reason = "max_epoch"
 
     model_dir = EXP_DIRS[variant] + args.variant_name_suffix
+    if args.dataset != "IS":
+        model_dir = f"{args.dataset.lower()}/{model_dir}"
     with start_run("ch4_rank", model_dir, seed=seed, config={
         "variant": variant, "variant_label": VARIANT_LABELS[variant],
         "seed": seed, "epochs": args.epochs, "emb_dim": args.emb_dim,
@@ -275,7 +277,7 @@ def train_one(args, seed, cfg_eval, data, device):
         "patience": args.patience, "n_items": n_items,
         "n_train_samples": int(len(train_ex)),
         "leakage_fix": "target_excluded_from_seq; no_future_in_seq; test_seq=train+val",
-        "dataset": "IS",
+        "dataset": args.dataset,
         **({"decl": decl_cfg.__dict__} if decl_cfg is not None else {}),
     }) as h:
         print(f"[{variant}/seed{seed}] train samples={len(train_ex)} "
@@ -463,6 +465,8 @@ def main() -> int:
                     help="CL-DIN 对比损失权重 λ（敏感性分析用）")
     ap.add_argument("--variant_name_suffix", type=str, default="",
                     help="结果目录后缀（λ 扫描时避免覆盖，如 _lam005）")
+    ap.add_argument("--dataset", default="IS", choices=["IS", "MI"],
+                    help="数据集；MI 用于跨域复现（沿用 IS 上选定配置，不重新调参）")
     ap.add_argument("--cooc_weight", type=float, default=0.1,
                     help="D3（a19）共现项权重 μ，只在验证集上从 {0.05,0.1,0.2} 选")
     ap.add_argument("--no-gpu", action="store_true")
@@ -474,6 +478,9 @@ def main() -> int:
     torch.set_num_threads(4)
     torch.manual_seed(args.seeds[0])
     np.random.seed(args.seeds[0])
+
+    global DATA
+    DATA = REPO / "data" / "processed" / args.dataset
 
     device = torch.device("cpu" if args.no_gpu or not torch.cuda.is_available() else "cuda")
 

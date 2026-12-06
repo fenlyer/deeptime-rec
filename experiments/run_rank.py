@@ -54,6 +54,7 @@ from rank.models.cl_din import build_cl_din, contrastive_loss, LAMBDA_CL  # noqa
 from rank.models.debiased_cl import (  # noqa: E402
     build_tables, config_for, debiased_contrastive_loss,
 )
+from rank.models.aux_baselines import build_aux_din, dmr_match_loss  # noqa: E402
 
 VARIANT_LABELS["a8"] = "BA-DIN（行为感知）"
 VARIANT_LABELS["a9"] = "自适应时间核（可学习 γ/scale/p）"
@@ -64,6 +65,12 @@ VARIANT_LABELS["a17"] = "DeCL-c：共现软去偏（D1-c）"
 VARIANT_LABELS["a18"] = "DeCL-q：logQ 采样去偏（D2）"
 VARIANT_LABELS["a19"] = "DeCL-co：共现引导物品侧对比（D3）"
 VARIANT_LABELS["a20"] = "DeCL-q+co：logQ + 共现引导（D2+D3）"
+VARIANT_LABELS["a11"] = "DMR 辅助匹配（AAAI 2020，复现基线）"
+VARIANT_LABELS["a12"] = "AT4CTR-UIM（AAAI 2024，复现基线）"
+VARIANT_LABELS["a13"] = "AT4CTR-UIM+NIP（AAAI 2024，复现基线）"
+
+# 防守基线族：DIN 前向 + 训练期辅助头（推理零开销）
+AUX_FAMILY = {"a11", "a12", "a13"}
 
 # 走对比损失族（同一前向 CLDIN + 不同训练期损失）
 CL_FAMILY = {"a10", "a15", "a16", "a17", "a18", "a19", "a20"}
@@ -90,6 +97,9 @@ EXP_DIRS = {
     "a18": "decl/d2_logq",        # D2 logQ 采样去偏
     "a19": "decl/d3_cooc",        # D3 共现引导物品侧对比
     "a20": "decl/d2d3_combo",     # D2 + D3 组合
+    "a11": "aux_baselines/dmr",   # DMR 辅助匹配（复现）
+    "a12": "aux_baselines/at4ctr_uim",   # AT4CTR-UIM（复现）
+    "a13": "aux_baselines/at4ctr_full",  # AT4CTR-UIM+NIP（复现）
 }
 
 
@@ -123,7 +133,7 @@ def score_candidates(model, hist, seq_users, cand_items, cand_times,
             ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
             gp = torch.as_tensor(gaps[rows], device=device, dtype=torch.float32)
             out[rows] = model(si, st, sm, ci, ct, sb, gp).cpu().numpy()
-        elif variant == "a9" or variant in CL_FAMILY:
+        elif variant == "a9" or variant in CL_FAMILY or variant in AUX_FAMILY:
             seq_i, seq_t, seq_m = pad_result[:3]
             si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
             st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
@@ -131,6 +141,7 @@ def score_candidates(model, hist, seq_users, cand_items, cand_times,
             ci = torch.as_tensor(cand_items[rows], device=device, dtype=torch.long)
             ct = torch.as_tensor(cand_times[rows], device=device, dtype=torch.long)
             res = model(si, st, sm, ci, ct)
+            # CL 族返回 (p, h_u)；aux 族返回 (p, h_u, aux)——主路径 p 恒为第 0 个
             out[rows] = (res[0] if isinstance(res, tuple) else res).cpu().numpy()
         else:
             seq_i, seq_t, seq_m = pad_result[:3]
@@ -190,10 +201,13 @@ def train_one(args, seed, cfg_eval, data, device):
     is_cl = variant in CL_FAMILY
 
     # BA-DIN 用行为感知模型，AK-DIN 用自适应时间核，CL-DIN 用对比正则化，其余用 RankModel
+    is_aux = variant in AUX_FAMILY
     if is_ba:
         model = build_ba_din(1, n_items, emb_dim=args.emb_dim).to(device)
     elif is_ak:
         model = build_adaptive_kernel_din(1, n_items, emb_dim=args.emb_dim).to(device)
+    elif is_aux:
+        model = build_aux_din(variant, 1, n_items, emb_dim=args.emb_dim).to(device)
     elif is_cl:
         model = build_cl_din(1, n_items, emb_dim=args.emb_dim).to(device)
     else:
@@ -324,7 +338,19 @@ def train_one(args, seed, cfg_eval, data, device):
                 gp = torch.as_tensor(gap_train_arr[shuffled.user[sl]], device=device, dtype=torch.float32)
                 y = torch.as_tensor(shuffled.label[sl], device=device, dtype=torch.float32)
                 opt.zero_grad()
-                if is_ba and seq_b is not None:
+                if is_aux:
+                    p, h_u, aux = model(si, st, sm, ci, ct, need_nip=(variant == "a13"))
+                    ce = F.binary_cross_entropy(p, y)
+                    if variant == "a11":
+                        aux_l = dmr_match_loss(h_u, model.item_emb(ci), y)
+                    elif variant == "a12":
+                        aux_l = model.uim_loss(h_u, model.item_emb(ci), y)
+                    else:
+                        aux_l = model.uim_loss(h_u, model.item_emb(ci), y)
+                        aux_l = aux_l + model.nip_loss(
+                            aux["nip_repr"], si, sm)
+                    loss = ce + args.cl_lambda * aux_l
+                elif is_ba and seq_b is not None:
                     sb = torch.as_tensor(seq_b, device=device, dtype=torch.long)
                     p = model(si, st, sm, ci, ct, sb, gp)
                     loss = F.binary_cross_entropy(p, y)

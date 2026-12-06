@@ -63,9 +63,10 @@ VARIANT_LABELS["a16"] = "DeCL-b：同目标多正例（D1-b）"
 VARIANT_LABELS["a17"] = "DeCL-c：共现软去偏（D1-c）"
 VARIANT_LABELS["a18"] = "DeCL-q：logQ 采样去偏（D2）"
 VARIANT_LABELS["a19"] = "DeCL-co：共现引导物品侧对比（D3）"
+VARIANT_LABELS["a20"] = "DeCL-q+co：logQ + 共现引导（D2+D3）"
 
 # 走对比损失族（同一前向 CLDIN + 不同训练期损失）
-CL_FAMILY = {"a10", "a15", "a16", "a17", "a18", "a19"}
+CL_FAMILY = {"a10", "a15", "a16", "a17", "a18", "a19", "a20"}
 
 DATA = REPO / "data" / "processed" / "IS"
 EVAL_CFG = REPO / "configs" / "rank" / "eval.yaml"
@@ -88,6 +89,7 @@ EXP_DIRS = {
     "a17": "decl/d1c_softknn",    # D1-c 共现软去偏
     "a18": "decl/d2_logq",        # D2 logQ 采样去偏
     "a19": "decl/d3_cooc",        # D3 共现引导物品侧对比
+    "a20": "decl/d2d3_combo",     # D2 + D3 组合
 }
 
 

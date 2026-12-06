@@ -310,6 +310,7 @@ VARIANT_CFG = {
     "a17": ContrastiveConfig(soft_knn=True),                                 # D1-c
     "a18": ContrastiveConfig(logq=True),                                     # D2
     "a19": ContrastiveConfig(cooc_item=True, cooc_k=10),                     # D3（μ 由 CLI 传入）
+    "a20": ContrastiveConfig(logq=True, cooc_item=True, cooc_k=10),          # D2 + D3 组合
 }
 
 

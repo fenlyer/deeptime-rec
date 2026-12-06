@@ -222,34 +222,54 @@ def train_one(args, seed, cfg_eval, data, device):
     for u, g in data["gap_train"].items():
         gap_train_arr[u] = g
 
-    # BA-DIN：预计算序列 numpy 数组，向量化切片替代 pad_sequences 的 Python 循环
-    # GPU 利用率从 23% → 84%（emb_dim=256, bs=8192 时）
-    if is_ba:
-        _max_seq = args.max_seq
-        _pu = n_users_total
-        _pre_items = np.zeros((_pu, _max_seq), dtype=np.int64)
-        _pre_times = np.zeros((_pu, _max_seq), dtype=np.int64)
-        _pre_behaviors = np.zeros((_pu, _max_seq), dtype=np.int64)
-        _pre_mask = np.zeros((_pu, _max_seq), dtype=np.float32)
-        _pre_lengths = np.zeros(_pu, dtype=np.int32)
-        for u, h in hist_train.items():
-            n = min(len(h[0]), _max_seq)
-            _pre_items[u, -n:] = h[0][-n:]
-            _pre_times[u, -n:] = h[2][-n:]
-            _pre_behaviors[u, -n:] = h[3][-n:]
-            _pre_mask[u, -n:] = 1.0
-            _pre_lengths[u] = n
-        _col_idx = np.arange(_max_seq)[None, :]  # (1, max_seq) 用于 mask 构造
+    # 预计算全用户序列为 numpy 数组，向量化切片替代 pad_sequences 的 Python 循环。
+    # 原实现只对 BA-DIN 生效（GPU 23% → 84%）；现推广到所有变体。
+    # 等价性：pad_sequences 取 n_used = min(k, max_seq, len(h))；
+    # 这里 _pre_lengths = min(len(h), max_seq)，_fast_batch 取 min(k, _pre_lengths, max_seq)
+    #             = min(k, len(h), max_seq)，两者逐位相同。
+    # 注意：pad_sequences 的语义是"取 hi[k-n_used : k]"，其中
+    #   n_used = min(k, max_seq, len(h)),  lo = k - n_used
+    # 当 k < len 时取的是**绝对前缀**，而非"最近 max_seq 条"。
+    # 因此预计算数组必须按完整历史长度分配（不能截断到 max_seq），
+    # 否则 k < len 时源下标会整体偏移（2026-12-06 等价性检验发现）。
+    _max_seq = args.max_seq
+    _pu = n_users_total
+    _hist_len = np.zeros(_pu, dtype=np.int32)
+    for u, h in hist_train.items():
+        _hist_len[u] = len(h[0])
+    _H = int(_hist_len.max()) if _pu else _max_seq
+    _pre_items = np.zeros((_pu, _H), dtype=np.int64)
+    _pre_times = np.zeros((_pu, _H), dtype=np.int64)
+    _pre_behaviors = np.zeros((_pu, _H), dtype=np.int64) if is_ba else None
+    for u, h in hist_train.items():
+        n = len(h[0])
+        _pre_items[u, :n] = h[0]
+        _pre_times[u, :n] = h[2]
+        if is_ba:
+            _pre_behaviors[u, :n] = h[3]
+    _pre_lengths = _hist_len
+    _col_idx = np.arange(_max_seq)[None, :]
 
-        def _fast_batch(users, ks):
-            """向量化 batch 切片，替代 pad_sequences"""
-            ak = np.minimum(ks, _pre_lengths[users])
-            ak = np.minimum(ak, _max_seq)
-            bi = _pre_items[users]
-            bt = _pre_times[users]
-            bb = _pre_behaviors[users]
-            bm = (_col_idx >= (_max_seq - ak[:, None])).astype(np.float32)
+    def _fast_batch(users, ks):
+        """向量化 batch 切片，替代 pad_sequences。
+
+        必须逐样本取**前缀** hi[k-n_used : k]，不能取整段历史的尾部
+        （取尾部会引入未来物品，即 L2 泄漏；2026-12-06 等价性检验发现）。
+        预计算数组右侧对齐：位置 j 存的是 h[0][n_full - (L - j)]。
+        """
+        n_used = np.minimum(np.minimum(ks, _pre_lengths[users]), _max_seq)  # (B,)
+        L = _max_seq
+        lo = ks - n_used                                   # (B,) 前缀起点（绝对下标）
+        room = np.arange(L)[None, :]                       # (1, L)
+        take = room >= (L - n_used[:, None])               # (B, L) 右侧对齐
+        src_idx = np.clip(lo[:, None] + (room - (L - n_used[:, None])), 0, _H - 1)
+        bi = np.where(take, np.take_along_axis(_pre_items[users], src_idx, axis=1), 0)
+        bt = np.where(take, np.take_along_axis(_pre_times[users], src_idx, axis=1), 0)
+        bm = take.astype(np.float32)
+        if is_ba:
+            bb = np.where(take, np.take_along_axis(_pre_behaviors[users], src_idx, axis=1), 0)
             return bi, bt, bb, bm
+        return bi, bt, bm
 
     # 对比损失族（a15–a19）的训练期常量表：只用训练集构建
     decl_cfg, decl_tables = None, None
@@ -293,9 +313,8 @@ def train_one(args, seed, cfg_eval, data, device):
                     seq_i, seq_t, seq_b, seq_m = _fast_batch(
                         shuffled.user[sl], shuffled.k[sl])
                 else:
-                    pad_result = pad_sequences(
-                        shuffled.user[sl], shuffled.k[sl], hist_train, args.max_seq)
-                    seq_i, seq_t, seq_m = pad_result[:3]
+                    seq_i, seq_t, seq_m = _fast_batch(
+                        shuffled.user[sl], shuffled.k[sl])
                     seq_b = None
                 si = torch.as_tensor(seq_i, device=device, dtype=torch.long)
                 st = torch.as_tensor(seq_t, device=device, dtype=torch.long)
@@ -484,6 +503,11 @@ def main() -> int:
 
     device = torch.device("cpu" if args.no_gpu or not torch.cuda.is_available() else "cuda")
 
+    if os.environ.get("RUN_RANK_RESULTS_DIR"):
+        import common.run as _cr
+        _cr.RESULTS_DIR = Path(os.environ["RUN_RANK_RESULTS_DIR"])
+        print(f"[equiv] 结果写入 {_cr.RESULTS_DIR}", flush=True)
+
     if args.smoke:
         # 冒烟产物必须落在 results/_smoke/，不能混进正式目录（CLAUDE.md 复核校验第 1 条）
         import common.run as _cr
@@ -492,6 +516,11 @@ def main() -> int:
 
     data = load_data(args)
     cfg_eval = yaml.safe_load(EVAL_CFG.read_text())
+
+    if os.environ.get("RUN_RANK_RESULTS_DIR"):
+        import common.run as _cr
+        _cr.RESULTS_DIR = Path(os.environ["RUN_RANK_RESULTS_DIR"])
+        print(f"[equiv] 结果写入 {_cr.RESULTS_DIR}", flush=True)
 
     if args.smoke:
         args.epochs = 2

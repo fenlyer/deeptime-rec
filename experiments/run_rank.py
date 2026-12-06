@@ -503,11 +503,6 @@ def main() -> int:
 
     device = torch.device("cpu" if args.no_gpu or not torch.cuda.is_available() else "cuda")
 
-    if os.environ.get("RUN_RANK_RESULTS_DIR"):
-        import common.run as _cr
-        _cr.RESULTS_DIR = Path(os.environ["RUN_RANK_RESULTS_DIR"])
-        print(f"[equiv] 结果写入 {_cr.RESULTS_DIR}", flush=True)
-
     if args.smoke:
         # 冒烟产物必须落在 results/_smoke/，不能混进正式目录（CLAUDE.md 复核校验第 1 条）
         import common.run as _cr
@@ -516,11 +511,6 @@ def main() -> int:
 
     data = load_data(args)
     cfg_eval = yaml.safe_load(EVAL_CFG.read_text())
-
-    if os.environ.get("RUN_RANK_RESULTS_DIR"):
-        import common.run as _cr
-        _cr.RESULTS_DIR = Path(os.environ["RUN_RANK_RESULTS_DIR"])
-        print(f"[equiv] 结果写入 {_cr.RESULTS_DIR}", flush=True)
 
     if args.smoke:
         args.epochs = 2

@@ -1,0 +1,21 @@
+{
+  "val_auc": 0.8128910806152856,
+  "val_ndcg@10": 0.30513259849685087,
+  "val_hit@10": 0.5305781673972031,
+  "val_ndcg@20": 0.343049893712182,
+  "val_hit@20": 0.6804656879797769,
+  "val_n_users": 43119,
+  "test_auc": 0.7915202035780013,
+  "test_ndcg@10": 0.281568648259084,
+  "test_hit@10": 0.4982086506750184,
+  "test_ndcg@20": 0.319608402372682,
+  "test_hit@20": 0.6484921821244691,
+  "test_n_users": 42147,
+  "variant": "a18",
+  "variant_label": "DeCL-q：logQ 采样去偏（D2）",
+  "seed": 2,
+  "best_epoch": 6,
+  "best_es_auc": 0.8122916666666667,
+  "stop_reason": "patience",
+  "elapsed_s": 130.2
+}

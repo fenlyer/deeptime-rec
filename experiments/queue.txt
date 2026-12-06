@@ -270,3 +270,18 @@
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a10 --seeds 0 1 2 3 4 --emb_dim 64 --batch_size 8192 --variant_name_suffix _d64real
 # done bash -c "cd /root/autodl-tmp/deeptime-rec && mv results/ch4_rank/baselines/din_d256real results/ch4_rank/fairness/din_d256 && mv results/ch4_rank/cl_din_d64real results/ch4_rank/fairness/cl_din_d64 && echo MOVED-OK"
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/table4_1.py
+
+# --- 第四章 P0 创新方向：D1/D2/D3 两 seed 筛选（2026-12-06） ---
+# 口径：CL-DIN@256 为基准（--emb_dim 256 --batch_size 8192），与主结果同容量。
+# 闸门：val AUC 相对 CL-DIN@256（val 0.80680）≥ +0.3% 且两 seed 同号 → 进入 5 seed。
+# 顺序按影响面：D2（全负例加权）> D1-b（改正例）> D1-a（0.2% 负例）> D1-c（软权重）。
+# 冒烟已通过（5 变体各 2 epoch，loss 非恒定，产物落 _smoke）。
+# 预计 5 变体 × 2 seed × ~3min ≈ 30 分钟（含最终全集评估）。
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 0 1 --emb_dim 256 --batch_size 8192
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a15 --seeds 0 1 --emb_dim 256 --batch_size 8192
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a17 --seeds 0 1 --emb_dim 256 --batch_size 8192
+
+# --- P0 筛选续跑（2026-12-06 12:2x）：a16 已判负（val −2.5%），不重跑 ---
+# a18（D2）两 seed 同号过闸（val +0.47% / +0.70%）→ 补 5 seed
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 2 3 4 --emb_dim 256 --batch_size 8192
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 0 1 --emb_dim 256 --batch_size 8192 --variant_name_suffix _rerun

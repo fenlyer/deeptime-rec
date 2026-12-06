@@ -1,0 +1,21 @@
+{
+  "val_auc": 0.8161343952758411,
+  "val_ndcg@10": 0.3129233515820144,
+  "val_hit@10": 0.5339409541037594,
+  "val_ndcg@20": 0.3497860392700741,
+  "val_hit@20": 0.6798858971683017,
+  "val_n_users": 43119,
+  "test_auc": 0.7943848765971336,
+  "test_ndcg@10": 0.28773644314652785,
+  "test_hit@10": 0.4978527534581346,
+  "test_ndcg@20": 0.32562618524933523,
+  "test_hit@20": 0.647756661209576,
+  "test_n_users": 42147,
+  "variant": "a20",
+  "variant_label": "DeCL-q+co：logQ + 共现引导（D2+D3）",
+  "seed": 1,
+  "best_epoch": 5,
+  "best_es_auc": 0.8146780303030302,
+  "stop_reason": "patience",
+  "elapsed_s": 124.8
+}

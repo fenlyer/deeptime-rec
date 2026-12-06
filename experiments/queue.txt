@@ -278,9 +278,17 @@
 # 冒烟已通过（5 变体各 2 epoch，loss 非恒定，产物落 _smoke）。
 # 预计 5 变体 × 2 seed × ~3min ≈ 30 分钟（含最终全集评估）。
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 0 1 --emb_dim 256 --batch_size 8192
-/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a15 --seeds 0 1 --emb_dim 256 --batch_size 8192
-/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a17 --seeds 0 1 --emb_dim 256 --batch_size 8192
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a15 --seeds 0 1 --emb_dim 256 --batch_size 8192
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a17 --seeds 0 1 --emb_dim 256 --batch_size 8192
 
 # --- P0 筛选续跑（2026-12-06 12:2x）：a16 已判负（val −2.5%），不重跑 ---
 # a18（D2）两 seed 同号过闸（val +0.47% / +0.70%）→ 补 5 seed
-/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 2 3 4 --emb_dim 256 --batch_size 8192
+# --- 重跑：a18 seed2 因工作区脏作废；a18 补 5 seed + D3 首测 ---
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a18 --seeds 2 3 4 --emb_dim 256 --batch_size 8192
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a19 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a17 --seeds 1 --emb_dim 256 --batch_size 8192 --variant_name_suffix ""
+
+# --- P0 第二轮（2026-12-06）：D3 补 3 seed + D2+D3 组合 2 seed ---
+# 基准 CL-DIN@256 val 0.80680；D3 已过闸（+0.66%），组合验证能否叠加
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a19 --seeds 2 3 4 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1
+# done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a20 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1

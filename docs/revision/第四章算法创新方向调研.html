@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第四章算法创新方向调研：在 CL-DIN 之上还能做什么</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#F5F6F4; --sheet:#FFFFFF; --ink:#18212B; --muted:#56626E; --rule:#D3D9DA;
+  --blue:#1F4E8C; --blue-tint:#E7EEF7;
+  --loss:#B5463C; --loss-tint:#F6E7E5;
+  --gain:#2B7A5E; --gain-tint:#E3F1EB;
+  --cap:#8C9298;
+  --amber:#9A6410; --amber-tint:#F6EEDD;
+  --plum:#6B4E8A; --plum-tint:#EFE9F5;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --paper:#11161C; --sheet:#171E26; --ink:#E2E7EB; --muted:#9AA6B1; --rule:#2C3640;
+    --blue:#86A9DE; --blue-tint:#1B2736;
+    --loss:#E2847A; --loss-tint:#2E1E1C;
+    --gain:#6CC3A0; --gain-tint:#16291F;
+    --cap:#8A939B;
+    --amber:#D9A54E; --amber-tint:#2B2416;
+    --plum:#B79BD6; --plum-tint:#251D2E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --paper:#11161C; --sheet:#171E26; --ink:#E2E7EB; --muted:#9AA6B1; --rule:#2C3640;
+  --blue:#86A9DE; --blue-tint:#1B2736;
+  --loss:#E2847A; --loss-tint:#2E1E1C;
+  --gain:#6CC3A0; --gain-tint:#16291F;
+  --cap:#8A939B;
+  --amber:#D9A54E; --amber-tint:#2B2416;
+  --plum:#B79BD6; --plum-tint:#251D2E;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px); scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+img,svg{max-width:100%}
+
+/* ---------- masthead ---------- */
+.mast{max-width:1180px;margin:0 auto;padding:56px 28px 8px}
+.mast h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4.6vw,50px);line-height:1.18;letter-spacing:.01em;margin:0 0 18px;max-width:20em}
+.mast h1 .sub{display:block;font-weight:600;font-size:.52em;color:var(--muted);margin-top:10px;letter-spacing:.02em}
+.stand{font-size:18px;max-width:42em;margin:0 0 14px}
+.src{font-size:13.5px;color:var(--muted);max-width:60em;margin:0}
+
+/* ---------- hero chart ---------- */
+.hero{max-width:1180px;margin:0 auto;padding:22px 28px 34px}
+.hero-inner{border-top:3px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:36px;align-items:start}
+.chart-wrap{overflow-x:auto}
+svg.delta{display:block;min-width:620px;width:100%;height:auto;font-family:var(--sans)}
+svg.delta .grid{stroke:var(--rule);stroke-width:1}
+svg.delta .zero{stroke:var(--ink);stroke-width:1.4}
+svg.delta .tick{fill:var(--muted);font-size:11.5px}
+svg.delta .rlabel{fill:var(--ink);font-size:13px}
+svg.delta .val{fill:var(--ink);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+svg.delta .val.in{fill:var(--paper)}
+svg.delta .axis{fill:var(--muted);font-size:12px}
+svg.delta .bar.s{fill:var(--loss)}
+svg.delta .bar.c{fill:var(--cap)}
+svg.delta .bar.o{fill:var(--gain)}
+.hero-note h2{font-family:var(--serif);font-size:21px;line-height:1.4;margin:0 0 10px}
+.hero-note p{margin:0 0 12px;font-size:15px}
+.key{list-style:none;padding:0;margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+.key li{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.sw{flex:0 0 14px;height:10px;display:inline-block;border-radius:1px}
+.sw.s{background:var(--loss)} .sw.c{background:var(--cap)} .sw.o{background:var(--gain)}
+
+/* ---------- layout ---------- */
+.layout{max-width:1180px;margin:0 auto;padding:0 28px 80px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;font-size:14px;line-height:1.5;padding-top:6px}
+nav.toc p{font-weight:700;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc li a{display:block;padding:5px 0 5px 14px;color:var(--muted);text-decoration:none;margin-left:-2px;border-left:2px solid transparent}
+nav.toc li a:hover{color:var(--ink);border-left-color:var(--blue)}
+main{min-width:0;max-width:800px}
+section{padding-top:26px}
+h2{font-family:var(--serif);font-weight:900;font-size:28px;line-height:1.35;margin:30px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+h3{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.45;margin:30px 0 10px}
+h4{font-size:15.5px;font-weight:700;margin:20px 0 6px}
+p{margin:0 0 14px}
+main ul,main ol{padding-left:1.4em;margin:0 0 14px}
+main li{margin-bottom:6px}
+strong{font-weight:700}
+.lede{font-size:17px}
+.muted{color:var(--muted)}
+small,.fine{font-size:13.5px;color:var(--muted)}
+
+/* verdict list (tl;dr) */
+.verdicts{counter-reset:v;list-style:none;padding:0;margin:8px 0 0}
+.verdicts li{counter-increment:v;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--rule)}
+.verdicts li::before{content:counter(v);position:absolute;left:0;top:12px;font-family:var(--serif);font-weight:900;font-size:26px;color:var(--blue);line-height:1}
+.verdicts li p{margin:0}
+.verdicts li p+p{margin-top:8px}
+
+/* callouts */
+.callout{background:var(--blue-tint);padding:16px 18px;margin:18px 0;border-left:4px solid var(--blue)}
+.callout.warn{background:var(--loss-tint);border-left-color:var(--loss)}
+.callout.ok{background:var(--gain-tint);border-left-color:var(--gain)}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.callout h4{margin-top:0}
+
+/* tables */
+.tw{overflow-x:auto;margin:14px 0 20px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+th,td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+thead th{font-weight:700;border-bottom:1px solid var(--ink);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+table.peers td:first-child{min-width:5.2em}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cap{font-size:13.5px;color:var(--muted);margin:-10px 0 18px}
+
+/* priority tags */
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:2px;white-space:nowrap;line-height:1.7}
+.p0{background:var(--plum-tint);color:var(--plum)}
+.p1{background:var(--gain-tint);color:var(--gain)}
+.p2{background:var(--amber-tint);color:var(--amber)}
+.p3{background:var(--loss-tint);color:var(--loss)}
+
+/* direction blocks */
+.dir{margin:34px 0 10px;padding-left:20px;border-left:4px solid var(--rule)}
+.dir.k1{border-left-color:var(--gain)} .dir.k2{border-left-color:var(--amber)} .dir.k3{border-left-color:var(--loss)}
+.dir h3{margin-top:0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.dir h3 .id{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--muted)}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:6px 0 16px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.spec div{padding:8px 10px 8px 0;font-size:13.5px;line-height:1.5}
+.spec dt{color:var(--muted);font-size:12.5px;margin:0}
+.spec dd{margin:2px 0 0;font-weight:700}
+.formula{font-family:"Times New Roman",var(--serif);font-size:17px;line-height:1.9;background:var(--sheet);border:1px solid var(--rule);padding:12px 16px;margin:10px 0 16px;overflow-x:auto;white-space:nowrap}
+.formula i{font-style:italic}
+.formula .note{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);white-space:normal;margin-top:4px;line-height:1.6}
+code{overflow-wrap:anywhere;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.88em;background:var(--sheet);border:1px solid var(--rule);padding:0 4px;border-radius:2px}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:10px 0 0;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.steps>li::before{content:counter(s);font-family:var(--serif);font-weight:900;font-size:24px;color:var(--ink);line-height:1.2}
+.steps h4{margin:0 0 4px}
+.steps p{margin:0 0 6px}
+.dur{font-size:13px;color:var(--muted);font-weight:500}
+
+/* q&a */
+details{border-bottom:1px solid var(--rule);padding:10px 0}
+details>summary{cursor:pointer;font-weight:700;list-style-position:outside;margin-left:1.1em}
+details[open]>summary{margin-bottom:8px}
+details p{margin:0 0 10px}
+
+.refs{font-size:13.5px;line-height:1.65;padding-left:1.6em}
+.refs li{margin-bottom:6px}
+
+footer{max-width:1180px;margin:0 auto;padding:24px 28px 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--rule)}
+
+@media (max-width: 960px){
+  .hero-inner{grid-template-columns:1fr}
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{position:static;border:1px solid var(--rule);padding:14px 16px;margin-bottom:10px;background:var(--sheet)}
+  nav.toc ol{columns:2;column-gap:20px;border-left:none}
+  nav.toc li a{padding-left:0;border-left:none}
+  .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 560px){
+  .mast{padding:36px 18px 6px}.hero{padding:16px 18px 26px}.layout{padding:0 18px 60px}
+  nav.toc ol{columns:1}
+  h2{font-size:24px}
+  .dir{padding-left:14px}
+}
+@media print{
+  nav.toc{display:none}.layout{grid-template-columns:1fr}
+  body{background:#fff}
+  details{break-inside:avoid}
+  details:not([open])>*:not(summary){display:block}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>第四章算法创新方向调研
+    <span class="sub">在 CL-DIN 之上还能做什么，以及怎样写才不会被问成“只是加了个正则”</span></h1>
+  <p class="stand">结论先说：你担心的“像正则化”不是最大的风险，最大的风险是 CL-DIN 与已发表的 AT4CTR（AAAI 2024）几乎同构。好消息是，你的实验已经给出一条很硬的设计原则和几处可量化的失效点，足够在它之上搭出一个有模块、有机理、有消融的排序框架。</p>
+  <p class="src">依据：实验记录 <code>ch3_ch4_experiments_and_innovation_decisions_20261206.md</code>（数字全部转录自其中的新口径）、整改 V9 稿（第三章定稿、第四章旧稿）、9 篇北邮同类硕士论文，以及 DIN 家族与 CTR 辅助任务相关文献。整理日期 2026-12-06。</p>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="chart-wrap">
+<svg class="delta" viewBox="0 0 760 428" role="img" aria-labelledby="chart-title chart-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="chart-title">第四章已有尝试相对 DIN@64 的测试集 AUC 变化</title>
+<desc id="chart-desc">九个前向结构改动与一个只加维度的变体全部为负，两个只改训练目标的 CL-DIN 变体为正。</desc>
+<line class="grid" x1="312.0" y1="26" x2="312.0" y2="394"/>
+<text class="tick" x="312.0" y="20" text-anchor="middle">−12%</text>
+<line class="grid" x1="354.9" y1="26" x2="354.9" y2="394"/>
+<text class="tick" x="354.9" y="20" text-anchor="middle">−10%</text>
+<line class="grid" x1="397.8" y1="26" x2="397.8" y2="394"/>
+<text class="tick" x="397.8" y="20" text-anchor="middle">−8%</text>
+<line class="grid" x1="440.7" y1="26" x2="440.7" y2="394"/>
+<text class="tick" x="440.7" y="20" text-anchor="middle">−6%</text>
+<line class="grid" x1="483.6" y1="26" x2="483.6" y2="394"/>
+<text class="tick" x="483.6" y="20" text-anchor="middle">−4%</text>
+<line class="grid" x1="526.4" y1="26" x2="526.4" y2="394"/>
+<text class="tick" x="526.4" y="20" text-anchor="middle">−2%</text>
+<line class="zero" x1="569.3" y1="26" x2="569.3" y2="394"/>
+<text class="tick" x="569.3" y="20" text-anchor="middle">0</text>
+<line class="grid" x1="612.2" y1="26" x2="612.2" y2="394"/>
+<text class="tick" x="612.2" y="20" text-anchor="middle">+2%</text>
+<line class="grid" x1="655.1" y1="26" x2="655.1" y2="394"/>
+<text class="tick" x="655.1" y="20" text-anchor="middle">+4%</text>
+<line class="grid" x1="698.0" y1="26" x2="698.0" y2="394"/>
+<text class="tick" x="698.0" y="20" text-anchor="middle">+6%</text>
+<text class="rlabel" x="300" y="53.0" text-anchor="end">BA-DIN：行为信任度调制（+3.3 万参数）</text>
+<rect class="bar s" x="328.5" y="41" width="240.8" height="16" rx="1"/>
+<text class="val in" x="334.5" y="53.0" text-anchor="start">−11.23%</text>
+<text class="rlabel" x="300" y="83.0" text-anchor="end">AK-DIN：可学习时间核（3 个标量，4 seed）</text>
+<rect class="bar s" x="402.9" y="71" width="166.4" height="16" rx="1"/>
+<text class="val in" x="408.9" y="83.0" text-anchor="start">−7.76%</text>
+<text class="rlabel" x="300" y="113.0" text-anchor="end">a1 Temporal-DIN：全局 γ=0.1</text>
+<rect class="bar s" x="480.1" y="101" width="89.2" height="16" rx="1"/>
+<text class="val" x="474.1" y="113.0" text-anchor="end">−4.16%</text>
+<text class="rlabel" x="300" y="143.0" text-anchor="end">a2 用户自适应单尺度 γᵤ</text>
+<rect class="bar s" x="524.7" y="131" width="44.6" height="16" rx="1"/>
+<text class="val" x="518.7" y="143.0" text-anchor="end">−2.08%</text>
+<text class="rlabel" x="300" y="173.0" text-anchor="end">a6 MSTA 去掉长周期</text>
+<rect class="bar s" x="529.0" y="161" width="40.3" height="16" rx="1"/>
+<text class="val" x="523.0" y="173.0" text-anchor="end">−1.88%</text>
+<text class="rlabel" x="300" y="203.0" text-anchor="end">DIN@256：只把维度从 64 加到 256</text>
+<rect class="bar c" x="533.1" y="191" width="36.2" height="16" rx="1"/>
+<text class="val" x="527.1" y="203.0" text-anchor="end">−1.69%</text>
+<text class="rlabel" x="300" y="233.0" text-anchor="end">a3 MSTA 等权（无门控）</text>
+<rect class="bar s" x="541.5" y="221" width="27.9" height="16" rx="1"/>
+<text class="val" x="535.5" y="233.0" text-anchor="end">−1.30%</text>
+<text class="rlabel" x="300" y="263.0" text-anchor="end">a5 MSTA 去掉相对时钟</text>
+<rect class="bar s" x="547.9" y="251" width="21.4" height="16" rx="1"/>
+<text class="val" x="541.9" y="263.0" text-anchor="end">−1.00%</text>
+<text class="rlabel" x="300" y="293.0" text-anchor="end">a4 MSTA + 门控</text>
+<rect class="bar s" x="549.8" y="281" width="19.5" height="16" rx="1"/>
+<text class="val" x="543.8" y="293.0" text-anchor="end">−0.91%</text>
+<text class="rlabel" x="300" y="323.0" text-anchor="end">a7 MSTA 去掉近因</text>
+<rect class="bar s" x="556.0" y="311" width="13.3" height="16" rx="1"/>
+<text class="val" x="550.0" y="323.0" text-anchor="end">−0.62%</text>
+<text class="rlabel" x="300" y="353.0" text-anchor="end">CL-DIN@64：前向不变，只加对比项</text>
+<rect class="bar o" x="569.3" y="341" width="39.5" height="16" rx="1"/>
+<text class="val" x="614.8" y="353.0" text-anchor="start">+1.84%</text>
+<text class="rlabel" x="300" y="383.0" text-anchor="end">CL-DIN@256：前向不变，只加对比项</text>
+<rect class="bar o" x="569.3" y="371" width="89.4" height="16" rx="1"/>
+<text class="val" x="664.8" y="383.0" text-anchor="start">+4.17%</text>
+<text class="axis" x="569.3" y="420" text-anchor="middle">相对 DIN@64 的测试集 AUC 变化（1 正 + 99 负，5 seed 均值）</text>
+</svg>
+    </div>
+    <div class="hero-note">
+      <h2>你已经做过的 12 组排序实验，说的是同一件事</h2>
+      <p>凡是在 DIN 前向里加东西的（可学习参数、时间偏置、门控），在 1 正 + 99 负口径下全部低于 DIN；连单纯把嵌入维度加到 256 都会掉 1.69%。唯一的正向信号来自前向完全不变、只在训练期加一个对比项的 CL-DIN。</p>
+      <p>所以第四章的创新空间不在“结构”，而在“训练信号的质量”。下面所有方向都按这个原则筛过。</p>
+      <ul class="key">
+        <li><span class="sw s"></span>前向结构改动（新增参数或时间偏置）</li>
+        <li><span class="sw c"></span>只放大嵌入维度</li>
+        <li><span class="sw o"></span>前向不变，只改训练目标</li>
+      </ul>
+      <p class="fine" style="margin-top:12px">AK-DIN 为 4 seed；CL-DIN@256 相对同容量 DIN@256 为 +5.96%（p=0.0003）。旧口径（1 正 + 3 负）的 +0.76% 与 −0.46% 不在图中，按你的红线不混引。</p>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <p>目录</p>
+  <ol>
+    <li><a href="#tldr">一、先说结论</a></li>
+    <li><a href="#peers">二、北邮同类论文怎么写</a></li>
+    <li><a href="#din">三、DIN 家族与辅助任务支线</a></li>
+    <li><a href="#bounds">四、你的实验划定的边界</a></li>
+    <li><a href="#dirs">五、可验证的创新方向</a></li>
+    <li><a href="#defense">六、必须补的防守实验</a></li>
+    <li><a href="#plan">七、执行顺序与闸门</a></li>
+    <li><a href="#writing">八、第四章写法与答辩</a></li>
+    <li><a href="#sync">九、需要同步修改的地方</a></li>
+    <li><a href="#refs">十、参考文献</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="tldr">
+<h2>一、先说结论</h2>
+<ol class="verdicts">
+  <li>
+    <p><strong>撞车风险高于“像正则”的风险。</strong>CL-DIN 的做法是：对正样本，把 DIN 的用户池化表示 h<sub>u</sub> 与目标物品嵌入 e<sub>i</sub> 用批内 InfoNCE 拉近，批内其他样本作负例，推理零开销。AT4CTR 的第一个辅助任务 UIM 做的就是这件事（对称两向、带投影头），第二个任务 NIP 做下一物品预测；更早的 DMR（AAAI 2020）也有“辅助匹配网络”。如果第四章把“给 DIN 加用户-物品对比损失”本身写成创新点，评审一检索就会撞上。</p>
+    <p>建议：CL-DIN 在论文里降级为“基础对齐项”，明确引用 AT4CTR 与 DMR 并把它们列为基线；创新放在它之上。</p>
+  </li>
+  <li>
+    <p><strong>你的数据给了一条很硬的设计原则：推理期零新增参数。</strong>BA-DIN（+3.3 万参数，best_epoch=0）、AK-DIN（3 个标量）、MSTA 七个变体全部为负；λ 从 0.05、0.10 到 0.20 单调上升（+3.66% → +4.17% → +5.09%），CL-DIN 的 best_epoch 全部为 5。合起来看：前向一加东西就过拟合，而自监督信号还远没用够。这条原则本身就能写进论文，作为“为什么方法只作用于训练期”的依据。</p>
+  </li>
+  <li>
+    <p><strong>推荐把第四章组织成一个命名框架，三个模块各对应一个可量化的问题。</strong>首选三条：批内假负例与流行度采样偏差（D1、D2）、把第三章 ItemKNN 的共现结构迁移为物品侧自监督信号（D3），或以第三章召回模型为教师做离线蒸馏（D6）。再配一节机理分析，用嵌入奇异值谱解释“为什么 DIN 加维度会掉、加了对比项反而涨”。这正是北邮同类论文最常见的“问题量化 → 模块 → 消融”结构，唐良爽的 VICL 就是一整章改造对比学习的先例。</p>
+  </li>
+  <li>
+    <p><strong>无论新方向成败，有六个防守实验必须补。</strong>DMR 与 AT4CTR 基线；嵌入塌缩与对齐-均匀性分析；训练负样本口径核查加“分数级排序损失”对照；逐用户配对检验落盘；MI 数据集复现；以及一组 HMRC Top-100 级联重排评估——第三章末句写了“以本章 HMRC 输出的候选集为输入”，第四章却用随机 99 负例，这个断口评审一定会问。</p>
+  </li>
+</ol>
+</section>
+
+<section id="peers">
+<h2>二、北邮同类论文是怎么写“算法创新”的</h2>
+<p class="lede">9 篇论文里，算法章几乎都遵循同一个模板：先指出场景里的 2～4 个具体挑战，每个挑战对应一个有名字的模块，最后用“去掉某模块”的消融逐一证明。对比损失、正则约束、辅助任务在其中非常常见，但通常是模块之一，而不是唯一的创新。</p>
+
+<div class="tw"><table class="peers">
+<thead><tr><th>论文</th><th>算法章与命名模型</th><th>创新的构成</th><th>对比 / 正则 / 辅助任务的角色</th><th>对你最有用的一点</th></tr></thead>
+<tbody>
+<tr><td>张啸<br><span class="fine">召回 + 排序</span></td><td>MIUGR（召回）<br>LS-TGNN（排序）</td><td>时间感知会话图、物品粒度长短期兴趣代理、门控融合</td><td>三元组对比损失做长短期兴趣解耦，作为排序模型的一个模块</td><td>结构与你最像（召回章 + 排序章）；排序模型相对最优基线 P@20 提升 1.30%～8.47%，量级与你相当</td></tr>
+<tr><td>唐良爽<br><span class="fine">序列推荐</span></td><td>VICL、HDFN、EDMT</td><td>VICL：MoE 意图解耦、意图条件化视图生成、多正例 InfoNCE、难负例</td><td>整章都在改造对比学习本身</td><td>先用数据量化“随机增强造成的跨意图假正例比例”（弱 / 中 / 强增强约 9%～58%），再提出模块——对比学习可以撑起一章，前提是指出标准对比目标在本场景的具体失效并量化</td></tr>
+<tr><td>段博涵<br><span class="fine">闲置交易</span></td><td>HAM-Rec、MIMR、SiGRec、CaPD-Rec</td><td>层级注意力、胶囊多兴趣、漂移检测、因果去流行度</td><td>InfoNCE 图文对齐、KL 解耦正则、正交约束、流行度预测辅助任务，都作为模块并逐项消融</td><td>“流行度偏差”被当作独立研究问题；与你的 D2 同类</td></tr>
+<tr><td>秦宗韬<br><span class="fine">会话推荐</span></td><td>MCDI-GNN、MMRQ-SBR</td><td>局部会话图 + 全局关联图、动态意图捕捉</td><td>子图对比学习抑噪；正则化约束做多意图解耦</td><td>“全局关联图补跨会话共现”与你把 ItemKNN 共现迁入排序（D3）是同一思路</td></tr>
+<tr><td>贺健翔<br><span class="fine">会话推荐</span></td><td>HIPHOP</td><td>可插拔 LLM 语义嵌入、多层次图、多意图降噪</td><td>对比学习优化会话表示</td><td>5 个数据集（2 公开 + 3 自建）；同类论文每章普遍 2～5 个数据集</td></tr>
+<tr><td>刘泽亿<br><span class="fine">新闻推荐</span></td><td>MoE 基础模型 → LLM 画像增强 → 异质图 GAT</td><td>三个研究内容在同一基础模型上逐层叠加</td><td>—</td><td>“基础模型 + 递进增强”的组织方式，适合你的“CL-DIN 基础项 + 模块”</td></tr>
+<tr><td>闵斐藩<br><span class="fine">图像美学</span></td><td>DPAA</td><td>分歧驱动的小样本个性化框架</td><td>—</td><td>只有一个算法章，靠“数据效率”类实证撑起；也写了失败讨论</td></tr>
+<tr><td>邓雨俊<br><span class="fine">股票推荐</span></td><td>关系时序注意力网络、多任务超图注意力</td><td>双分支时序分解、超图</td><td>多任务学习（辅助分类任务）被列为创新组成</td><td>辅助任务作为方法贡献是被接受的</td></tr>
+<tr><td>张欣蕊<br><span class="fine">医生推荐</span></td><td>MDR-AL、DR-EGLN、DocDPP</td><td>主动学习、增强图学习、个性化 DPP</td><td>—</td><td>每个模型对应一个明确的场景问题</td></tr>
+</tbody></table></div>
+
+<h3>由此得到的五条写法要求</h3>
+<ol>
+  <li><strong>命名框架 + 模块化。</strong>CL-DIN 目前是“一个损失项”，形式上就比同类论文薄。哪怕所有模块都只作用于训练期，也应拆成 2～3 个有名字、有独立消融的模块。</li>
+  <li><strong>先量化问题，再给方法。</strong>唐良爽的表 2-1 是最好的模板。你每个模块都应该先有一张“这个问题在 IS 上有多严重”的统计表（第五节每个方向都给了要先测的统计量）。</li>
+  <li><strong>多数据集。</strong>同类论文排序 / 序列章普遍 2～3 个数据集。你的排序实验很快（单变体 5 seed 约十几分钟到半小时），MI 复现几乎没有成本。</li>
+  <li><strong>增益量级不是问题。</strong>AUC 的相对提升通常远小于 Top-K 指标（AT4CTR 在 Taobao 上的提升是千分位），你的 +4.17%～+5.96% AUC 并不小。问题出在“是否新”和“是否有机理”。</li>
+  <li><strong>失败分析是你的独特优势。</strong>同类论文几乎都只报正结果。你有完整的边界实验，可以用来推导设计原则，而不只是附在后面。</li>
+</ol>
+</section>
+
+<section id="din">
+<h2>三、DIN 家族与“辅助任务”支线调研</h2>
+<h3>3.1 主线模型：哪些机制适合 IS</h3>
+<p>IS 的关键约束是：训练集人均 6.10 条、中位数 4 条，53.66% 的用户训练交互不超过 4 条，只有物品 ID 可用，59.7% 的相邻间隔超过 7 天。用这几条去筛 DIN 家族，结构类改进几乎都被排除。</p>
+<div class="tw"><table>
+<thead><tr><th>模型</th><th>核心机制</th><th>前向新增</th><th>对 IS 的判断</th></tr></thead>
+<tbody>
+<tr><td>DIN（KDD 2018）</td><td>候选物品感知的目标注意力；原文同时提出 mini-batch aware 正则与 Dice 激活</td><td>—</td><td>基线。值得注意：DIN 原文就把一种正则化方法列为两项技术贡献之一</td></tr>
+<tr><td>DIEN（AAAI 2019）</td><td>GRU 兴趣抽取 + AUGRU 兴趣演化；用下一行为监督隐状态的辅助损失</td><td>两层 GRU</td><td>中位序列 4 条，演化无从谈起；但它说明“辅助监督”在 DIN 家族里是正统做法。保留为基线</td></tr>
+<tr><td>DSIN（IJCAI 2019）</td><td>按时间间隔切会话，会话内自注意力、会话间 Bi-LSTM</td><td>多层</td><td>不适用：近六成相邻间隔超过一周，没有会话结构</td></tr>
+<tr><td>MIMN / SIM / TWIN</td><td>超长行为序列的记忆网络或检索式建模</td><td>记忆 / 检索模块</td><td>不适用：序列太短</td></tr>
+<tr><td>BST（2019）</td><td>Transformer 编码行为序列</td><td>自注意力层</td><td>加参数，BA-DIN 的教训表明风险高</td></tr>
+<tr><td>CAN（WSDM 2022）</td><td>特征共作用网络</td><td>共作用参数</td><td>需要丰富的多域特征，IS 只有 ID</td></tr>
+<tr><td>TiSASRec 等时间感知模型</td><td>注意力中引入时间间隔</td><td>时间嵌入 / 偏置</td><td>你的 MSTA a1～a7 与 AK-DIN 已在本协议下证明为负，转入边界分析</td></tr>
+</tbody></table></div>
+
+<h3>3.2 与 CL-DIN 最接近的支线：CTR 中的辅助任务与对比学习</h3>
+<div class="tw"><table>
+<thead><tr><th>工作</th><th>做法</th><th>与你的关系</th></tr></thead>
+<tbody>
+<tr><td>DeepMCP（IJCAI 2019）</td><td>匹配子网（用户-物品）+ 相关性子网（物品-物品，skip-gram 式）辅助 CTR 主任务</td><td>物品-物品相关性辅助任务的先例，D3 必须引用并说明区别</td></tr>
+<tr><td>DMR（AAAI 2020）</td><td>User-to-Item 与 Item-to-Item 两种相关性表示，辅助匹配网络用负采样监督“内积越大越相关”</td><td>与 CL-DIN 思路接近，必须做基线</td></tr>
+<tr><td>MISS（ICDE 2022）</td><td>面向序列 CTR 的兴趣级自监督对比</td><td>相关工作</td></tr>
+<tr><td>CL4CTR（WSDM 2023）</td><td>特征级对比 + 特征对齐约束 + 域均匀性约束，针对低频特征嵌入学不好</td><td>“对齐 / 均匀性”机理的 CTR 先例；AT4CTR 报告其训练开销至少三倍、增益有限</td></tr>
+<tr><td><strong>AT4CTR（AAAI 2024）</strong></td><td>UIM：正样本的用户表示与物品表示做批内 InfoNCE（对称两向、带投影头）；NIP：因果自注意力做下一物品预测；推理零开销</td><td><strong>CL-DIN ≈ DIN + 单向 UIM（无投影头）。</strong>这是撞车风险的来源，也是最重要的基线</td></tr>
+<tr><td>Lin 等（KDD 2024）</td><td>稀疏正反馈下 BCE 对负样本梯度消失，辅助排序 / 对比损失补足负样本梯度</td><td>CL-DIN 为什么有效的一个机理解释，可直接用于机理分析</td></tr>
+<tr><td>Guo 等（ICML 2024）</td><td>推荐模型的嵌入塌缩：加大嵌入维度后嵌入矩阵集中在低维子空间，性能不涨甚至下降</td><td>正好解释 DIN@256 比 DIN@64 低 1.69%；可用其“信息丰度”指标做机理分析</td></tr>
+</tbody></table></div>
+
+<div class="callout warn">
+<h4>CL-DIN 与 AT4CTR-UIM 的逐项对照</h4>
+<p><strong>相同：</strong>批内 InfoNCE；正样本的用户表示与目标物品对齐；批内其他样本作负例；推理不增参数、不增延迟。</p>
+<p><strong>目前的不同：</strong>CL-DIN 用 DIN 目标注意力池化得到 h<sub>u</sub>、单向、无投影头；数据是中位序列 4 条的极稀疏场景（AT4CTR 在 Taobao 上过滤掉了少于 10 条行为的用户）；你有 2×2 容量实验。</p>
+<p><strong>判断：</strong>这些差异撑不起一个独立创新点，但它们恰好指明了可以做的方向——极稀疏 + 头部集中带来的假负例与采样偏差（AT4CTR 未处理），以及 AT4CTR 没有的物品-物品共现信号与容量机理。</p>
+</div>
+</section>
+
+<section id="bounds">
+<h2>四、你的实验已经划定的边界</h2>
+<p>把实验记录里的数字逐条翻译成对新方向的约束。这张表也可以直接改写进第四章的研究动机。</p>
+<div class="tw"><table>
+<thead><tr><th>证据（新口径）</th><th>推论</th><th>对方向的约束</th></tr></thead>
+<tbody>
+<tr><td>BA-DIN 新增约 3.3 万参数，AUC −11.23%，5 个 seed 中 4 个 best_epoch=0</td><td>前向新增参数在该数据上立刻过拟合</td><td>方法只作用于训练期，推理期零新增参数</td></tr>
+<tr><td>AK-DIN 仅 3 个标量，−7.76%；学到的 γ≈0.046～0.07，远低于 0.1</td><td>模型自己在把时间衰减调弱，时间偏置本身有害</td><td>时间信号不再进入注意力或前向</td></tr>
+<tr><td>MSTA a1～a7 全部低于 DIN（−0.62%～−4.16%）</td><td>同上；且与第三章“相对时钟有效”方向相反</td><td>时间机制整体转入边界分析</td></tr>
+<tr><td>DIN@256 −1.69%；CL-DIN@256 相对 DIN@256 +5.96%（p=0.0003，5/5 同号）</td><td>容量本身有害，加了对比项之后容量转为有益</td><td>机理分析的核心：嵌入塌缩与容量释放</td></tr>
+<tr><td>λ = 0.05 / 0.10 / 0.20 → +3.66% / +4.17% / +5.09%；best_epoch 全部为 5</td><td>对比信号还没饱和，模型仍过早过拟合</td><td>提高自监督信号的质量与数量有空间</td></tr>
+<tr><td>第三章：RecDCL 与 ItemKNN 的 Top-20 命中重叠仅占并集的 12.7%；重度用户层 ItemKNN 反超</td><td>物品共现是神经嵌入没学到的互补信号</td><td>共现结构可作为排序侧的自监督或教师信号</td></tr>
+<tr><td>前 20% 商品占 56.5% 交互，长尾商品占 53.0%</td><td>批内负例按流行度出现，同批重复与采样偏差都会很重</td><td>对比目标需要假负例处理与采样偏差校正</td></tr>
+<tr><td>53.66% 用户训练交互 ≤4；第三章 SemSGL 语义补边全部为负</td><td>序列增强必须温和；工业品文本同质，语义近邻区分度低</td><td>增强用共现而非随机删改；LLM / 语义教师优先级最低</td></tr>
+</tbody></table></div>
+</section>
+<section id="dirs">
+<h2>五、可验证的创新方向</h2>
+<p class="lede">八个方向全部满足“推理期零新增参数”，单变体 5 seed 约十几分钟到半小时（按记录中 bs=8192、d=256 时 6.5 s/epoch 与早停估算，含评估），可以挨个校验。优先级是基于你的数据给出的主观判断，每个方向都写了“先测什么”——先测的统计量如果不支持，就不必训练。</p>
+
+<p>统一记号：一个批次内的正样本集合为 B<sup>+</sup>，第 b 个样本的用户为 u<sub>b</sub>、目标物品为 i<sub>b</sub>，DIN 池化后的用户表示为 h<sub>b</sub>，物品嵌入为 e<sub>b</sub>；H(u) 为用户 u 的训练集历史物品；s<sub>bk</sub> = cos(h<sub>b</sub>, e<sub>k</sub>)/τ。CL-DIN 的基础对齐项写作：</p>
+<div class="formula">ℒ<sub>cl</sub> = −(1/|B<sup>+</sup>|) Σ<sub>b∈B<sup>+</sup></sub> log [ exp(s<sub>bb</sub>) / Σ<sub>k∈B<sup>+</sup></sub> exp(s<sub>bk</sub>) ]，　ℒ = ℒ<sub>bce</sub> + λ·ℒ<sub>cl</sub>
+<span class="note">实验记录里把分母写成 cos(e<sub>i</sub>, e<sub>k</sub>)（物品-物品），与分子的“用户-物品”不在同一对比空间。请先与代码核对：用户→物品方向的分母应为 cos(h<sub>b</sub>, e<sub>k</sub>)。</span></div>
+
+<div class="tw"><table>
+<thead><tr><th>编号</th><th>方向</th><th>要解决的问题</th><th>优先级</th><th>估计工作量</th><th>先测的统计量</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td><a href="#d1">假负例感知的对比目标</a></td><td>批内负例里混着同一物品、用户自己的历史物品与强共现物品</td><td><span class="tag p1">首选</span></td><td>半天～1 天</td><td>r<sub>dup</sub>、r<sub>hist</sub>、r<sub>knn</sub> 三个比例</td></tr>
+<tr><td>D2</td><td><a href="#d2">流行度采样偏差校正</a></td><td>热门物品在批内被系统性多罚</td><td><span class="tag p1">首选</span></td><td>半天</td><td>按物品流行度分桶的 AUC 增益</td></tr>
+<tr><td>D3</td><td><a href="#d3">共现知识引导的物品侧对比</a></td><td>短序列学不到物品间关联；第三章的互补信号没有进入排序</td><td><span class="tag p1">首选</span></td><td>1 天</td><td>ItemKNN 近邻对在嵌入空间的余弦</td></tr>
+<tr><td>D6</td><td><a href="#d6">以召回模型为教师的离线蒸馏</a></td><td>排序模型能否吸收召回侧的协同知识</td><td><span class="tag p1">首选（视先测结果）</span></td><td>1～2 天</td><td>RecDCL / ItemKNN / HMRC 在 1+99 协议下的 AUC</td></tr>
+<tr><td>D5</td><td><a href="#d5">稀疏度自适应的对比强度</a></td><td>全局 λ 对稀疏用户与活跃用户一刀切</td><td><span class="tag p2">次选</span></td><td>半天</td><td>CL-DIN 增益的活跃度分层</td></tr>
+<tr><td>D4</td><td><a href="#d4">共现保持的序列视图增强</a></td><td>短序列缺少用户侧的对比视图</td><td><span class="tag p2">次选</span></td><td>1～2 天</td><td>D1 多正例版本做完后的剩余空间</td></tr>
+<tr><td>D7</td><td><a href="#d7">时间信号移到训练分布</a></td><td>保留“时间感知”叙事的唯一未试位置</td><td><span class="tag p3">可选</span></td><td>半天</td><td>无，直接 2 seed 验证</td></tr>
+<tr><td>D8</td><td><a href="#d8">大模型语义教师</a></td><td>原稿计划的 LLM 蒸馏</td><td><span class="tag p3">最低</span></td><td>数天以上</td><td>1,000 用户上的教师 AUC</td></tr>
+</tbody></table></div>
+
+<!-- D1 -->
+<div class="dir k1" id="d1">
+<h3><span class="id">D1</span>假负例感知的对比目标</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>首选</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>半天～1 天</dd></div>
+  <div><dt>与第三章衔接</dt><dd>可复用 ItemKNN</dd></div>
+</dl>
+<h4>为什么可能有效</h4>
+<p>标准批内 InfoNCE 默认“批内其他物品都是负例”。在 IS 上这个假设有三处明显不成立：同一批里出现与锚点正样本相同的物品；出现锚点用户自己的训练历史物品（h<sub>u</sub> 正是由它们池化而来，把 h<sub>u</sub> 从它们身边推开是自相矛盾的）；出现与目标物品强共现的物品。前两类会直接抵消分子项的拉力。</p>
+<p>粗估一下严重程度（两段均匀近似，仅作量级参考）：头部 20% 商品承载 56.5% 交互，单个头部物品的出现概率约 1.1×10<sup>−4</sup>。若每批约 7,000～8,000 个正样本，头部物品作锚点时同批至少重复一次的概率约 1 − exp(−B<sup>+</sup>·p) ≈ 0.5～0.6，加权到全体锚点约三到四成；真实分布比两段近似更偏，实际可能更高。用户历史物品落入批内负例的情况可能更普遍。这些都必须实测。</p>
+<h4>先测什么（这张表就是你的“问题分析”小节）</h4>
+<p>在一个 epoch 的全部批次上统计：r<sub>dup</sub>＝锚点所在批内含有同一目标物品的比例；r<sub>hist</sub>＝批内负例属于锚点用户训练历史的比例（以及“至少含一个”的锚点比例）；r<sub>knn</sub>＝批内负例落在目标物品 ItemKNN Top-10 中的比例。再按物品流行度五分位拆开。对标唐良爽表 2-1 的“假正例比例”统计。</p>
+<h4>怎么做（三个变体，按顺序试）</h4>
+<div class="formula">D1-a 硬屏蔽：分母改为 Σ<sub>k∈B<sup>+</sup>∖F(b)</sub>，　F(b) = { k≠b : i<sub>k</sub> = i<sub>b</sub> } ∪ { k : i<sub>k</sub> ∈ H(u<sub>b</sub>) }
+<span class="note">实现只需一个 B×B 的布尔掩码，H(u) 用训练集历史，不涉及验证 / 测试数据。</span></div>
+<div class="formula">D1-b 多正例：反方向（物品→用户）上，把“目标物品相同的其他用户表示”视为额外正例，按 SupCon 形式平均
+<span class="note">即 DuoRec 的“同目标即语义正例”思想；需要加一个物品→用户方向的对比项，注意这一步向 AT4CTR 的对称 UIM 靠拢，论文里要讲清楚增量在“多正例”而非“对称”。</span></div>
+<div class="formula">D1-c 软去偏：分母各项乘 w<sub>bk</sub> = 1 − sim<sub>knn</sub>(i<sub>b</sub>, i<sub>k</sub>)，w<sub>bb</sub> = 1
+<span class="note">sim<sub>knn</sub> 归一化到 [0,1]，系数固定不调；也可换成 Chuang 等的 τ<sup>+</sup> 修正作对照。</span></div>
+<h4>预期与风险</h4>
+<p>如果 r<sub>dup</sub> 与 r<sub>hist</sub> 合计达到两成以上，D1-a 预期正向，且这是 AT4CTR 没有处理的、由“极稀疏 + 头部集中”直接导致的问题，增量清楚。风险是屏蔽后有效负例变少，对比强度下降；若三个比例都很低，这个方向就不成立——这个结论本身也可以写进问题分析。</p>
+<p class="fine">参考：Chuang 等 2020（去偏对比）、Khosla 等 2020（SupCon）、Huynh 等 2022（假负例消除）、Qiu 等 2022（DuoRec）。</p>
+</div>
+
+<!-- D2 -->
+<div class="dir k1" id="d2">
+<h3><span class="id">D2</span>流行度采样偏差校正（logQ）</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>首选</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>半天</dd></div>
+  <div><dt>与第三章衔接</dt><dd>呼应时刻热度分析</dd></div>
+</dl>
+<h4>为什么可能有效</h4>
+<p>批内负例的出现概率与物品流行度成正比，热门物品几乎每批都被当作负例，被系统性多罚；这是双塔召回里众所周知的采样偏差（Yi 等 2019）。你的评估负例是随机抽取的，如果热门正样本在嵌入空间里被压低，AUC 会直接受损。</p>
+<h4>先测什么</h4>
+<p>按目标物品的训练频次五分位分桶，分别计算 DIN 与 CL-DIN 的测试 AUC。如果 CL-DIN 的增益在最热门的桶里明显偏小甚至为负，就说明采样偏差在起作用。同时请核对评估的 99 个负例是均匀抽样还是按流行度抽样，这决定了预期方向。</p>
+<h4>怎么做</h4>
+<div class="formula">s′<sub>bk</sub> = s<sub>bk</sub> − log q<sub>i<sub>k</sub></sub>　(k ≠ b)，　q<sub>i</sub> = 物品 i 在训练正样本中的频率
+<span class="note">校正系数固定为 1（理论值），不调；可加 Khrylchenko 等 2025 的修正版（正样本不参与校正）作为变体。与 D1 合用时两者都在改变负例分布，要分别消融。</span></div>
+<h4>预期与风险</h4>
+<p>先测结果支持时，预期小到中等的正向收益，并且能把“流行度偏差”写成一个独立的问题（段博涵的 CaPD-Rec 就是这样处理的）。风险在于：在随机负例评估下，“恢复热门物品的分数”可能被质疑为迎合评估协议（Krichene 与 Rendle 2020 讨论过抽样指标偏向流行度的问题），因此 D2 的结果必须同时在级联重排评估上报告。</p>
+<p class="fine">参考：Yi 等 2019、Khrylchenko 等 2025、Krichene 与 Rendle 2020。</p>
+</div>
+
+<!-- D3 -->
+<div class="dir k1" id="d3">
+<h3><span class="id">D3</span>共现知识引导的物品侧对比（召回 → 排序的知识迁移）</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>首选</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>约 1 天</dd></div>
+  <div><dt>与第三章衔接</dt><dd>直接复用 ItemKNN</dd></div>
+</dl>
+<h4>为什么可能有效</h4>
+<p>第三章已经证明：ItemKNN 与 RecDCL 命中的用户重叠很少（仅占并集的 12.7%），重度用户层 ItemKNN 甚至反超，说明物品共现是嵌入模型没学到的互补信号。DIN 只能通过“同一条序列里同时出现”来间接学习物品相似性，而中位序列只有 4 条，绝大多数物品对从未在同一序列里出现过。把全局共现结构作为物品嵌入的自监督信号，等于把第三章的非参数通道变成第四章的“物品几何教师”——这让两章之间有了方法上的连接，而不只是流水线上的连接。</p>
+<h4>先测什么</h4>
+<p>取 DIN 与 CL-DIN 的物品嵌入，统计 ItemKNN Top-10 近邻对与随机物品对的余弦相似度分布，以及 sim<sub>knn</sub> 与嵌入余弦的 Spearman 相关。如果 CL-DIN 已经和共现结构高度一致，D3 的空间就小。</p>
+<h4>怎么做</h4>
+<div class="formula">ℒ<sub>ii</sub> = −(1/|B<sup>+</sup>|) Σ<sub>b</sub> log [ exp(cos(e<sub>b</sub>, e<sub>n(b)</sub>)/τ) / Σ<sub>k∈B<sup>+</sup></sub> exp(cos(e<sub>b</sub>, e<sub>n(k)</sub>)/τ) ]，　n(b) ~ ItemKNN-Top<sub>K</sub>(i<sub>b</sub>)
+<span class="note">总目标 ℒ = ℒ<sub>bce</sub> + λℒ<sub>cl</sub> + μℒ<sub>ii</sub>，μ 只在验证集上从 {0.05, 0.1, 0.2} 中选。ItemKNN 只用训练集构建，并先统一第三章批注里 K 与 shrink 的口径。对照变体：把共现近邻换成已有的 Sentence-BERT k=10 语义近邻。</span></div>
+<h4>预期与风险</h4>
+<p>对尾部物品与冷启动用户更可能有效。语义近邻版预计不如共现版（与第三章 SemSGL 的失败一致），这个对比本身就是一条有价值的发现：工业品场景下“共现”比“文本语义”更适合作物品侧监督。风险是物品嵌入被过度平滑，削弱目标注意力的区分度，μ 过大会掉点。</p>
+<p class="fine">先例与区别：DeepMCP 的相关性子网用 skip-gram 学物品相关性，NCL 用图上的结构近邻作正例，秦宗韬用全局关联图补跨会话共现；你的区别是复用召回阶段已经验证互补的非参数通道，并把它作为对比学习的正例来源，而不是新增子网。</p>
+</div>
+
+<!-- D6 -->
+<div class="dir k1" id="d6">
+<h3><span class="id">D6</span>以召回模型为教师的离线蒸馏</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>首选（视先测结果）</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>1～2 天</dd></div>
+  <div><dt>与第三章衔接</dt><dd>教师即 RecDCL / HMRC</dd></div>
+</dl>
+<h4>为什么值得考虑</h4>
+<p>整改稿第一章以“大模型离线增强、小模型在线服务”为主线，第二章已写好知识蒸馏理论（2.4.3、2.4.4 节），但 LLM 教师成本高、至今未启动。把教师换成第三章已经训练好的 RecDCL 或 HMRC，蒸馏这条线几乎零成本就能保留下来，第二章的理论也不用删。</p>
+<h4>先测什么（这一步无论做不做 D6 都必须测）</h4>
+<p>在第四章完全相同的 1 正 + 99 负协议上，直接用 RecDCL 的内积、ItemKNN 打分与 HMRC 的融合分数计算 AUC 和 NDCG@10。全排序训练出来的召回模型在随机负例上往往很强。如果它们高于 DIN 甚至 CL-DIN，这既是 D6 的强动机，也是评审必问的问题：“为什么排序模型还不如召回模型？”最好在自己发现之前就准备好答案。</p>
+<h4>怎么做</h4>
+<div class="formula">D6-a 初始化：用 RecDCL 的物品嵌入初始化 DIN 物品嵌入（d=64 直接用；d=256 需在 256 维重训 RecDCL 或用固定随机正交投影）
+<span class="note">零新增参数，最快验证；但属于常见技巧，单独不足以作创新，适合作为对照。</span></div>
+<div class="formula">D6-b 列表级分数蒸馏：ℒ<sub>kd</sub> = KL( softmax(z<sup>T</sup>/T) ‖ softmax(z<sup>S</sup>/T) )，在批内候选上计算
+<span class="note">z<sup>T</sup> 为教师（只用训练集训练的召回模型）对批内候选的打分，z<sup>S</sup> 为 DIN 的打分，温度 T 固定。可作为“协同知识蒸馏”模块。</span></div>
+<h4>预期与风险</h4>
+<p>教师在同协议下强于学生时，预期收益明显；教师弱于学生时基本无效，直接停。风险是复制教师偏差，以及与 D3 的信号重叠（都来自召回侧），两者最终大概率只保留一个。</p>
+<p class="fine">参考：Hinton 等 2015、Tang 与 Wang 2018（Ranking Distillation）、Cui 等 2024（DLLM2Rec 的协同嵌入蒸馏）。</p>
+</div>
+
+<!-- D5 -->
+<div class="dir k2" id="d5">
+<h3><span class="id">D5</span>稀疏度自适应的对比强度</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>次选</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>半天</dd></div>
+  <div><dt>与第三章衔接</dt><dd>同口径活跃度分层</dd></div>
+</dl>
+<h4>为什么</h4>
+<p>λ 在 0.05～0.20 区间单调上升，但全局加大 λ 未必对活跃用户有利；超冷启动用户占 53.66%。如果对比项的收益主要来自稀疏用户，就应该按用户稀疏度分配对比强度。</p>
+<h4>先测什么（必须先做）</h4>
+<p>把 CL-DIN 相对 DIN 的增益按第三章同口径的四层活跃度（0～4 / 5～9 / 10～29 / ≥30 条）拆开。增益集中在 0～4 条层，才有理由做 D5；各层增益差不多，就跳过。</p>
+<h4>怎么做</h4>
+<div class="formula">λ<sub>u</sub> = λ<sub>0</sub> · clip( (n<sub>med</sub>/n<sub>u</sub>)<sup>1/2</sup>, 0.5, 2 )，　n<sub>med</sub> = 4
+<span class="note">函数形式与截断事先固定，只在验证集上选 λ<sub>0</sub>，避免“调参”质疑。也可做物品侧版本（按物品频次），对应 CL4CTR 针对低频特征的思路。</span></div>
+<h4>预期与风险</h4>
+<p>收益大概率较小，但和第三章的分层分析形成呼应，适合作为框架里的一个轻量模块或敏感性分析。单独成为创新点偏弱。</p>
+</div>
+
+<!-- D4 -->
+<div class="dir k2" id="d4">
+<h3><span class="id">D4</span>共现保持的序列视图增强</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>次选</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>1～2 天</dd></div>
+  <div><dt>与第三章衔接</dt><dd>复用 ItemKNN</dd></div>
+</dl>
+<h4>为什么</h4>
+<p>序列推荐里常见的随机 mask / crop / reorder 在短序列上会破坏意图（唐良爽实测强增强下假正例比例可达五成以上）。CoSeRec 专门针对短序列提出用相关物品替换或插入，扰动更温和。中位序列 4 条正是这个场景。</p>
+<h4>怎么做</h4>
+<p>对每条训练前缀序列生成两个视图：以概率 p 把一个行为替换为它的 ItemKNN 近邻，长度小于 3 时改为插入一个近邻；两个视图以同一目标物品为查询，经同一个 DIN 池化得到 h̃<sub>1</sub>、h̃<sub>2</sub>，在用户之间做 InfoNCE。p 在验证集上从 {0.2, 0.3} 中选。</p>
+<h4>预期与风险</h4>
+<p>先做 D1-b（同目标多正例）：它不需要任何增强就能提供用户侧正例，如果收益已经吃掉，D4 就没有必要。D4 训练开销约翻倍，但推理不变；与 D3 信号来源相同，最终可能只留一个。</p>
+<p class="fine">参考：Liu 等 2021（CoSeRec）、Xie 等 2022（CL4SRec）。</p>
+</div>
+
+<!-- D7 -->
+<div class="dir k3" id="d7">
+<h3><span class="id">D7</span>把时间信号移到训练分布（可选）</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>可选</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>半天</dd></div>
+  <div><dt>与第三章衔接</dt><dd>沿用相对时钟</dd></div>
+</dl>
+<p>时间在注意力里已经被七个变体证明有害，但第三章诊断 4 显示用户相对时钟在召回侧显著有效（+2.36%，p=0.031）。如果第一章“工业品兴趣时序性强”的叙事需要在第四章有落脚点，唯一没试过的位置是训练分布：按用户相对时钟给训练样本加权，样本离该用户最后一次训练交互越近权重越大。</p>
+<div class="formula">w<sub>u,k</sub> ∝ exp( −γ<sub>r,u</sub> · (t<sub>last,u</sub> − t<sub>k</sub>) )，按用户归一化
+<span class="note">γ<sub>r,u</sub> 直接沿用第四章协议已定的逐用户相对时钟 ln2 / clip(gap<sub>u</sub>, 1, 5000)，不重新调参。</span></div>
+<p>先验成功率低。停止规则：验证集 2 seed 不为正就停，结果写入边界分析，作为“时间信号在排序侧既不适合进前向、也不适合改分布”的补充证据。</p>
+</div>
+
+<!-- D8 -->
+<div class="dir k3" id="d8">
+<h3><span class="id">D8</span>大模型语义教师（原计划，最低优先）</h3>
+<dl class="spec">
+  <div><dt>优先级</dt><dd>最低</dd></div>
+  <div><dt>推理新增参数</dt><dd>0</dd></div>
+  <div><dt>工作量</dt><dd>数天以上</dd></div>
+  <div><dt>与第三章衔接</dt><dd>无</dd></div>
+</dl>
+<p>优先级最低的理由有三：调用成本高（五万用户乘以候选对）；第三章 SemSGL 已显示工业品文本高度同质，语义近邻区分度低；教师质量评估（原 4.5.6 节）还要单独做一套。如果导师坚持保留大模型，先在 1,000 个用户上测教师的 AUC，低于 CL-DIN 就停，并把“教师质量不足”写进讨论。D6 能以几乎零成本保住“离线教师—在线学生”的叙事，是更现实的替代。</p>
+</div>
+
+<div class="callout">
+<h4>为什么没有列“多嵌入”（Guo 等 2024 的解法）</h4>
+<p>多嵌入要为每组嵌入配独立的交互模块，会增加前向参数，与第四节的原则冲突。它更适合作为机理分析里的对照：同样是缓解嵌入塌缩，对比目标以零推理参数做到了什么程度。</p>
+</div>
+</section>
+<section id="defense">
+<h2>六、必须补的防守实验</h2>
+<p class="lede">这六项不产生新方法，但决定了评审会不会在 CL-DIN 上直接卡住。前三项回答“新不新、为什么有效”，后三项回答“数字可不可信”。</p>
+
+<h3>6.1 定位基线：DMR 与 AT4CTR</h3>
+<p>在同一协议、同一嵌入维度、5 seed 下补跑 DIN、DIEN、DMR、AT4CTR（只开 UIM，以及 UIM + NIP），CL4CTR 可选。整改稿表 4-1 的对比基线目前只有 DIN 与 DIEN，整改稿表 1-1 的对照对象也还是 KAR、DLLM2Rec 等大模型工作。</p>
+<p>如果 AT4CTR 完整版强于 CL-DIN，就以 AT4CTR 为基础再叠加你的模块。这不丢分：基线越接近、越新，模块的增量越有说服力。NIP 需要因果自注意力，会新增一层参数，按你的经验可能掉点，这本身也印证“零参数原则”。</p>
+
+<h3>6.2 机理分析：容量释放与嵌入塌缩</h3>
+<p>2×2 网格是你手里最有意思的结果：DIN 加维度掉 1.69%，加了对比项后同样的维度反而带来 +5.96%。建议对四个模型（DIN@64、DIN@256、CL@64、CL@256）的物品嵌入矩阵做三件事，都不需要重新训练：</p>
+<ul>
+  <li><strong>奇异值谱与信息丰度。</strong>按 Guo 等（ICML 2024）的定义，信息丰度＝奇异值之和 ÷ 最大奇异值。预期 DIN@256 明显塌缩、CL@256 不塌缩。如果成立，“对比项把多余容量从有害变成有益”就有了可视化证据。</li>
+  <li><strong>对齐性与均匀性。</strong>按 Wang 与 Isola（ICML 2020）的两个指标，对正样本对算对齐、对全体物品算均匀性。第三章 DirectAU 排第一，正好呼应。</li>
+  <li><strong>负样本梯度。</strong>训练中记录 BCE 对负样本的梯度范数，检验 Lin 等（KDD 2024）所说的“稀疏正反馈下负样本梯度消失、辅助对比损失补足梯度”是否在 IS 上成立。</li>
+</ul>
+<p>这一节就是对“只是正则化”最直接的回答：你能指出它具体改变了嵌入空间的哪一个可测性质，而不是笼统地说“防过拟合”。</p>
+
+<h3>6.3 训练负样本口径核查与“分数级排序损失”对照</h3>
+<p>实验记录写的是 <code>pos_threshold=4</code>，且 buy / collect 全为正、click / show 全为负。请确认 BCE 训练时负样本从哪里来。如果负样本只来自评分 ≤3 的交互（约 14%），BCE 学的是“高分 vs 低分”，而评估是“交互 vs 随机未交互物品”；CL 的批内负例恰好补上了后一类。这可能是 CL-DIN 增益的主要来源，评审也会这样问。</p>
+<p>两组对照即可分清：DIN + 随机负采样的 BCE；DIN + 作用在最终打分上的批内 softmax 排序损失（不碰嵌入）。只有当嵌入级对比项仍显著优于这两者时，“表示学习”的论点才站得住；如果分数级损失就能拿到大部分增益，第四章的叙事要改成“训练目标与评估目标的对齐”，方向 D1～D3 仍然适用。</p>
+
+<h3>6.4 逐用户配对检验落盘</h3>
+<p>实验记录第五节第 8 条已经指出：第四章没有逐用户配对检验产物，p 值来自当时的分析脚本。按第三章同一口径：先在 5 个 seed 上对每个用户取均值，得到 n=50,985 的配对样本，做配对 t 检验并给出 bootstrap 置信区间，结果落盘为独立 JSON。负例固定（NEG_SEED=42）已经满足配对条件。</p>
+
+<h3>6.5 MI 数据集复现</h3>
+<p>同类论文每章普遍 2～3 个数据集。MI 的物品数与 IS 几乎相同、稀疏度差 0.005 个百分点，排序实验又很快，至少应在 MI 上报告 DIN、CL-DIN、AT4CTR 与最终框架。</p>
+
+<h3>6.6 HMRC → 排序的级联评估</h3>
+<p>第三章末句承诺“以本章 HMRC 输出的候选集为输入”，第四章却改成随机 99 负例。记录中 G4 条件 6 作废的理由是“全物品排序不可行”，但对 HMRC Top-100 重排只需约 50,985 × 100 ≈ 510 万次前向，单卡完全可行。建议至少报告两项：端到端 NDCG@10（未被召回的测试物品计 0），以及在“测试物品落入 Top-100”的用户子集上的重排 NDCG@10。级联候选是难负例，D1、D3 这类模块在这里可能比在随机负例上更显效。</p>
+</section>
+
+<section id="plan">
+<h2>七、执行顺序与闸门</h2>
+<ol class="steps">
+  <li><div><h4>先测统计量，决定做哪几条 <span class="dur">约半天</span></h4>
+  <p>r<sub>dup</sub> / r<sub>hist</sub> / r<sub>knn</sub>；流行度分桶 AUC；ItemKNN 近邻对的嵌入余弦；CL-DIN 增益的活跃度分层；召回模型在 1+99 协议下的 AUC；训练负样本口径。全部是离线统计，不训练。</p></div></li>
+  <li><div><h4>防守实验第一批 <span class="dur">约 1 天</span></h4>
+  <p>DMR、AT4CTR（UIM / UIM+NIP）基线；嵌入谱、对齐-均匀性分析；6.3 的两组对照。做完就知道新框架以 CL-DIN 还是 AT4CTR 为基础。</p></div></li>
+  <li><div><h4>D1 三个变体 + D2 <span class="dur">1～2 天</span></h4>
+  <p>验证集 2 seed 筛选，过闸的再跑 5 seed。</p></div></li>
+  <li><div><h4>D3 或 D6 <span class="dur">1～2 天</span></h4>
+  <p>第 1 步里召回模型在同协议下若明显强于 DIN，先做 D6；否则先做 D3。两者最终大概率只保留一个。</p></div></li>
+  <li><div><h4>组合、消融与敏感性 <span class="dur">约 1 天</span></h4>
+  <p>每个模块单独去掉（w/o）；λ、μ 只在验证集上扫描。新框架的超参数一律由验证集选定——这也顺带解决了“λ=0.2 在测试集更好却不能改”的问题，因为最终模型本身变了，选择过程重新只看验证集即可。测试集只在最后读一次。</p></div></li>
+  <li><div><h4>MI 复现与级联重排 <span class="dur">半天～1 天</span></h4>
+  <p>沿用 IS 上选定的配置，不在 MI 上重新调参。</p></div></li>
+  <li><div><h4>有余力再做 <span class="dur">按需</span></h4>
+  <p>D5、D4、D7；D8 只在导师坚持时做小规模试点。</p></div></li>
+</ol>
+
+<div class="callout ok">
+<h4>统一闸门（建议写进 decisions.md）</h4>
+<ul>
+  <li>筛选只看验证集：先 2 seed，相对当前基础模型（CL-DIN@256 或 AT4CTR）验证 AUC 提升 ≥ +0.3% 且两个 seed 同号，才进入 5 seed。</li>
+  <li>保留条件：5 seed 验证 AUC 提升 ≥ +0.3%，逐用户配对 p &lt; 0.05，至少 4/5 seed 同号，且 NDCG@10 不下降。</li>
+  <li>+0.3% 的依据：CL-DIN@256 的 5 seed 标准差为 0.0011，约占 AUC 的 0.14%，+0.3% 约为两倍标准差。</li>
+  <li>退化等价：新增项权重设为 0 时必须与基础模型逐位一致（你已有这条红线）。</li>
+  <li>失败的方向同样留档，进入边界分析，不删。</li>
+</ul>
+</div>
+</section>
+
+<section id="writing">
+<h2>八、第四章写法与答辩准备</h2>
+
+<h3>8.1 三种结局对应的章节结构</h3>
+<h4>结局 A：D1/D2 与 D3 或 D6 中至少两项过闸</h4>
+<p>命名一个框架，下面暂以 <strong>CoDe-DIN</strong>（Co-occurrence-guided Debiased contrastive DIN，共现引导的去偏对比深度兴趣网络）为占位名。章节标题可改为“基于共现引导去偏对比学习的稀疏场景排序算法”。</p>
+<div class="tw"><table>
+<thead><tr><th>小节</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>4.1 研究动机</td><td>数据画像；前向结构改动全部失败 → 零参数原则；三个问题的量化统计（假负例比例、流行度分桶、共现缺失）</td></tr>
+<tr><td>4.2 问题描述</td><td>排序任务、1+99 协议与级联协议、零推理开销约束</td></tr>
+<tr><td>4.3 CoDe-DIN</td><td>4.3.1 基础对齐项（明确引用 AT4CTR / DMR，声明不是本文贡献）；4.3.2 假负例感知与采样去偏；4.3.3 共现知识迁移（或召回教师蒸馏）；4.3.4 训练目标、退化等价与复杂度</td></tr>
+<tr><td>4.4 实验</td><td>主结果（含 DMR、AT4CTR）；逐模块消融；2×2 容量实验；机理分析（嵌入谱、对齐-均匀性、梯度）；敏感性；活跃度分层；MI；级联重排</td></tr>
+<tr><td>4.5 边界分析</td><td>MSTA a1～a7、BA-DIN、AK-DIN 的结果与失败原因，推出零参数原则；与第三章“相对时钟有效”的对照</td></tr>
+<tr><td>4.6 本章小结</td><td>—</td></tr>
+</tbody></table></div>
+
+<h4>结局 B：只有一项过闸</h4>
+<p>框架保留两个模块（基础对齐项 + 过闸模块），把机理分析升格为第二项贡献：“对比目标缓解稀疏数据上的嵌入塌缩、使高维嵌入由有害转为有益”，以 2×2 网格和嵌入谱为证据。</p>
+
+<h4>结局 C：新方向都没过闸</h4>
+<p>不再声称方法创新，把第四章改写为实证型贡献：“稀疏短序列排序中前向结构改动与训练目标改动的系统对比 + 塌缩机理 + 零参数设计原则”，以完整的失败分析支撑，与第三章“融合做实证贡献”的口径一致。但这种情况下全文就没有方法型创新点了，需要尽早和导师确认是否可接受。</p>
+
+<h3>8.2 创新点表述示例（结局 A，数字待填）</h3>
+<div class="callout">
+<p>创新点二：提出共现引导的去偏对比深度兴趣网络 CoDe-DIN。针对工业品数据交互极度稀疏、商品流行度高度集中时，批内对比目标中存在大量假负例与流行度采样偏差、且短行为序列难以学习物品间关联的问题，在不改变 DIN 前向结构、不增加推理参数的前提下，设计假负例感知的对比目标与采样偏差校正，并将召回阶段的物品共现结构迁移为物品表示的自监督信号。实验表明……；嵌入奇异值谱分析进一步表明，对比目标缓解了嵌入塌缩，使高维嵌入由性能下降转为性能提升。</p>
+</div>
+<p class="fine">避免的写法：“首次将对比学习引入 CTR 预估”“首次在 DIN 上引入用户-物品对齐”——这两句都会被 AT4CTR、CL4CTR、MISS 直接反驳。</p>
+
+<h3>8.3 答辩可能被追问的四个问题</h3>
+<details>
+  <summary>“你的方法不就是加了个正则项吗？”</summary>
+  <p>第一，DIN 原论文（KDD 2018）本身就把一种正则化方法（mini-batch aware 正则）列为技术贡献之一；正则与辅助目标在推荐领域是正当的方法贡献，前提是它针对数据的特定问题并有机理证据。</p>
+  <p>第二，本文的模块不是通用的 L2 或 Dropout，它们改变的是“哪些样本对被拉近、哪些被推远”，各自对应可量化的失效模式（报出假负例比例、流行度分桶结果、共现对齐程度）。</p>
+  <p>第三，机理证据：嵌入谱与信息丰度、对齐-均匀性、2×2 容量反转。第四，只作用于训练期是从三组失败实验推出的设计原则，不是能力不足。</p>
+</details>
+<details>
+  <summary>“和 AT4CTR / DMR 有什么区别？”</summary>
+  <p>承认基础对齐项与 AT4CTR 的 UIM 同类，并已作为基线比较。区别在三处：AT4CTR 面向负样本下采样的工业广告数据（Taobao 过滤了少于 10 条行为的用户），未处理批内假负例与流行度采样偏差，而本文数据中位序列 4 条、假负例比例为（实测值）；本文引入了 AT4CTR 没有的物品-物品共现信号，且来自召回阶段已验证互补的通道；本文给出了容量与塌缩的机理分析。最后用主表数字说明增量。</p>
+</details>
+<details>
+  <summary>“第一章说工业品兴趣时序性强，为什么排序模型不用时间？”</summary>
+  <p>第四章在同一协议下系统测试了七种注意力时间机制与可学习时间核，全部低于 DIN，并给出原因：近六成相邻间隔超过 7 天，固定衰减会把大部分历史压到接近 0；可学习时间核把衰减率自己学小到 0.046～0.07。时间信号的价值在召回侧（第三章用户相对时钟 +2.36%，p=0.031）。如果做了 D7，再补充训练分布层面的结果。</p>
+</details>
+<details>
+  <summary>“随机 99 个负例的评估会不会高估？”</summary>
+  <p>承认抽样指标的已知问题（Krichene 与 Rendle 2020），因此所有模型共享固定负例，并补充了 HMRC Top-100 级联重排评估，两种协议下结论一致（以实测为准）。</p>
+</details>
+</section>
+
+<section id="sync">
+<h2>九、需要同步修改的地方</h2>
+<ul>
+  <li><strong>第一章</strong> 1.3、1.3.1、1.3.3 与表 1-1 仍写 TI-LightGCN、Temporal-DIN 与 LLM 偏好蒸馏，需改为 HMRC 与第四章新框架；表 1-1 的对照对象应换成 DMR、DeepMCP、CL4CTR、AT4CTR。</li>
+  <li><strong>第二章</strong> 2.3 节建议增补“CTR 预估中的辅助任务与对比学习”；2.4 节蒸馏部分若不做 D6 则压缩，做 D6 则保留并改为“召回模型作教师”。</li>
+  <li><strong>第三章</strong>末句“以本章 HMRC 输出的候选集为输入”与第四章随机负例协议不一致：补 6.6 的级联评估，或改写措辞。</li>
+  <li><strong>第四章</strong>标题“融合大模型偏好蒸馏的时间感知排序算法”与 4.5.1 节“排序候选集取 TI-LightGCN 召回的 Top-100”均已失效；4.3 节 Temporal-DIN 内容整体移入边界分析。</li>
+  <li><strong>实现核对</strong>：CL-DIN 公式分母（见第五节开头）；若 D3 / D4 / D6 复用 ItemKNN，先统一第三章批注 c2、c7 指出的 K、shrink 与截断口径。</li>
+  <li><strong>仓库文档</strong>：<code>docs/plan/gates.md</code> 的 G5 条件仍以 MSTA 为主模型，按新框架与第七节闸门重写。</li>
+</ul>
+</section>
+
+<section id="refs">
+<h2>十、参考文献</h2>
+<ol class="refs">
+  <li>Zhou G, et al. Deep Interest Network for Click-Through Rate Prediction. KDD, 2018.</li>
+  <li>Zhou G, et al. Deep Interest Evolution Network for Click-Through Rate Prediction. AAAI, 2019.</li>
+  <li>Feng Y, et al. Deep Session Interest Network for Click-Through Rate Prediction. IJCAI, 2019.</li>
+  <li>Pi Q, et al. Search-based User Interest Modeling with Lifelong Sequential Behavior Data for CTR Prediction (SIM). CIKM, 2020.</li>
+  <li>Chen Q, et al. Behavior Sequence Transformer for E-commerce Recommendation in Alibaba (BST). DLP-KDD, 2019.</li>
+  <li>Bian W, et al. CAN: Feature Co-Action Network for Click-Through Rate Prediction. WSDM, 2022.</li>
+  <li>Chang J, et al. TWIN: TWo-stage Interest Network for Lifelong User Behavior Modeling in CTR Prediction at Kuaishou. KDD, 2023.</li>
+  <li>Li J, Wang Y, McAuley J. Time Interval Aware Self-Attention for Sequential Recommendation (TiSASRec). WSDM, 2020.</li>
+  <li>Ouyang W, et al. Representation Learning-Assisted Click-Through Rate Prediction (DeepMCP). IJCAI, 2019.</li>
+  <li>Lyu Z, Dong Y, Huo C, Ren W. Deep Match to Rank Model for Personalized Click-Through Rate Prediction (DMR). AAAI, 2020.</li>
+  <li>Guo W, et al. MISS: Multi-Interest Self-Supervised Learning Framework for Click-Through Rate Prediction. ICDE, 2022.</li>
+  <li>Wang F, et al. CL4CTR: A Contrastive Learning Framework for CTR Prediction. WSDM, 2023.</li>
+  <li>Liu Q, et al. AT4CTR: Auxiliary Match Tasks for Enhancing Click-Through Rate Prediction. AAAI, 2024.</li>
+  <li>Lin Z, et al. Understanding the Ranking Loss for Recommendation with Sparse User Feedback. KDD, 2024.</li>
+  <li>Guo X, et al. On the Embedding Collapse When Scaling Up Recommendation Models. ICML, 2024.</li>
+  <li>Wang T, Isola P. Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere. ICML, 2020.</li>
+  <li>Wang C, et al. Towards Representation Alignment and Uniformity in Collaborative Filtering (DirectAU). KDD, 2022.</li>
+  <li>Chuang C-Y, et al. Debiased Contrastive Learning. NeurIPS, 2020.</li>
+  <li>Khosla P, et al. Supervised Contrastive Learning. NeurIPS, 2020.</li>
+  <li>Huynh T, et al. Boosting Contrastive Self-Supervised Learning with False Negative Cancellation. WACV, 2022.</li>
+  <li>Qiu R, et al. Contrastive Learning for Representation Degeneration Problem in Sequential Recommendation (DuoRec). WSDM, 2022.</li>
+  <li>Lin Z, et al. Improving Graph Collaborative Filtering with Neighborhood-enriched Contrastive Learning (NCL). WWW, 2022.</li>
+  <li>Liu Z, et al. Contrastive Self-supervised Sequential Recommendation with Robust Augmentation (CoSeRec). arXiv:2108.06479, 2021.</li>
+  <li>Xie X, et al. Contrastive Learning for Sequential Recommendation (CL4SRec). ICDE, 2022.</li>
+  <li>Yi X, et al. Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations. RecSys, 2019.</li>
+  <li>Khrylchenko K, et al. Correcting the LogQ Correction: Revisiting Sampled Softmax for Large-Scale Retrieval. RecSys, 2025.</li>
+  <li>Krichene W, Rendle S. On Sampled Metrics for Item Recommendation. KDD, 2020.</li>
+  <li>Hinton G, Vinyals O, Dean J. Distilling the Knowledge in a Neural Network. arXiv:1503.02531, 2015.</li>
+  <li>Tang J, Wang K. Ranking Distillation: Learning Compact Ranking Models With High Performance for Recommender System. KDD, 2018.</li>
+  <li>Cui Y, et al. Distillation Matters: Empowering Sequential Recommenders to Match the Performance of Large Language Models (DLLM2Rec). RecSys, 2024.</li>
+</ol>
+<p class="fine">北邮同类论文：张啸、唐良爽、段博涵、秦宗韬、贺健翔、刘泽亿、闵斐藩、邓雨俊、张欣蕊的硕士学位论文（你上传的 txt 版本）。文中对它们的概括基于摘要、研究内容与相关章节的抽取文本。</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+本页所有实验数字均转录自 2026-12-06 实验记录的新口径（1 正 + 99 负）；方向优先级与粗估比例是基于这些数字的主观判断，需以实测为准。
+</footer>
+</body>
+</html>

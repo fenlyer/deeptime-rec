@@ -1,30 +1,50 @@
 {
   "dataset": "IS",
   "description": "HMRC pipeline benchmark for Table 3-16",
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.5.1+cu121",
+    "gpu_memory_gb": 23.5
+  },
+  "measured_at": "2026-12-07",
   "recdcl_training": {
-    "epoch_seconds": 17.5,
-    "best_epoch": 284,
+    "epoch_seconds": 17.53,
+    "n_epochs_timed": 340,
     "total_epochs": 400,
+    "best_epoch": 284,
     "fit_seconds": 6054.3,
     "peak_memory_mb": 262.2,
-    "note": "from manifest.json seed0"
-  },
-  "recdcl_inference": {
-    "status": "SKIP",
-    "reason": "no checkpoint saved, need retrain to measure"
+    "n_params": 4934144,
+    "device": "NVIDIA GeForce RTX 2080 Ti",
+    "note": "from manifest.json seed0；训练未为基准重跑"
   },
   "itemknn_build": {
-    "build_seconds": 0.16,
+    "build_seconds": 0.15,
     "n_items": 25848,
-    "similarity_nnz": 3676470
+    "similarity_nnz": 3133732,
+    "scope": "train-only"
+  },
+  "recdcl_inference": {
+    "inference_seconds": 3.47,
+    "n_users_scored": 50985,
+    "n_items": 25848,
+    "batch_users": 256,
+    "inference_peak_memory_mb": 184.9
   },
   "itemknn_inference": {
-    "inference_seconds": 21.6,
-    "n_users_scored": 50985
+    "inference_seconds": 5.23,
+    "n_users_scored": 50985,
+    "batch_users": 256
   },
   "fusion": {
-    "fusion_seconds": 0.23,
+    "fusion_seconds": 111.14,
     "n_users": 50985,
-    "note": "using simulated data due to parquet version mismatch"
+    "rrf_k": 60,
+    "top_n": 20
+  },
+  "pipeline": {
+    "batches": 200,
+    "users": 50985,
+    "total_seconds": 119.83
   }
 }

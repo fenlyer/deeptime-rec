@@ -314,3 +314,4 @@
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a12 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a11 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a13 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/benchmark_hmrc_pipeline.py

@@ -315,3 +315,15 @@
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a11 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a13 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u scripts/benchmark_hmrc_pipeline.py
+
+# --- 第四章 μ 敏感性补跑（2026-12-08）---
+# 目的：补 DOCX 4.3.3「μ 只在 val 上选定」的选参依据。计划 §5 写的是
+#   μ∈{0.05,0.1,0.2} 于 val 扫描，但产物里只有 μ=0.1（decl/d3_cooc/）。
+# 性质：补齐文档与产物一致性，不是修正结论。μ=0.1 已 5 seed 跑完，
+#   即使扫描显示 μ=0.2 更高，按红线 4 也不回头改主设定（看过 test 后调参）。
+# 口径：与 d3_cooc/ 完全一致（a19, emb=256, bs=8192, λ=0.1, 30 epoch），只变 cooc_weight。
+# 预计 10 run × ~130s ≈ 22 分钟。
+# 冒烟已过（2 epoch × 2 组，落 results/_smoke/ch4_rank/decl/d3_cooc_mu{005,02}/，
+#   loss 非常数、git_dirty=false、两组产物互不覆盖）。
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a19 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --cooc_weight 0.05 --variant_name_suffix _mu005
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a19 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --cooc_weight 0.2 --variant_name_suffix _mu02

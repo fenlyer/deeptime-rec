@@ -38,6 +38,10 @@ ROWS: list[tuple[str, str, str, str]] = [
     # λ 敏感性（若已跑完则自动收录）
     ("lam005", "CL-DIN λ=0.05", "cl_din_lam005", "sensitivity"),
     ("lam02", "CL-DIN λ=0.2", "cl_din_lam02", "sensitivity"),
+    # μ 敏感性（D3 的 cooc_weight，2026-12-08 补跑；μ=0.1 为选定的主设定）
+    ("mu005", "CoDe-DIN μ=0.05", "decl/d3_cooc_mu005", "sensitivity"),
+    ("mu010", "CoDe-DIN μ=0.1（主设定）", "decl/d3_cooc", "sensitivity"),
+    ("mu02", "CoDe-DIN μ=0.2", "decl/d3_cooc_mu02", "sensitivity"),
     # 负结果（方向 A/B，边界分析素材）
     ("a8", "BA-DIN（行为感知，方向A负结果）", "ba_din", "boundary"),
     ("a9", "AK-DIN（自适应时间核，方向B负结果）", "adaptive_kernel", "boundary"),

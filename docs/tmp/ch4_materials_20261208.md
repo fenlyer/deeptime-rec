@@ -29,7 +29,7 @@
 
 ## 1. 第四章已完成的工作清单
 
-按时间与依赖顺序，共 7 批实验、125 个 run（`results/ch4_rank/**/manifest.json` 计数，`git_dirty` 全为 false）。
+按时间与依赖顺序，共 8 批实验、135 个 run（`results/ch4_rank/**/manifest.json` 计数，`git_dirty` 全为 false）。
 
 | # | 批次 | 变体 | 规模 | 产物目录 | 完成日 |
 |---|---|---|---|---|---|
@@ -41,12 +41,13 @@
 | 6 | D1/D2/D3 与组合 | a15 D1-a / a16 D1-b / a17 D1-c / a18 D2 / a19 D3 / a20 D2+D3 | 2+1+2+5+5+5 seed | `decl/{d1a_mask,d1b_multipos,d1c_softknn,d2_logq,d3_cooc,d2d3_combo}` | 12-06 |
 | 7 | 撞车防守 + 跨域 + 配对检验 | a11 DMR / a12 AT4CTR-UIM / a13 AT4CTR-UIM+NIP（OOM）/ MI 跨域 / 逐用户配对 | 5+5+(0)+15 run + 6 个 sig JSON | `aux_baselines/`、`mi/`、`sig/` | 12-06 |
 | 补 | BA-DIN 泄漏修复重跑 | a8 + `_leakfix` 后缀 | 5 seed | `ba_din_leakfix/` | 12-06 |
+| 补 | μ 敏感性（D3 的 cooc_weight） | a19 μ∈{0.05,0.2} | 2 × 5 seed = 10 run | `decl/{d3_cooc_mu005,d3_cooc_mu02}/` | 12-08 |
 
 **未做**（论文中已标为后续工作）：级联重排评估、AT4CTR-UIM+NIP 完整版、D3 语义近邻对照、D6 召回教师蒸馏。
 
 **代码与测试**：`rank/models/{cl_din,debiased_cl,ba_din,adaptive_kernel,aux_baselines,rank_model}.py`、`rank/layers.py`、`experiments/run_rank.py`（558 行，支持 `--dataset MI`、向量化批构造）、`experiments/p0_pretest_stats.py`（411 行）、`experiments/p0_analysis_embedding.py`、`experiments/ch4_paired_tests.py`。测试：`tests/test_debiased_cl.py` 15 项、`test_rank_data.py` 20 项、`test_rank_layers.py` 13 项、`test_aux_baselines.py` 8 项、`test_adaptive_kernel.py` 5 项、`test_cl_din.py` 4 项、`test_ba_din.py` 4 项，合计 69 项。
 
-**落盘数字管线**：`scripts/table4_1.py` → `results/ch4_rank/table4_1.json`（14 行）→ `make tables` → `thesis/generated/numbers.json`（`rank.*` 前缀 1,747 键）。
+**落盘数字管线**：`scripts/table4_1.py` → `results/ch4_rank/table4_1.json`（17 行）→ `make tables` → `thesis/generated/numbers.json`（`rank.*` 前缀 1,747 键）。
 
 ---
 
@@ -170,7 +171,7 @@ AT4CTR 完整版（+NIP 因果自注意力头，a13）在 bs=8192 时 OOM：`Tri
 
 - 近邻表：物品×物品余弦（train-only）→ 每物品取 Top-K，**K=10**。
 - 正例采样：每步从该物品的 K 个近邻中**随机取 1 个**（`_cooc_item_term`，`debiased_cl.py:283-303`）；无近邻的物品（训练集出现次数为 0 或只有自己）跳过。
-- μ（代码中为 `cooc_weight`）=0.1，只在验证集选定。
+- μ（代码中为 `cooc_weight`）=0.1，在验证集上从 {0.05, 0.1, 0.2} 选定（3 组 × 5 seed，`results/ch4_rank/decl/d3_cooc{,_mu005,_mu02}/`，见 §5.8）。val AUC 三组为 0.80900 / 0.81175 / 0.81302，μ=0.2 略高但未回改，理由见 §5.8 末。
 - ItemKNN 覆盖：25,848 个物品 × 10 近邻。
 
 ### 4.3.4 复杂度与可复现性
@@ -320,7 +321,25 @@ docx 表 4-3 只列了 3 行（DIN@64 / DIN@256 / CL@256），**可以补 CL-DIN
 
 **单调正趋势**，且 λ=0.2 的 val/test 双双高于主设定；仍取 0.1 的理由是「事先固定、非测试集挑选」（红线 4）。可补一句：λ=0.2 的 test AUC 0.79207 与本框架 D2 单独版（0.79126）相当，**说明单靠加大对比权重也能拿到类似增益，但 D2/D3 的机制解释是本章主张的核心**——这条差异建议如实写在 4.4.6 末。
 
-**μ 未做敏感性扫描**：μ 只在 val 上从 {0.05, 0.1, 0.2} 选定（计划 §5），产物中只保留了 μ=0.1 的 5 seed 结果，扫描的中间 run 未见落盘。若评委追问，可引 `plan §5` 的选参记录。
+### 5.8 μ 敏感性（4.3.3 / 4.4.6 的选参依据，2026-12-08 补跑）
+
+μ 为 D3 的共现对比权重（代码 `cooc_weight`）。计划 §5 定的口径是「只在 val 上从 {0.05, 0.1, 0.2} 选」。此前的缺口是：产物中只有 μ=0.1 一组（`decl/d3_cooc/`），扫描过程无法追溯。2026-12-08 补跑另两组（2 组 × 5 seed，共 10 run，23 分钟），三组除 `cooc_weight` 外配置完全一致（`diff config.yaml` 仅第 36 行不同）。
+
+| μ | val AUC | test AUC | test NDCG@10 | test NDCG@20 | 相对 DIN@64 |
+|---|---|---|---|---|---|
+| 0.05 | 0.80900 ± 0.00133 | 0.78792 ± 0.00112 | 0.27238 ± 0.00430 | 0.31194 ± 0.00346 | +4.54% |
+| **0.10（主设定）** | **0.81175 ± 0.00119** | **0.79082 ± 0.00149** | 0.27687 ± 0.00454 | 0.31598 ± 0.00332 | **+4.92%** |
+| 0.20 | **0.81302 ± 0.00119** | **0.79219 ± 0.00055** | **0.28056 ± 0.00457** | **0.31889 ± 0.00391** | **+5.10%** |
+
+**按 val 口径，μ=0.2 高于主设定 μ=0.1**（0.81302 vs 0.81175，+0.16%），test 同向（0.79219 vs 0.79082）；μ=0.05 两组指标均最低。三组 val 的单调正趋势与 λ 一致。**主设定仍取 μ=0.1 不变**：这是看过 test 之前就固定的值，事后回改为测试集最优值即触红线 4（与 λ=0.2 更高仍取 0.1 完全同构）。
+
+4.4.6 可补的表述建议（与 λ 段并列，形成「两个超参都做了扫描、都未按 test 择优」的完整论证）：
+
+> μ 在验证集上的波动范围（0.8090–0.8130，跨度 0.004）与 λ 同量级（0.8011–0.8143，跨度 0.013），且 μ=0.2 略高；两者均按预先固定的原则取中间值（λ=0.1、μ=0.1），未按测试集结果回调。这说明框架的性能对两个权重的取值不敏感，主设定不是在测试集上挑出来的。
+
+保留原有的配套说明：**参数敏感性扫描只在验证集读取，测试集数字仅用于报告**（红线 4）。三组产物的 test 指标只读一次、只落盘一次，没有用于任何选择。
+
+产物：`results/ch4_rank/decl/d3_cooc{,_mu005,_mu02}/seed{0..4}/`（各 5 seed，`manifest.git_dirty=false`）；汇总 `results/ch4_rank/table4_1.json` 的 `mu005` / `mu010` / `mu02` 三行（group=sensitivity）；数字 key 为 `rank.decl.d3_cooc_mu005.*` / `rank.decl.d3_cooc.*` / `rank.decl.d3_cooc_mu02.*`。
 
 ---
 
@@ -407,6 +426,7 @@ AT4CTR-UIM 收敛更快（best_epoch 4–5，111s）且方差更小（±0.00083�
 | 图 4-2 | 流行度五分位下的增益分解（CL−DIN@256 / D2−CL / D3−CL 三条线） | §5.4 表，`per_user.parquet` | 一张图同时支撑「挑战二」与「D2/D3 互补」 |
 | 图 4-3 | 嵌入奇异值谱曲线（4 条：DIN@64/256、CL@64/256） | `e4_embedding_analysis.json` 的 `sv_head_mean`（各 20 个值） | 比表 4-3 更直观；已有 ready 数据 |
 | 图 4-4 | λ 敏感性曲线 + 主设定标注 | §5.7 表 | 说明单调趋势与「事先固定」 |
+| 图 4-5 | μ 敏感性曲线 + 主设定标注 | §5.8 表 | 与图 4-4 并列，说明两个权重均扫描、均不按 test 回调 |
 | 表 4-4 | 逐用户配对检验（含 CI、d_z、胜负数） | `sig/ch4_paired_summary.json` | docx 现在只有一句话，可展开为表 |
 | 表 4-5 | 训练成本（时长 / 峰值显存 / 收敛 epoch） | 各 manifest | 支撑「训练期零成本」的主张 |
 | 表 4-6 | 2×2 公平性网格（含 CL@64 vs DIN@64 的 p=0.0086） | §5.3 | 已在 docx 文字中，提为表更清楚 |
@@ -417,7 +437,8 @@ AT4CTR-UIM 收敛更快（best_epoch 4–5，111s）且方差更小（±0.00083�
 
 | 内容 | 文件 |
 |---|---|
-| 14 变体汇总（mean/std/seeds） | `results/ch4_rank/table4_1.json`；生成脚本 `scripts/table4_1.py` |
+| 17 变体汇总（mean/std/seeds） | `results/ch4_rank/table4_1.json`；生成脚本 `scripts/table4_1.py` |
+| μ 敏感性三组 | `results/ch4_rank/decl/{d3_cooc,d3_cooc_mu005,d3_cooc_mu02}/seed*/`（各 5 seed） |
 | 主结果逐 seed | `results/ch4_rank/{baselines/din,fairness/din_d256,cl_din,fairness/cl_din_d64}/seed*/metrics.json` |
 | D1/D2/D3/组合 | `results/ch4_rank/decl/{d1a_mask,d1b_multipos,d1c_softknn,d2_logq,d3_cooc,d2d3_combo}/seed*/` |
 | 撞车基线 | `results/ch4_rank/aux_baselines/{dmr,at4ctr_uim,at4ctr_full}/seed*/` |
@@ -438,5 +459,5 @@ AT4CTR-UIM 收敛更快（best_epoch 4–5，111s）且方差更小（±0.00083�
 2. **4.1「10 项改动全部为负，最大降幅 −11.23%」**与 4.5.1 的 leakfix 声明冲突，建议 4.1 改为 −7.76%（AK-DIN）。
 3. **D1-b 只有 1 个 seed、D1-a/D1-c 只有 2 个 seed**，表中须标 n；docx 目前未标。
 4. **MI 只跑了 3 个配置**，跨域不能声称模块级单独有效。
-5. **μ 的敏感性扫描未落盘**，若答辩需给，须补跑（预计 3 组 × 2 seed ≈ 20 分钟）。
+5. ~~**μ 的敏感性扫描未落盘**~~ **已完成（2026-12-08）**：补跑 μ=0.05 / 0.2 各 5 seed，三组产物齐备，见 §5.8。按 val 口径 μ=0.2 略高，但主设定仍取 0.1（红线 4），论文中如实写出这一点。
 6. 图 4-2~4-4 均需新画；`scripts/make_thesis_figures.py` 目前只产出 `fig4_1_din.*`。

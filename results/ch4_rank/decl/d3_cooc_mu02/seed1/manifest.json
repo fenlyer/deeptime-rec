@@ -1,0 +1,36 @@
+{
+  "exp": "ch4_rank",
+  "model": "decl/d3_cooc_mu02",
+  "seed": 1,
+  "git_commit": "dab7af851462312e9308890ec2987804e4a69c12",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "run_rank.py --variant a19 --seeds 0 1 2 3 4 --emb_dim 256 --batch_size 8192 --cooc_weight 0.2 --variant_name_suffix _mu02",
+  "started_at": "2026-12-08T17:12:45.568179+08:00",
+  "ended_at": "2026-12-08T17:14:44.937964+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 D",
+    "total_memory_mb": 24111.1,
+    "peak_memory_mb": 4472.8
+  },
+  "epoch_seconds": [
+    6.520380973815918,
+    6.392003774642944,
+    6.962146759033203,
+    6.452771902084351,
+    6.42927885055542,
+    6.368865251541138,
+    7.094580888748169,
+    6.413620710372925,
+    6.523960828781128,
+    6.445446968078613,
+    6.398093223571777,
+    6.450884103775024,
+    6.425812721252441
+  ],
+  "best_epoch": 4,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null
+}

@@ -30,8 +30,9 @@ from api import recommend, behavior
 
 
 # ---- 配置
-ARTIFACTS_DIR = Path(__file__).parent.parent / "artifacts"
-DATA_DIR = Path(__file__).parent.parent / "data"
+SERVING_DIR = Path(__file__).resolve().parent
+ARTIFACTS_DIR = SERVING_DIR.parent / "artifacts"
+DATA_DIR = SERVING_DIR / "data"
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "dev-token")
 
 # CORS 白名单

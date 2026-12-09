@@ -121,11 +121,13 @@ def rrf_fusion(
     for idx in candidates:
         rrf_scores[idx] = 1.0 / (k + ranks_main[idx]) + 1.0 / (k + ranks_aux[idx])
 
-    # 来源标记
+    # 来源标记（用 set 做 O(1) 查找）
+    top_main_set = set(top_main.tolist())
+    top_aux_set = set(top_aux.tolist())
     sources = []
     for idx in range(n_items):
-        in_main = idx in top_main
-        in_aux = idx in top_aux
+        in_main = idx in top_main_set
+        in_aux = idx in top_aux_set
         if in_main and in_aux:
             sources.append("both")
         elif in_main:
@@ -147,6 +149,7 @@ def hmrc_recall(
     N: int = 100,
     M: int = 1000,
     k_rrf: int = 60,
+    timings: dict | None = None,
 ) -> RecallResult:
     """HMRC 完整召回流程。
 
@@ -159,18 +162,35 @@ def hmrc_recall(
         N: 返回前 N 个候选（默认 100，论文 5.3.2）
         M: 部分排序取 Top-M（默认 1000）
         k_rrf: RRF 平滑常数（默认 60）
+        timings: 可选 dict，用于写入各步耗时（毫秒）
 
     Returns:
         RecallResult
     """
-    # 两路打分
-    scores_main = recall_main(user_emb, item_emb, shield)
-    scores_aux = recall_aux(user_history, itemknn_sim, shield)
+    import time
 
-    # RRF 融合
+    # ③-1 主路打分
+    t0 = time.perf_counter()
+    scores_main = recall_main(user_emb, item_emb, shield)
+    t1 = time.perf_counter()
+
+    # ③-2 辅路打分
+    scores_aux = recall_aux(user_history, itemknn_sim, shield)
+    t2 = time.perf_counter()
+
+    if timings is not None:
+        timings["recall_main_ms"] = (t1 - t0) * 1000
+        timings["recall_aux_ms"] = (t2 - t1) * 1000
+
+    # ④ RRF 融合
+    t3 = time.perf_counter()
     ranks_main, ranks_aux, rrf_scores, sources = rrf_fusion(
         scores_main, scores_aux, k=k_rrf, M=M
     )
+    t4 = time.perf_counter()
+
+    if timings is not None:
+        timings["rrf_fusion_ms"] = (t4 - t3) * 1000
 
     # 取前 N 个候选
     top_N = np.argpartition(-rrf_scores, N)[:N]

@@ -11,6 +11,8 @@ serving.api.recommend — /api/recommend + /api/recommend/reason。
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from typing import Optional
+import time
+import logging
 
 from core.artifacts import ArtifactManager
 from core.recall import hmrc_recall
@@ -20,6 +22,9 @@ from core.fallback import fallback_itemknn_only, fallback_popularity
 
 import numpy as np
 import json
+
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(prefix="/api", tags=["recommend"])
@@ -93,9 +98,16 @@ def recommend(
     scene: str = Query("home", description="场景：home / detail_{item_id}"),
     size: int = Query(20, ge=1, le=50),
 ):
+    timings = {}
+    t_start = time.perf_counter()
+
+    # ① 缓存查询（当前未实现缓存，直接跳过）
+    t1 = time.perf_counter()
+    timings["cache_lookup_ms"] = (t1 - t_start) * 1000
+
     art = _artifact_manager.get()
 
-    # 获取用户历史
+    # ② 读用户历史
     user_history_tuples = _interactions.get(user_id, [])
     user_history_items = [h[0] for h in user_history_tuples]
     shield = set(user_history_items)
@@ -104,7 +116,10 @@ def recommend(
     user_idx = int(user_id.replace("user_", ""))
     has_emb = 0 <= user_idx < art.user_emb.shape[0]
 
-    # 召回
+    t2 = time.perf_counter()
+    timings["read_history_ms"] = (t2 - t1) * 1000
+
+    # ③ 两路召回打分 + ④ RRF 融合（在 hmrc_recall 内部埋点）
     if has_emb and len(user_history_items) > 0:
         # 正常路径：两路融合
         recall_result = hmrc_recall(
@@ -114,6 +129,7 @@ def recommend(
             itemknn_sim=art.itemknn_sim,
             shield=shield,
             N=100,
+            timings=timings,
         )
     elif len(user_history_items) > 0:
         # 降级 1：仅 ItemKNN
@@ -123,11 +139,19 @@ def recommend(
             shield=shield,
             N=100,
         )
+        timings["recall_main_ms"] = 0.0
+        timings["recall_aux_ms"] = 0.0
+        timings["rrf_fusion_ms"] = 0.0
     else:
         # 降级 2：热度榜
         recall_result = fallback_popularity(art.item_pop, N=100)
+        timings["recall_main_ms"] = 0.0
+        timings["recall_aux_ms"] = 0.0
+        timings["rrf_fusion_ms"] = 0.0
 
-    # 排序
+    t3 = time.perf_counter()
+
+    # ⑤ CoDe-DIN 排序
     if _ranker is not None and len(user_history_tuples) > 0:
         cand_time = user_history_tuples[-1][1] if user_history_tuples else 0.0
         ranked = rank_candidates(
@@ -145,7 +169,10 @@ def recommend(
             recall_result.scores[:size],
         )]
 
-    # 构造响应
+    t4 = time.perf_counter()
+    timings["rank_ms"] = (t4 - t3) * 1000
+
+    # ⑥ 理由组装 + 序列化
     items = []
     for item_idx, score in final_items:
         # 找到对应的召回来源
@@ -185,6 +212,25 @@ def recommend(
             reason=reason_dict["source_text"],
             evidence=reason_dict.get("evidence"),
         ))
+
+    t5 = time.perf_counter()
+    timings["reason_assembly_ms"] = (t5 - t4) * 1000
+
+    t_end = time.perf_counter()
+    timings["total_ms"] = (t_end - t_start) * 1000
+
+    # 打日志（用 print 直接打到 stdout，绕过 uvicorn log 配置）
+    print(
+        f"[latency] user={user_id} total={timings['total_ms']:.1f}ms "
+        f"cache={timings['cache_lookup_ms']:.1f}ms "
+        f"history={timings['read_history_ms']:.1f}ms "
+        f"recall_main={timings['recall_main_ms']:.1f}ms "
+        f"recall_aux={timings['recall_aux_ms']:.1f}ms "
+        f"fusion={timings['rrf_fusion_ms']:.1f}ms "
+        f"rank={timings['rank_ms']:.1f}ms "
+        f"reason={timings['reason_assembly_ms']:.1f}ms",
+        flush=True,
+    )
 
     return RecommendResponse(
         user_id=user_id,

@@ -57,10 +57,16 @@ build/*
 !artifacts/*/user_emb.npy
 !artifacts/*/item_emb.npy
 !artifacts/*/code_din.pt
+!artifacts/*/itemknn_sim.npz
+!artifacts/*/itemknn_top10.npy
+!artifacts/*/item_pop.json
 *.index
 tmp/*
 
 # 论文 docx 的本地备份（原版在 git 历史中，不重复入库）
 docs/revision/*.bak-*.docx
+
+# 业务数据快照（由 export_business_data.py 生成，不入库）
+serving/data/*.json
 
 log_tensorboard/

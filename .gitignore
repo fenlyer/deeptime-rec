@@ -54,4 +54,7 @@ build/*
 *.index
 tmp/*
 
+# 论文 docx 的本地备份（原版在 git 历史中，不重复入库）
+docs/revision/*.bak-*.docx
+
 log_tensorboard/

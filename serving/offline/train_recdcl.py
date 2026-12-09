@@ -44,7 +44,24 @@ def main():
 
     from recbole.config import Config
     from recbole.data import create_dataset
-    from recbole.utils import get_model, init_seed
+    from recbole.utils import init_seed
+
+    # monkey-patch RecBole 的 get_model，让 Config 能找到 vendored RecDCL
+    import recbole.utils as _recbole_utils
+    import recbole.config.configurator as _cfg_mod
+    from models.vendor.recdcl import RecDCL as _RecDCL_cls
+    _orig_get_model = _recbole_utils.get_model
+
+    def _patched_get_model(model_name):
+        if model_name == "RecDCL":
+            return _RecDCL_cls
+        try:
+            return _orig_get_model(model_name)
+        except ValueError:
+            raise ValueError(f"Unknown model: {model_name}")
+
+    _recbole_utils.get_model = _patched_get_model
+    _cfg_mod.get_model = _patched_get_model
 
     # ---- 加载配置
     cfg = yaml.safe_load(args.config.read_text())
@@ -77,7 +94,7 @@ def main():
             continue
         recbole_dict[k] = v
 
-    config = Config(recbole_dict)
+    config = Config(config_dict=recbole_dict)
     init_seed(args.seed, config["reproducibility"])
 
     # ---- 加载数据
@@ -85,7 +102,7 @@ def main():
 
     # ---- 加载最优 checkpoint
     # RecBole 保存在 saved/ 目录，文件名含模型名和时间戳
-    # 找最新的 RecDCL checkpoint
+    # 找 shape 匹配的 checkpoint（可能有不同数据集的 checkpoint）
     saved_dir = REPO_ROOT / "saved"
     if not saved_dir.exists():
         print(f"错误：找不到 {saved_dir}")
@@ -98,14 +115,35 @@ def main():
         print("请先运行：python experiments/run_recall_baseline.py --model recdcl --seed 0")
         sys.exit(1)
 
-    checkpoint_file = recdcl_files[0]
-    print(f"✓ 加载 checkpoint：{checkpoint_file}")
-
-    # ---- 加载模型
-    model_class = get_model(config["model"])
+    # 先建模型获取目标 shape
+    model_class = _RecDCL_cls
     model = model_class(config, dataset).to("cpu")
-    state = torch.load(checkpoint_file, map_location="cpu")
-    model.load_state_dict(state["state_dict"])
+    target_user_shape = tuple(model.encoder.user_embedding.weight.shape)
+    target_item_shape = tuple(model.encoder.item_embedding.weight.shape)
+
+    # 从最新到最旧，找第一个 shape 匹配的 checkpoint
+    # 加载后立即释放 state_dict 再检查下一个，避免 OOM
+    checkpoint_file = None
+    for f in recdcl_files:
+        state = torch.load(f, map_location="cpu", weights_only=False)
+        sd = state["state_dict"]
+        u_shape = tuple(sd["encoder.user_embedding.weight"].shape)
+        i_shape = tuple(sd["encoder.item_embedding.weight"].shape)
+
+        if u_shape == target_user_shape and i_shape == target_item_shape:
+            checkpoint_file = f
+            print(f"✓ 加载 checkpoint：{checkpoint_file}")
+            model.load_state_dict(sd)
+            del state, sd
+            break
+        else:
+            print(f"  跳过 {f.name}：user {u_shape} != {target_user_shape}, item {i_shape} != {target_item_shape}")
+            del state, sd
+            import gc; gc.collect()
+
+    if checkpoint_file is None:
+        print("错误：没有找到 shape 匹配的 checkpoint")
+        sys.exit(1)
     model.eval()
 
     # ---- 提取嵌入
@@ -121,50 +159,19 @@ def main():
     print(f"RecBole 内部嵌入形状：user {user_e_np.shape}, item {item_e_np.shape}")
 
     # ---- ID 映射：RecBole 内部 ID → processed idx
-    uid_field = dataset.uid_field
-    iid_field = dataset.iid_field
+    # RecBole 数据文件中 user_id/item_id 用的就是 processed idx 的字符串形式（"0","1",...）。
+    # RecBole 内部 ID = token + 1（0 是 [PAD]），所以 internal_id n → processed_idx = n-1。
+    # 嵌入矩阵行 0 是 [PAD]，行 1 是 processed_idx=0，行 n+1 是 processed_idx=n。
+    # 直接切掉第 0 行即可。
+    user_emb_out = user_e_np[1:].astype(np.float32)  # 切掉 [PAD]
+    item_emb_out = item_e_np[1:].astype(np.float32)
 
-    internal_to_uid_token = {}
-    for token, internal in dataset.field2token_id[uid_field].items():
-        if internal == 0:
-            continue  # [PAD]
-        internal_to_uid_token[int(internal)] = token
-
-    internal_to_iid_token = {}
-    for token, internal in dataset.field2token_id[iid_field].items():
-        if internal == 0:
-            continue
-        internal_to_iid_token[int(internal)] = token
-
-    # processed idx → token（字符串）
+    # 校验
     id_maps_dir = REPO_ROOT / "data" / "processed" / "IS" / "id_maps"
     user2idx = json.loads((id_maps_dir / "user2idx.json").read_text())
     item2idx = json.loads((id_maps_dir / "item2idx.json").read_text())
-
-    # 构造 {internal_id: processed_idx}
-    internal_uid_to_processed = {}
-    for internal, token in internal_to_uid_token.items():
-        token_str = str(token)
-        if token_str in user2idx:
-            internal_uid_to_processed[internal] = user2idx[token_str]
-
-    internal_iid_to_processed = {}
-    for internal, token in internal_to_iid_token.items():
-        token_str = str(token)
-        if token_str in item2idx:
-            internal_iid_to_processed[internal] = item2idx[token_str]
-
-    # 按 processed idx 排序输出
     n_users_processed = len(user2idx)
     n_items_processed = len(item2idx)
-
-    user_emb_out = np.zeros((n_users_processed, user_e_np.shape[1]), dtype=np.float32)
-    for internal, processed in internal_uid_to_processed.items():
-        user_emb_out[processed] = user_e_np[internal]
-
-    item_emb_out = np.zeros((n_items_processed, item_e_np.shape[1]), dtype=np.float32)
-    for internal, processed in internal_iid_to_processed.items():
-        item_emb_out[processed] = item_e_np[internal]
 
     # ---- 保存
     args.out.mkdir(parents=True, exist_ok=True)

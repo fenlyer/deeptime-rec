@@ -45,12 +45,18 @@ artifacts/*
 !artifacts/*/
 artifacts/*/*
 !artifacts/*/manifest.json
+!artifacts/*/user_emb.npy
+!artifacts/*/item_emb.npy
+!artifacts/*/code_din.pt
 build/*
 !artifacts/README.md
 !build/README.md
 *.npy
 *.pt
 *.pth
+!artifacts/*/user_emb.npy
+!artifacts/*/item_emb.npy
+!artifacts/*/code_din.pt
 *.index
 tmp/*
 

@@ -6,23 +6,24 @@ import {
 import {
   ShoppingCartOutlined, StarOutlined, QuestionCircleOutlined,
 } from '@ant-design/icons'
-import { getProduct, getRecommend, Product, RecommendItem } from '../api'
+import { getProduct, getSimilarProducts, getRecommend, Product, RecommendItem } from '../api'
 
 const { Title, Text } = Typography
 
 const channelColors: Record<string, string> = {
-  temporal_cf: '#2f54eb', item_cf: '#722ed1', user_cf: '#13c2c2', hot: '#fa541c', content: '#52c41a',
+  main: '#1677ff', aux: '#722ed1', both: '#13c2c2', hot: '#fa541c',
 }
 
 const channelNames: Record<string, string> = {
-  temporal_cf: '时序协同', item_cf: '物品协同', user_cf: '用户协同', hot: '热门', content: '内容相似',
+  main: '相似用户偏好', aux: '共现购买', both: '综合协同', hot: '热门推荐',
 }
 
 export default function ProductDetail({ userId }: { userId: string }) {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [product, setProduct] = useState<Product | null>(null)
-  const [similarItems, setSimilarItems] = useState<RecommendItem[]>([])
+  const [recommendItems, setRecommendItems] = useState<RecommendItem[]>([])
+  const [similarItems, setSimilarItems] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -31,9 +32,11 @@ export default function ProductDetail({ userId }: { userId: string }) {
     Promise.all([
       getProduct(id),
       getRecommend({ user_id: userId, scene: `detail_${id}`, size: 6 }),
-    ]).then(([prod, rec]) => {
+      getSimilarProducts(id, 10),
+    ]).then(([prod, recs, similar]) => {
       setProduct(prod)
-      setSimilarItems(rec.items.length > 0 ? rec.items : [])
+      setRecommendItems(recs)
+      setSimilarItems(similar)
     }).finally(() => setLoading(false))
   }, [id, userId])
 
@@ -51,30 +54,26 @@ export default function ProductDetail({ userId }: { userId: string }) {
       <Card style={{ borderRadius: 12, marginBottom: 24 }}>
         <Row gutter={[32, 24]}>
           <Col xs={24} md={10}>
-            <div style={{ background: '#f5f5f5', borderRadius: 12, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', height: 360 }}>
-              <img alt={product.name} src={product.image} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+            <div style={{ background: '#f5f5f5', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 360 }}>
+              <Text type="secondary" style={{ fontSize: 16 }}>商品图片</Text>
             </div>
           </Col>
           <Col xs={24} md={14}>
             <Title level={3}>{product.name}</Title>
             <div style={{ marginBottom: 16 }}>
-              {product.tags.map(t => <Tag key={t} color="blue">{t}</Tag>)}
+              <Tag color="blue">{product.brand}</Tag>
+              <Tag color="green">{product.category}</Tag>
             </div>
 
             <div style={{ background: '#fff7e6', padding: '16px 20px', borderRadius: 8, marginBottom: 20 }}>
               <Text style={{ fontSize: 28, fontWeight: 700, color: '#cf1322' }}>
                 ¥{product.price.toLocaleString()}
               </Text>
-              <Text type="secondary" style={{ marginLeft: 12 }}>含税价</Text>
             </div>
 
-            <Descriptions column={2} size="small" bordered style={{ marginBottom: 20 }}>
+            <Descriptions column={1} size="small" bordered style={{ marginBottom: 20 }}>
               <Descriptions.Item label="品牌">{product.brand}</Descriptions.Item>
               <Descriptions.Item label="类目">{product.category}</Descriptions.Item>
-              <Descriptions.Item label="库存">{product.stock} 件</Descriptions.Item>
-              {Object.entries(product.params).slice(0, 4).map(([k, v]) => (
-                <Descriptions.Item key={k} label={k}>{v}</Descriptions.Item>
-              ))}
             </Descriptions>
 
             <Text type="secondary">{product.desc}</Text>
@@ -90,51 +89,50 @@ export default function ProductDetail({ userId }: { userId: string }) {
       </Card>
 
       {/* recommendation explanation section */}
-      {similarItems.length > 0 && (
+      {recommendItems.length > 0 && (
         <Card
           title={<span><QuestionCircleOutlined style={{ marginRight: 8 }} />为什么推荐这些商品？</span>}
           style={{ borderRadius: 12, marginBottom: 24 }}
         >
-          {similarItems.map((item, idx) => (
+          {recommendItems.map((item, idx) => (
             <div key={idx} style={{
               padding: '12px 16px', marginBottom: 8, background: '#f6ffed',
               borderRadius: 8, border: '1px solid #b7eb8f',
             }}>
               <Text strong style={{ color: '#389e0d' }}>#{idx + 1}</Text>
-              <Text style={{ marginLeft: 12 }}>{item.explanation}</Text>
-              <Tag color={channelColors[item.channel] || '#888'} style={{ marginLeft: 8 }}>
-                {channelNames[item.channel] || item.channel}
+              <Tag color={channelColors[item.recall_src] || '#888'} style={{ marginLeft: 8 }}>
+                {channelNames[item.recall_src] || item.recall_src}
               </Tag>
-              <Text type="secondary" style={{ marginLeft: 8 }}>置信度: {(item.score * 100).toFixed(0)}%</Text>
+              <Text style={{ marginLeft: 12 }}>{item.reason}</Text>
+              {item.evidence && (
+                <div style={{ marginTop: 4 }}>
+                  <Text type="secondary" style={{ fontSize: 12 }}>📎 {item.evidence}</Text>
+                </div>
+              )}
             </div>
           ))}
         </Card>
       )}
 
-      {/* similar products */}
+      {/* similar products (from /api/products/{id}/similar) */}
       {similarItems.length > 0 && (
         <>
-          <Divider orientation="left">看了又看</Divider>
+          <Divider orientation="left">看了又看（共现相似商品）</Divider>
           <Row gutter={[16, 16]}>
             {similarItems.map(item => (
-              <Col key={item.product.id} xs={24} sm={12} md={8} lg={6}>
+              <Col key={item.id} xs={24} sm={12} md={8} lg={6}>
                 <Card
                   hoverable
                   style={{ borderRadius: 12 }}
-                  cover={
-                    <div style={{ height: 160, overflow: 'hidden', background: '#f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <img alt={item.product.name} src={item.product.image} style={{ width: '100%', objectFit: 'cover' }} />
-                    </div>
-                  }
-                  onClick={() => navigate(`/product/${item.product.id}`)}
+                  onClick={() => navigate(`/product/${item.id}`)}
                 >
                   <Card.Meta
-                    title={<Text ellipsis={{ tooltip: item.product.name }} style={{ fontSize: 13 }}>{item.product.name}</Text>}
+                    title={<Text ellipsis={{ tooltip: item.name }} style={{ fontSize: 13 }}>{item.name}</Text>}
                     description={
                       <div>
-                        <Text strong style={{ color: '#1677ff' }}>¥{item.product.price.toLocaleString()}</Text>
-                        <div style={{ marginTop: 4, background: '#f0f5ff', padding: '4px 8px', borderRadius: 4 }}>
-                          <Text type="secondary" style={{ fontSize: 11 }}>💡 {item.explanation.slice(0, 24)}...</Text>
+                        <Text strong style={{ color: '#1677ff' }}>¥{item.price.toLocaleString()}</Text>
+                        <div style={{ marginTop: 4 }}>
+                          <Text type="secondary" style={{ fontSize: 11 }}>{item.brand}</Text>
                         </div>
                       </div>
                     }

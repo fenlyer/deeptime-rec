@@ -5,21 +5,22 @@ const api = axios.create({ baseURL: '/api' })
 export interface Product {
   id: string
   name: string
-  category: string
   brand: string
+  category: string
   price: number
-  image: string
-  tags: string[]
-  params: Record<string, string>
-  stock: number
-  desc: string
+  desc?: string
 }
 
 export interface RecommendItem {
-  product: Product
+  item_id: string
+  name: string
+  brand: string
+  category: string
+  price: number
   score: number
-  channel: string
-  explanation: string
+  recall_src: string
+  reason: string
+  evidence?: string
 }
 
 export interface UserProfile {
@@ -48,9 +49,12 @@ export const getProduct = (id: string) =>
   api.get(`/products/${id}`).then(r => r.data)
 
 export const getRecommend = (params: { user_id: string; scene: string; size?: number }) =>
-  api.get('/recommend', { params }).then(r => r.data)
+  api.get('/recommend', { params }).then(r => r.data.items)
 
-export const search = (params: { q: string; user_id: string; page?: number; size?: number }) =>
+export const getSimilarProducts = (id: string, size: number = 10) =>
+  api.get(`/products/${id}/similar`, { params: { size } }).then(r => r.data.similar_items)
+
+export const search = (params: { q: string; size?: number }) =>
   api.get('/search', { params }).then(r => r.data)
 
 export const getUser = (id: string) =>

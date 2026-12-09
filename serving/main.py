@@ -26,7 +26,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from core.artifacts import ArtifactManager
-from api import recommend, behavior
+from api import recommend, behavior, products
 
 
 # ---- 配置
@@ -65,11 +65,16 @@ recommend.init(
     data_dir=str(DATA_DIR),
     artifact_manager=artifact_manager,
 )
+products.init(
+    artifact_manager=artifact_manager,
+    data_dir=str(DATA_DIR),
+)
 
 
 # ---- 挂载路由
 app.include_router(recommend.router)
 app.include_router(behavior.router)
+app.include_router(products.router)
 
 
 @app.get("/api/health")
@@ -105,6 +110,10 @@ def check_new_version():
                 manifest_dir=str(latest),
                 data_dir=str(DATA_DIR),
                 artifact_manager=artifact_manager,
+            )
+            products.init(
+                artifact_manager=artifact_manager,
+                data_dir=str(DATA_DIR),
             )
         else:
             print(f"✗ 切换失败，保留旧版本")

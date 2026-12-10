@@ -35,8 +35,10 @@ export default function ProductDetail({ userId }: { userId: string }) {
       getSimilarProducts(id, 10),
     ]).then(([prod, recs, similar]) => {
       setProduct(prod)
-      setRecommendItems(recs)
-      setSimilarItems(similar)
+      setRecommendItems(recs || [])
+      setSimilarItems(similar || [])
+    }).catch(err => {
+      console.error('[ProductDetail] 加载失败', err)
     }).finally(() => setLoading(false))
   }, [id, userId])
 
@@ -76,7 +78,7 @@ export default function ProductDetail({ userId }: { userId: string }) {
               <Descriptions.Item label="类目">{product.category}</Descriptions.Item>
             </Descriptions>
 
-            <Text type="secondary">{product.desc}</Text>
+            <Text type="secondary">{product.desc || '暂无商品描述'}</Text>
 
             <div style={{ marginTop: 20, display: 'flex', gap: 12 }}>
               <Button type="primary" size="large" icon={<ShoppingCartOutlined />}>

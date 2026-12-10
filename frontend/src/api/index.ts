@@ -23,23 +23,35 @@ export interface RecommendItem {
   evidence?: string
 }
 
+export interface UserBrief {
+  id: string
+  name: string
+  role: string
+  industry: string
+}
+
 export interface UserProfile {
   id: string
   name: string
-  industry: string
-  company: string
-  company_scale: string
   role: string
-  long_term_tags: string[]
-  short_term_tags: string[]
-  avatar: string
+  industry: string
+  company_scale: string
+  avatar?: string
 }
 
 export interface Interaction {
   user_id: string
   product_id: string
+  product_name: string
+  category: string
   action: string
   timestamp: string
+}
+
+export interface CategoryPref {
+  category: string
+  count: number
+  share: number
 }
 
 export const getProducts = (params: { page?: number; size?: number; category?: string; brand?: string; keyword?: string }) =>
@@ -61,4 +73,4 @@ export const getUser = (id: string) =>
   api.get(`/users/${id}`).then(r => r.data)
 
 export const getUsers = () =>
-  api.get('/users').then(r => r.data)
+  api.get('/users').then(r => r.data as UserBrief[])

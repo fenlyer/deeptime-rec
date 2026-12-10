@@ -6,21 +6,23 @@ import Home from './pages/Home'
 import ProductDetail from './pages/ProductDetail'
 import SearchResult from './pages/SearchResult'
 import UserProfile from './pages/UserProfile'
-import { getUsers } from './api'
+import { getUsers, UserBrief } from './api'
 
 const { Header, Content } = Layout
 
 function App() {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState('')
-  const [users, setUsers] = useState<{ id: string; name: string; role: string; industry: string }[]>([])
+  const [users, setUsers] = useState<UserBrief[]>([])
   const [currentUser, setCurrentUser] = useState<{ id: string; name: string }>(() => {
     const saved = localStorage.getItem('currentUser')
-    return saved ? JSON.parse(saved) : { id: 'U001', name: '张工' }
+    return saved ? JSON.parse(saved) : { id: 'user_8306', name: '用户 8306' }
   })
 
   useEffect(() => {
-    getUsers().then(setUsers).catch(() => {})
+    getUsers()
+      .then(setUsers)
+      .catch(err => console.error('[getUsers] 用户列表加载失败', err))
   }, [])
 
   const handleSearch = (value: string) => {
@@ -40,6 +42,19 @@ function App() {
     label: `${u.name} · ${u.role}`,
     onClick: () => handleUserSwitch(u),
   }))
+
+  const userMenu = {
+    items: [
+      ...userMenuItems,
+      { type: 'divider' as const, key: 'divider' },
+      {
+        key: 'profile',
+        label: '查看用户画像',
+        onClick: () => navigate(`/user/${currentUser.id}`),
+      },
+    ],
+    style: { maxHeight: 420, overflowY: 'auto' as const, minWidth: 200 },
+  }
 
   return (
     <Layout style={{ minHeight: '100vh', background: '#f5f5f5' }}>
@@ -69,7 +84,7 @@ function App() {
           prefix={<SearchOutlined />}
         />
 
-        <Dropdown menu={{ items: userMenuItems }} trigger={['click']}>
+        <Dropdown menu={userMenu} trigger={['click']} placement="bottomRight">
           <Space style={{ cursor: 'pointer', color: '#fff' }}>
             <Avatar size="small" icon={<UserOutlined />} style={{ background: '#1677ff' }} />
             <span>{currentUser.name}</span>

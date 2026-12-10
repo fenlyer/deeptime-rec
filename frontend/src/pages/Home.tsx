@@ -78,8 +78,11 @@ export default function Home({ userId }: { userId: string }) {
       getRecommend({ user_id: userId, scene: 'home', size: 12 }),
       getProducts({ page: 1, size: 8 }),
     ]).then(([rec, hot]) => {
-      setRecItems(rec.items)
-      setHotItems(hot.items)
+      // getRecommend 已返回 items 数组；getProducts 返回完整响应体
+      setRecItems(rec || [])
+      setHotItems(hot.items || [])
+    }).catch(err => {
+      console.error('[Home] 推荐/商品加载失败', err)
     }).finally(() => setLoading(false))
   }, [userId])
 

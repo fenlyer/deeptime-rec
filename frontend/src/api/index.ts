@@ -9,6 +9,7 @@ export interface Product {
   category: string
   price: number
   desc?: string
+  img_url?: string
 }
 
 export interface RecommendItem {
@@ -21,6 +22,7 @@ export interface RecommendItem {
   recall_src: string
   reason: string
   evidence?: string
+  img_url?: string
 }
 
 export interface UserBrief {

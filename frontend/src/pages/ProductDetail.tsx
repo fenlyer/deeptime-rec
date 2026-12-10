@@ -7,6 +7,7 @@ import {
   ShoppingCartOutlined, StarOutlined, QuestionCircleOutlined,
 } from '@ant-design/icons'
 import { getProduct, getSimilarProducts, getRecommend, Product, RecommendItem } from '../api'
+import ProductImage from '../components/ProductImage'
 
 const { Title, Text } = Typography
 
@@ -56,8 +57,8 @@ export default function ProductDetail({ userId }: { userId: string }) {
       <Card style={{ borderRadius: 12, marginBottom: 24 }}>
         <Row gutter={[32, 24]}>
           <Col xs={24} md={10}>
-            <div style={{ background: '#f5f5f5', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 360 }}>
-              <Text type="secondary" style={{ fontSize: 16 }}>商品图片</Text>
+            <div style={{ background: '#fafafa', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 360, padding: 12 }}>
+              <ProductImage src={product.img_url} alt={product.name} height={340} />
             </div>
           </Col>
           <Col xs={24} md={14}>
@@ -127,6 +128,7 @@ export default function ProductDetail({ userId }: { userId: string }) {
                   hoverable
                   style={{ borderRadius: 12 }}
                   onClick={() => navigate(`/product/${item.id}`)}
+                  cover={<ProductImage src={item.img_url} alt={item.name} height={130} style={{ borderRadius: '12px 12px 0 0' }} />}
                 >
                   <Card.Meta
                     title={<Text ellipsis={{ tooltip: item.name }} style={{ fontSize: 13 }}>{item.name}</Text>}

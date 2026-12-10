@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { List, Card, Tag, Typography, Spin, Empty } from 'antd'
 import { search as searchApi } from '../api'
+import ProductImage from '../components/ProductImage'
 
 const { Text, Title } = Typography
 
@@ -9,7 +10,7 @@ export default function SearchResult({ userId: _userId }: { userId: string }) {
   const [params] = useSearchParams()
   const q = params.get('q') || ''
   const navigate = useNavigate()
-  const [results, setResults] = useState<{ id: string; name: string; brand: string; category: string; price: number; score: number }[]>([])
+  const [results, setResults] = useState<{ id: string; name: string; brand: string; category: string; price: number; score: number; img_url?: string }[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
 
@@ -43,6 +44,9 @@ export default function SearchResult({ userId: _userId }: { userId: string }) {
               onClick={() => navigate(`/product/${item.id}`)}
             >
               <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                <div style={{ width: 80, flexShrink: 0 }}>
+                  <ProductImage src={item.img_url} alt={item.name} height={80} />
+                </div>
                 <div style={{ flex: 1 }}>
                   <Text strong style={{ fontSize: 16 }}>{item.name}</Text>
                   <div style={{ marginTop: 4 }}>

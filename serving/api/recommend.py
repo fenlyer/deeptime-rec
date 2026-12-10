@@ -40,6 +40,7 @@ class RecommendItem(BaseModel):
     recall_src: str  # main / aux / both / hot
     reason: str
     evidence: Optional[str] = None
+    img_url: Optional[str] = None
 
 
 class RecommendResponse(BaseModel):
@@ -211,6 +212,7 @@ def recommend(
             recall_src=source,
             reason=reason_dict["source_text"],
             evidence=reason_dict.get("evidence"),
+            img_url=product.get("img_url") or None,
         ))
 
     t5 = time.perf_counter()

@@ -5,6 +5,7 @@ import {
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { getRecommend, getProducts, RecommendItem, Product } from '../api'
+import ProductImage from '../components/ProductImage'
 
 const { Meta } = Card
 const { Text, Title } = Typography
@@ -37,6 +38,7 @@ function ProductCard({ item, onClick }: { item: RecommendItem; onClick: () => vo
       hoverable
       style={{ height: '100%', borderRadius: 12, overflow: 'hidden' }}
       onClick={onClick}
+      cover={<ProductImage src={item.img_url} alt={item.name} height={150} style={{ borderRadius: '12px 12px 0 0' }} />}
     >
       <Meta
         title={<Text ellipsis={{ tooltip: item.name }}>{item.name}</Text>}
@@ -121,6 +123,7 @@ export default function Home({ userId }: { userId: string }) {
               hoverable
               style={{ borderRadius: 12 }}
               onClick={() => navigate(`/product/${p.id}`)}
+              cover={<ProductImage src={p.img_url} alt={p.name} height={150} style={{ borderRadius: '12px 12px 0 0' }} />}
             >
               <Meta
                 title={<Text ellipsis={{ tooltip: p.name }}>{p.name}</Text>}

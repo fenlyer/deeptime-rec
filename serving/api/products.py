@@ -27,6 +27,8 @@ class ProductItem(BaseModel):
     brand: str
     category: str
     price: float
+    desc: Optional[str] = None
+    img_url: Optional[str] = None
 
 
 class ProductListResponse(BaseModel):
@@ -43,6 +45,7 @@ class SearchItem(BaseModel):
     category: str
     price: float
     score: float
+    img_url: Optional[str] = None
 
 
 class SearchResponse(BaseModel):
@@ -69,6 +72,19 @@ def init(artifact_manager: ArtifactManager, data_dir: str):
     _products_by_id = {p["id"]: p for p in _products}
 
 
+def _to_item(p: dict) -> ProductItem:
+    """业务快照 dict → 响应模型（只挑展示字段，避免把 params 全量透传）。"""
+    return ProductItem(
+        id=p["id"],
+        name=p["name"],
+        brand=p["brand"],
+        category=p["category"],
+        price=p["price"],
+        desc=p.get("desc"),
+        img_url=p.get("img_url") or None,
+    )
+
+
 @router.get("/products", response_model=ProductListResponse)
 def list_products(
     category: str = Query("", description="类目筛选"),
@@ -87,7 +103,7 @@ def list_products(
         total=total,
         page=page,
         size=size,
-        items=[ProductItem(**p) for p in items],
+        items=[_to_item(p) for p in items],
     )
 
 
@@ -96,7 +112,7 @@ def get_product(item_id: str):
     product = _products_by_id.get(item_id)
     if product is None:
         return {"error": "not found"}
-    return ProductItem(**product)
+    return _to_item(product)
 
 
 @router.get("/products/{item_id}/similar")
@@ -126,7 +142,7 @@ def get_similar(
         n_id = f"item_{n_idx}"
         product = _products_by_id.get(n_id)
         if product:
-            items.append(ProductItem(**product))
+            items.append(_to_item(product))
 
     return {"item_id": item_id, "similar_items": items}
 
@@ -158,5 +174,16 @@ def search(
     return SearchResponse(
         query=q,
         total=len(results),
-        items=[SearchItem(**p, score=s) for p, s in results],
+        items=[
+            SearchItem(
+                id=p["id"],
+                name=p["name"],
+                brand=p["brand"],
+                category=p["category"],
+                price=p["price"],
+                score=s,
+                img_url=p.get("img_url") or None,
+            )
+            for p, s in results
+        ],
     )

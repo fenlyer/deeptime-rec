@@ -26,6 +26,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from core.artifacts import ArtifactManager
+from core.cache import result_cache
 from api import recommend, behavior, products, users
 
 
@@ -96,6 +97,24 @@ def admin_version(token: str):
         "itemknn_nnz": art.itemknn_sim.nnz,
         "code_din_params": sum(p.numel() for p in art.code_din_state.values()),
     }
+
+
+@app.get("/api/admin/cache")
+def admin_cache(token: str):
+    if token != ADMIN_TOKEN:
+        return {"error": "unauthorized"}
+    return result_cache.stats()
+
+
+@app.post("/api/admin/cache/clear")
+def admin_cache_clear(token: str, user_id: str = ""):
+    if token != ADMIN_TOKEN:
+        return {"error": "unauthorized"}
+    if user_id:
+        n = result_cache.invalidate(user_id)
+        return {"status": "cleared", "user_id": user_id, "entries": n}
+    result_cache.clear()
+    return {"status": "cleared", "entries": "all"}
 
 
 # ---- 热切换（APScheduler）

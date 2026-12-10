@@ -74,3 +74,7 @@ log_tensorboard/
 
 # serving 的 uv.lock 与平台绑定，不入库（在 ECS 上 uv sync 时本地生成）
 serving/uv.lock
+
+# JMeter 运行日志与缓存
+scripts/jmeter/jmeter.log
+__pycache__/

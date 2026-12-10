@@ -137,8 +137,13 @@ class ArtifactManager:
             return False
 
     def _find_latest_version(self) -> Optional[Path]:
-        """找到 artifacts_dir 下最新的版本目录。"""
+        """找到 artifacts_dir 下最新的版本目录（只认含 manifest.json 的目录）。"""
         if not self.artifacts_dir.exists():
             return None
-        versions = sorted(self.artifacts_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)
-        return versions[0] if versions else None
+        candidates = [
+            p for p in self.artifacts_dir.iterdir()
+            if p.is_dir() and (p / "manifest.json").exists()
+        ]
+        if not candidates:
+            return None
+        return max(candidates, key=lambda p: p.stat().st_mtime)

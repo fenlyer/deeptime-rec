@@ -32,6 +32,7 @@ def build_reason(
     user_history: list[int],
     itemknn_sim: sp.csr_matrix,
     products: list[dict],
+    product_map: dict[str, dict] | None = None,
 ) -> dict:
     """为一条推荐生成理由。
 
@@ -40,7 +41,8 @@ def build_reason(
         source: 召回来源（main/aux/both/hot）
         user_history: 用户历史物品索引
         itemknn_sim: (25848, 25848) 共现相似度矩阵
-        products: 商品列表（id → 元数据）
+        products: 商品列表（id → 元数据），product_map 为 None 时回退线性查找
+        product_map: {item_id: product}，避免每条推荐线性扫描全表
 
     Returns:
         {"source_text": str, "evidence": str | None}
@@ -49,23 +51,27 @@ def build_reason(
 
     # 共现依据（仅辅助通道命中时）
     if source in ("aux", "both") and len(user_history) > 0:
-        # 找出用户历史中与该物品共现相似度最高的物品
-        sim_row = itemknn_sim[item_idx].toarray().ravel()  # (25848,)
+        # 只取该行的稀疏非零项，避免把 25848 维稠密化
+        row_start, row_end = itemknn_sim.indptr[item_idx], itemknn_sim.indptr[item_idx + 1]
+        row_cols = itemknn_sim.indices[row_start:row_end]
+        row_vals = itemknn_sim.data[row_start:row_end]
+        sim_lookup = dict(zip(row_cols.tolist(), row_vals.tolist()))
+
         best_hist_item = -1
         best_sim = -1.0
         for h in user_history:
-            s = float(sim_row[h])
+            s = sim_lookup.get(h, 0.0)
             if s > best_sim:
                 best_sim = s
                 best_hist_item = h
 
         if best_hist_item >= 0 and best_sim > 0:
-            # 找到依据商品的标题
-            evidence_item = None
-            for p in products:
-                if p["id"] == f"item_{best_hist_item}":
-                    evidence_item = p["name"]
-                    break
+            evidence_id = f"item_{best_hist_item}"
+            evidence_item = (
+                (product_map or {}).get(evidence_id, {}).get("name")
+                if product_map is not None
+                else next((p["name"] for p in products if p["id"] == evidence_id), None)
+            )
 
             if evidence_item:
                 reason["evidence"] = f"与您交互过的「{evidence_item}」经常被同一批用户购买（相似度 {best_sim:.2f}）"

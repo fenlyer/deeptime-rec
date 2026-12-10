@@ -15,6 +15,7 @@ import time
 import logging
 
 from core.artifacts import ArtifactManager
+from core.cache import result_cache
 from core.recall import hmrc_recall
 from core.rank import rank_candidates, load_ranker
 from core.reason import build_reason
@@ -60,19 +61,21 @@ class ReasonResponse(BaseModel):
 # 全局引用（main.py 启动时注入）
 _artifact_manager: Optional[ArtifactManager] = None
 _products: list[dict] = []
+_product_map: dict[str, dict] = {}  # item_id → product，避免线性查找
 _interactions: dict[str, list[tuple[int, float]]] = {}  # user_id → [(item_idx, timestamp)]
 _ranker = None
 
 
 def init(manifest_dir: str, data_dir: str, artifact_manager: ArtifactManager):
     """初始化 API 依赖。"""
-    global _artifact_manager, _products, _interactions, _ranker
+    global _artifact_manager, _products, _product_map, _interactions, _ranker
 
     _artifact_manager = artifact_manager
 
     # 加载业务数据
     with open(f"{data_dir}/products.json") as f:
         _products = json.load(f)
+    _product_map = {p["id"]: p for p in _products}
 
     with open(f"{data_dir}/interactions.json") as f:
         raw_interactions = json.load(f)
@@ -102,11 +105,32 @@ def recommend(
     timings = {}
     t_start = time.perf_counter()
 
-    # ① 缓存查询（当前未实现缓存，直接跳过）
+    art = _artifact_manager.get()
+    result_cache.on_version_change(art.version)
+
+    # ① 缓存查询
+    cache_key = (user_id, scene, size)
+    cached = result_cache.get(cache_key)
     t1 = time.perf_counter()
     timings["cache_lookup_ms"] = (t1 - t_start) * 1000
 
-    art = _artifact_manager.get()
+    if cached is not None:
+        timings["cache_hit"] = 1
+        timings["read_history_ms"] = 0.0
+        timings["recall_main_ms"] = 0.0
+        timings["recall_aux_ms"] = 0.0
+        timings["rrf_fusion_ms"] = 0.0
+        timings["rank_ms"] = 0.0
+        timings["reason_assembly_ms"] = 0.0
+        timings["total_ms"] = (time.perf_counter() - t_start) * 1000
+        print(
+            f"[latency] user={user_id} total={timings['total_ms']:.1f}ms "
+            f"cache={timings['cache_lookup_ms']:.1f}ms hit=1",
+            flush=True,
+        )
+        return RecommendResponse(user_id=user_id, scene=scene, items=cached)
+
+    timings["cache_hit"] = 0
 
     # ② 读用户历史
     user_history_tuples = _interactions.get(user_id, [])
@@ -174,22 +198,16 @@ def recommend(
     timings["rank_ms"] = (t4 - t3) * 1000
 
     # ⑥ 理由组装 + 序列化
+    # 建候选 → 来源的映射，避免每条推荐线性扫描候选列表
+    source_map = {
+        int(c): recall_result.sources[i]
+        for i, c in enumerate(recall_result.candidate_items)
+    }
+
     items = []
     for item_idx, score in final_items:
-        # 找到对应的召回来源
-        source = "hot"
-        for i, c in enumerate(recall_result.candidate_items):
-            if c == item_idx:
-                source = recall_result.sources[i]
-                break
-
-        # 找到商品元数据
-        product = None
-        for p in _products:
-            if p["id"] == f"item_{item_idx}":
-                product = p
-                break
-
+        source = source_map.get(int(item_idx), "hot")
+        product = _product_map.get(f"item_{item_idx}")
         if product is None:
             continue
 
@@ -200,6 +218,7 @@ def recommend(
             user_history_items,
             art.itemknn_sim,
             _products,
+            product_map=_product_map,
         )
 
         items.append(RecommendItem(
@@ -218,13 +237,15 @@ def recommend(
     t5 = time.perf_counter()
     timings["reason_assembly_ms"] = (t5 - t4) * 1000
 
+    result_cache.set(cache_key, items)
+
     t_end = time.perf_counter()
     timings["total_ms"] = (t_end - t_start) * 1000
 
     # 打日志（用 print 直接打到 stdout，绕过 uvicorn log 配置）
     print(
         f"[latency] user={user_id} total={timings['total_ms']:.1f}ms "
-        f"cache={timings['cache_lookup_ms']:.1f}ms "
+        f"cache={timings['cache_lookup_ms']:.1f}ms hit=0 "
         f"history={timings['read_history_ms']:.1f}ms "
         f"recall_main={timings['recall_main_ms']:.1f}ms "
         f"recall_aux={timings['recall_aux_ms']:.1f}ms "
@@ -260,6 +281,7 @@ def recommend_reason(
         user_history_items,
         art.itemknn_sim,
         _products,
+        product_map=_product_map,
     )
 
     return ReasonResponse(

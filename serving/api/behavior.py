@@ -17,6 +17,8 @@ from typing import Optional
 import time
 import threading
 
+from core.cache import result_cache
+
 router = APIRouter(prefix="/api", tags=["behavior"])
 
 
@@ -77,7 +79,10 @@ def track_behavior(req: BehaviorRequest):
     with _queue_lock:
         _behavior_queue.append(behavior)
 
-    # TODO: 主动删除对应缓存键（论文 5.4.3）
-    # 这里简化处理，实际应调用 result_cache.invalidate(req.user_id)
+    # 行为改变用户历史，该用户的推荐缓存全部失效
+    evicted = result_cache.invalidate(req.user_id)
 
-    return BehaviorResponse(status="ok", message="行为已记录")
+    return BehaviorResponse(
+        status="ok",
+        message=f"行为已记录，清理缓存 {evicted} 条",
+    )

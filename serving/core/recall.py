@@ -104,38 +104,26 @@ def rrf_fusion(
         top_main = np.argpartition(-scores_main, M)[:M]
         top_aux = np.argpartition(-scores_aux, M)[:M]
 
-    # 构造名次数组（未进 Top-M 的按 M+1）
+    # 构造名次数组（未进 Top-M 的按 M+1），用花式索引一次写入
     ranks_main = np.full(n_items, M + 1, dtype=np.int32)
+    ranks_main[top_main] = np.arange(1, len(top_main) + 1, dtype=np.int32)
+
     ranks_aux = np.full(n_items, M + 1, dtype=np.int32)
+    ranks_aux[top_aux] = np.arange(1, len(top_aux) + 1, dtype=np.int32)
 
-    for rank, idx in enumerate(top_main, start=1):
-        ranks_main[idx] = rank
+    # RRF 融合：只对出现在任一路 Top-M 中的物品计算，其余置 0
+    in_main = ranks_main <= M
+    in_aux = ranks_aux <= M
+    in_candidates = in_main | in_aux
 
-    for rank, idx in enumerate(top_aux, start=1):
-        ranks_aux[idx] = rank
+    rrf_all = 1.0 / (k + ranks_main) + 1.0 / (k + ranks_aux)
+    rrf_scores = np.where(in_candidates, rrf_all, 0.0).astype(np.float32)
 
-    # RRF 融合：只对出现在任一路 Top-M 中的物品计算
-    rrf_scores = np.zeros(n_items, dtype=np.float32)
-    candidates = np.union1d(top_main, top_aux)
-
-    for idx in candidates:
-        rrf_scores[idx] = 1.0 / (k + ranks_main[idx]) + 1.0 / (k + ranks_aux[idx])
-
-    # 来源标记（用 set 做 O(1) 查找）
-    top_main_set = set(top_main.tolist())
-    top_aux_set = set(top_aux.tolist())
-    sources = []
-    for idx in range(n_items):
-        in_main = idx in top_main_set
-        in_aux = idx in top_aux_set
-        if in_main and in_aux:
-            sources.append("both")
-        elif in_main:
-            sources.append("main")
-        elif in_aux:
-            sources.append("aux")
-        else:
-            sources.append("none")
+    # 来源标记（向量化，避免对 25848 个物品逐个做 Python 判断）
+    sources = np.where(
+        in_main & in_aux, "both",
+        np.where(in_main, "main", np.where(in_aux, "aux", "none")),
+    ).tolist()
 
     return ranks_main, ranks_aux, rrf_scores, sources
 

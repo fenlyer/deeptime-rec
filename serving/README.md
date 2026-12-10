@@ -25,7 +25,7 @@ serving/
 │   └── export_business_data.py  IS → 业务快照
 ├── data/                 业务数据 JSON 快照（gitignore，需先导出）
 ├── main.py               FastAPI 入口（装配 + APScheduler）
-└── pyproject.toml        依赖声明（uv.lock 尚未生成）
+└── pyproject.toml        依赖声明（已锁定 torch 为 CPU 索引；uv.lock 不入库，见下）
 
 ## 本地开发
 
@@ -38,7 +38,8 @@ cd serving
 /opt/anaconda3/bin/python3 -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-⚠ 当前仓库没有 `uv.lock`，`uv sync` 不可用，按上面的命令直接用已装好依赖的解释器启动。
+⚠ `uv.lock` 与平台绑定，不入库。首次在某台机器上运行 `uv sync` 时会自动解析依赖并生成本地 lock。
+torch 已在 `pyproject.toml` 中锁定到 CPU 索引，不会拉 `nvidia-*` 的 CUDA 包。
 启动时会加载 `artifacts/v1/` 与 `serving/data/*.json`，缺任一项会启动失败。
 
 前端见仓库根目录 `readme.txt`。

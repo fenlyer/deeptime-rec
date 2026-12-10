@@ -12,3 +12,16 @@ dependencies = [
     "torch>=2.5.0",
     "apscheduler>=3.10.0",
 ]
+
+# 在线推理只用 CPU。显式指定 PyTorch CPU 索引，
+# 否则默认源会解析出 nvidia-* CUDA 依赖（2GB+），2C2G 的 ECS 装不下。
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# 不提交 uv.lock：锁文件与平台绑定，在 macOS 上生成的只含 macosx wheel，
+# 拿到 Linux ECS 上用不了。部署时在 ECS 上直接 uv sync，本地解析出 linux 的 CPU 版 torch。

@@ -14,6 +14,8 @@ serving/
 │   └── fallback.py       降级策略（ItemKNN 单路 / 热度榜兜底）
 ├── api/
 │   ├── recommend.py      /api/recommend + /api/recommend/reason
+│   ├── products.py       /api/products + /api/products/{id}/similar + /api/search
+│   ├── users.py          /api/users + /api/users/{id}（用户画像）
 │   └── behavior.py       /api/behavior/track
 ├── offline/
 │   ├── build_itemknn.py  共现相似度矩阵 + top10 近邻
@@ -21,19 +23,25 @@ serving/
 │   ├── train_code_din.py CoDe-DIN 训练 + 推理路径导出
 │   ├── publish.py        版本化产物发布
 │   └── export_business_data.py  IS → 业务快照
-├── data/                 业务数据 JSON 快照（gitignore）
+├── data/                 业务数据 JSON 快照（gitignore，需先导出）
 ├── main.py               FastAPI 入口（装配 + APScheduler）
-├── pyproject.toml        uv 锁定
-└── uv.lock
-```
+└── pyproject.toml        依赖声明（uv.lock 尚未生成）
 
 ## 本地开发
 
 ```bash
+# 1. 生成业务快照（首次必须；serving/data/*.json 被 gitignore）
+python serving/offline/export_business_data.py --out serving/data
+
+# 2. 启动服务（Python >=3.12，依赖见 pyproject.toml）
 cd serving
-uv sync                          # 安装依赖（Python >=3.12）
-uv run uvicorn main:app --host 127.0.0.1 --port 8000
+/opt/anaconda3/bin/python3 -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
+
+⚠ 当前仓库没有 `uv.lock`，`uv sync` 不可用，按上面的命令直接用已装好依赖的解释器启动。
+启动时会加载 `artifacts/v1/` 与 `serving/data/*.json`，缺任一项会启动失败。
+
+前端见仓库根目录 `readme.txt`。
 
 ## 离线产物
 

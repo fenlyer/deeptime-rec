@@ -219,7 +219,12 @@ ECS 不装 Node、不构建，直接传本地 `dist/`（约 915KB）。
 cd /Users/piaoapiao/workplace/deeptime-rec/frontend
 
 # --delete 清掉旧的 assets/ 里过期 hash 文件
-rsync -avz --delete dist/ <user>@<ECS_IP>:/opt/apps/deeptime-rec/frontend/dist/
+rsync -avz --delete dist/ root@39.97.189.26:/opt/apps/deeptime-rec/frontend/dist/
+workbench connect root@i-2zebzk3crpikal1lik8k
+workbench connect --instance-id i-2zebzk3crpikal1lik8k -r cn-beijing
+
+rsync -avz --delete dist/ root@39.97.189.26:/opt/apps/deeptime-rec/frontend/dist/
+
 ```
 
 **在 ECS 上确认：**
@@ -257,8 +262,8 @@ grep -E "root|proxy_pass" /etc/nginx/conf.d/deeptime-rec.conf
 命令行（从你的 Mac 打公网）：
 
 ```bash
-curl -s http://<ECS_IP>/api/health
-curl -s "http://<ECS_IP>/api/products?size=2" | head -c 300
+curl -s http://39.97.189.26/api/health
+curl -s "http://39.97.189.26/api/products?size=2" | head -c 300
 ```
 
 浏览器访问 `http://<ECS_IP>`，逐页点一遍：

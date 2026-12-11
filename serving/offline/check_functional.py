@@ -17,7 +17,11 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
+import os
+import shutil
 import sys
+import threading
+import time
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -31,16 +35,12 @@ class Client:
         p = urlparse(api)
         self.host = p.hostname or "127.0.0.1"
         self.port = p.port or 80
-        self._c = None
-
-    def _conn(self):
-        if self._c is None:
-            self._c = http.client.HTTPConnection(self.host, self.port, timeout=30)
-        return self._c
 
     def request(self, method: str, path: str, body: dict | None = None):
+        # 每次新建连接：TC-05/TC-06 会等待数十秒，复用的 keep-alive 连接
+        # 此时已被服务端关闭，会导致误判为服务不可用。
+        c = http.client.HTTPConnection(self.host, self.port, timeout=30)
         try:
-            c = self._conn()
             headers = {"Content-Type": "application/json"} if body else {}
             c.request(method, path,
                       body=json.dumps(body) if body else None,
@@ -49,14 +49,37 @@ class Client:
             raw = r.read()
             return r.status, json.loads(raw) if raw else None
         except Exception as e:
-            self._c = None
             return -1, {"error": str(e)}
+        finally:
+            c.close()
 
     def get(self, path):
         return self.request("GET", path)
 
     def post(self, path, body=None):
         return self.request("POST", path, body)
+
+
+def _make_version(art_dir: Path, src_name: str, dst: Path, tamper: str | None):
+    """复制一份产物并把 manifest 版本改成目标目录名。
+
+    tamper 指定的文件会被改动一个字节，使 manifest 校验和与之不符。
+    """
+    import shutil
+
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(art_dir / src_name, dst)
+    manifest = dst / "manifest.json"
+    m = json.loads(manifest.read_text())
+    m["version"] = dst.name
+    manifest.write_text(json.dumps(m, ensure_ascii=False, indent=2))
+    if tamper:
+        f = dst / tamper
+        b = bytearray(f.read_bytes())
+        b[-1] ^= 0xFF
+        f.write_bytes(bytes(b))
+    os.utime(dst, None)   # 刷新 mtime，确保被识别为最新版本
 
 
 def load_interactions():
@@ -77,6 +100,8 @@ def main():
     ap.add_argument("--api", default="http://127.0.0.1:8001")
     ap.add_argument("--artifacts", default="")
     ap.add_argument("--token", default="dev-token")
+    ap.add_argument("--switch-wait", type=int, default=75,
+                    help="TC-05/TC-06 等待调度器动作的秒数（服务端每分钟检查一次）")
     ap.add_argument("--out", default=str(REPO_ROOT / "results" / "serving" / "functional.json"))
     args = ap.parse_args()
 
@@ -134,16 +159,68 @@ def main():
         before >= 1 and after == 0,
         f"上报前缓存 {before} 条，上报后 {after} 条；接口返回：{(tb or {}).get('message')}")
 
-    # ---------- TC-05 产物热切换不中断（需 --artifacts）
+    # ---------- TC-05 / TC-06 产物热切换与校验失败（需 --artifacts，会临时写入产物目录）
     if args.artifacts:
-        rec("TC-05", "产物热切换不中断", None, "见 check_parity.py 的 version_consistency 项")
+        art = Path(args.artifacts)
+        before_ver = (cli.get("/api/health")[1] or {}).get("version")
+
+        # TC-06 先做：发布一份校验和不符的产物，应被拒绝且版本不变
+        bad = art / "tc06_bad"
+        _make_version(art, "v1", bad, tamper="item_emb.npy")
+        try:
+            time.sleep(args.switch_wait)
+            after_ver = (cli.get("/api/health")[1] or {}).get("version")
+            rec("TC-06", "产物校验失败被拒绝",
+                after_ver == before_ver,
+                f"发布校验和不符的产物后等待 {args.switch_wait}s，版本仍为 {after_ver}")
+        finally:
+            shutil.rmtree(bad, ignore_errors=True)
+
+        # TC-05：发布一份合法产物，切换期间持续请求，应无失败
+        new = art / "tc05_new"
+        _make_version(art, "v1", new, tamper=None)
+        try:
+            stop = time.time() + args.switch_wait
+            n_req = [0]
+            n_fail = [0]
+            lock = threading.Lock()
+
+            def hammer():
+                c = http.client.HTTPConnection(cli.host, cli.port, timeout=20)
+                while time.time() < stop:
+                    try:
+                        c.request("GET", "/api/recommend?user_id=user_8306&size=20")
+                        r = c.getresponse()
+                        r.read()
+                        with lock:
+                            n_req[0] += 1
+                            if r.status != 200:
+                                n_fail[0] += 1
+                    except Exception:
+                        with lock:
+                            n_req[0] += 1
+                            n_fail[0] += 1
+                        try:
+                            c.close()
+                        except Exception:
+                            pass
+                        c = http.client.HTTPConnection(cli.host, cli.port, timeout=20)
+
+            ths = [threading.Thread(target=hammer, daemon=True) for _ in range(8)]
+            for t in ths:
+                t.start()
+            time.sleep(args.switch_wait)
+            stop = time.time()
+            for t in ths:
+                t.join(timeout=5)
+            after_ver = (cli.get("/api/health")[1] or {}).get("version")
+            rec("TC-05", "产物热切换不中断",
+                n_fail[0] == 0 and after_ver != before_ver,
+                f"切换期间请求 {n_req[0]} 次失败 {n_fail[0]} 次，版本 {before_ver} → {after_ver}")
+        finally:
+            shutil.rmtree(new, ignore_errors=True)
     else:
         rec("TC-05", "产物热切换不中断", None, "需 --artifacts，未执行")
-
-    # ---------- TC-06 产物校验失败（需 --artifacts）
-    if args.artifacts:
-        rec("TC-06", "产物校验失败被拒绝", None, "需 --artifacts，未执行")
-    else:
         rec("TC-06", "产物校验失败被拒绝", None, "需 --artifacts，未执行")
 
     # ---------- TC-07 新增用户降级（有历史但无嵌入）

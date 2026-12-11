@@ -3,12 +3,55 @@
     "unit": "user",
     "n_users": 50985,
     "aggregation": "每用户在 5 个 seed 上取指标均值 → 1 对样本",
-    "test": "Wilcoxon 符号秩（two-sided, zero_method=wilcox）",
+    "test": "用户级配对 t 检验（主检验，对应 3.2 节「检验两种方法的均值差异」）",
     "ci": "按用户重采样 bootstrap 2000 次，差值均值的 95% 分位区间",
-    "supplement": "seed 级配对 t 检验（n=5）"
+    "supplement": "Wilcoxon 符号秩（分布形态，非均值判别力，见 paired_test 文档）；seed 级配对 t 检验（n=5）",
+    "rejected": "5 seed × 50,985 = 254,925 视为独立样本的 Wilcoxon 口径（同一用户 5 次观测重复计数，伪重复）——3.2 节已声明不采用"
   },
   "baseline": "recdcl 单独（ablation_v2 管线）",
   "results": {
+    "itemknn_alone": {
+      "NDCG@20": {
+        "n_users": 50985,
+        "n_nonzero_diff": 3873,
+        "mean_a": 0.009492551361230126,
+        "mean_b": 0.022143336343547534,
+        "mean_diff": -0.012650784982317406,
+        "delta_pct": -57.13134094178083,
+        "p_ttest_user": 2.910917304027063e-136,
+        "t_stat_user": -24.920758296529804,
+        "n_users_up": 800,
+        "n_users_down": 3073,
+        "n_users_equal": 47112,
+        "p_wilcoxon": 7.806067750766046e-170,
+        "ci95_mean_diff": [
+          -0.013626905384376036,
+          -0.011651478878806543
+        ],
+        "ci95_mean_diff_lo": -0.013626905384376036,
+        "ci95_mean_diff_hi": -0.011651478878806543
+      },
+      "Recall@20": {
+        "n_users": 50985,
+        "n_nonzero_diff": 3534,
+        "mean_a": 0.020084338530940472,
+        "mean_b": 0.051246445032852805,
+        "mean_diff": -0.03116210650191233,
+        "delta_pct": -60.80832823025107,
+        "p_ttest_user": 4.216308422669402e-217,
+        "t_stat_user": -31.603165793334867,
+        "n_users_up": 662,
+        "n_users_down": 2872,
+        "n_users_equal": 47451,
+        "p_wilcoxon": 7.784595737636207e-180,
+        "ci95_mean_diff": [
+          -0.03312356575463371,
+          -0.029228204373835442
+        ],
+        "ci95_mean_diff_lo": -0.03312356575463371,
+        "ci95_mean_diff_hi": -0.029228204373835442
+      }
+    },
     "itemknn": {
       "NDCG@20": {
         "n_users": 50985,
@@ -17,11 +60,18 @@
         "mean_b": 0.022143336343547534,
         "mean_diff": -0.004929413863784442,
         "delta_pct": -22.261387296412767,
+        "p_ttest_user": 7.913001414252475e-18,
+        "t_stat_user": -8.604009839002003,
+        "n_users_up": 1406,
+        "n_users_down": 2932,
+        "n_users_equal": 46647,
         "p_wilcoxon": 2.7448026676821268e-33,
         "ci95_mean_diff": [
           -0.006056336234076926,
           -0.0038550266683040724
-        ]
+        ],
+        "ci95_mean_diff_lo": -0.006056336234076926,
+        "ci95_mean_diff_hi": -0.0038550266683040724
       },
       "Recall@20": {
         "n_users": 50985,
@@ -30,11 +80,18 @@
         "mean_b": 0.051246445032852805,
         "mean_diff": -0.017589487104050214,
         "delta_pct": -34.32333129210043,
+        "p_ttest_user": 2.179318107715747e-62,
+        "t_stat_user": -16.692453433946696,
+        "n_users_up": 1182,
+        "n_users_down": 2669,
+        "n_users_equal": 47134,
         "p_wilcoxon": 1.125137976927336e-40,
         "ci95_mean_diff": [
           -0.019586250858095514,
           -0.01562763557909189
-        ]
+        ],
+        "ci95_mean_diff_lo": -0.019586250858095514,
+        "ci95_mean_diff_hi": -0.01562763557909189
       }
     },
     "moment": {
@@ -45,11 +102,18 @@
         "mean_b": 0.022143336343547534,
         "mean_diff": -0.010262701984535624,
         "delta_pct": -46.346683378298266,
+        "p_ttest_user": 1.076362165064908e-140,
+        "t_stat_user": -25.33130107213798,
+        "n_users_up": 856,
+        "n_users_down": 2766,
+        "n_users_equal": 47363,
         "p_wilcoxon": 1.3456951934776109e-167,
         "ci95_mean_diff": [
           -0.011033291769482922,
           -0.009510639763314776
-        ]
+        ],
+        "ci95_mean_diff_lo": -0.011033291769482922,
+        "ci95_mean_diff_hi": -0.009510639763314776
       },
       "Recall@20": {
         "n_users": 50985,
@@ -58,11 +122,18 @@
         "mean_b": 0.051246445032852805,
         "mean_diff": -0.023728547612042763,
         "delta_pct": -46.302816901408455,
+        "p_ttest_user": 2.190955487933456e-165,
+        "t_stat_user": -27.509588555806527,
+        "n_users_up": 590,
+        "n_users_down": 2328,
+        "n_users_equal": 48067,
         "p_wilcoxon": 2.7273353260319945e-146,
         "ci95_mean_diff": [
           -0.025443757968029813,
           -0.022006472491909384
-        ]
+        ],
+        "ci95_mean_diff_lo": -0.025443757968029813,
+        "ci95_mean_diff_hi": -0.022006472491909384
       }
     },
     "moment_w08": {
@@ -73,11 +144,18 @@
         "mean_b": 0.022143336343547534,
         "mean_diff": 1.2629711413849741e-05,
         "delta_pct": 0.05703617204699138,
+        "p_ttest_user": 0.9227091850867012,
+        "t_stat_user": 0.09702215069604626,
+        "n_users_up": 1776,
+        "n_users_down": 1531,
+        "n_users_equal": 47678,
         "p_wilcoxon": 0.0028770228228878585,
         "ci95_mean_diff": [
           -0.0002463565408530617,
           0.00025573541212279546
         ],
+        "ci95_mean_diff_lo": -0.0002463565408530617,
+        "ci95_mean_diff_hi": 0.00025573541212279546,
         "p_seed_ttest": 0.7377313012895539,
         "n_seeds": 5,
         "per_seed_a": [
@@ -102,11 +180,18 @@
         "mean_b": 0.051246445032852805,
         "mean_diff": 0.00023144061979013433,
         "delta_pct": 0.4516227801592161,
+        "p_ttest_user": 0.5333886148254969,
+        "t_stat_user": 0.6228458440392105,
+        "n_users_up": 823,
+        "n_users_down": 680,
+        "n_users_equal": 49482,
         "p_wilcoxon": 0.36783975262775626,
         "ci95_mean_diff": [
           -0.0005217220751201334,
           0.0009141904481710299
         ],
+        "ci95_mean_diff_lo": -0.0005217220751201334,
+        "ci95_mean_diff_hi": 0.0009141904481710299,
         "p_seed_ttest": 0.0398231897599785,
         "n_seeds": 5,
         "per_seed_a": [
@@ -133,11 +218,18 @@
         "mean_b": 0.022143336343547534,
         "mean_diff": 0.002173275450183831,
         "delta_pct": 9.814579955188702,
+        "p_ttest_user": 3.9184891031164466e-33,
+        "t_stat_user": 12.000412468561823,
+        "n_users_up": 1620,
+        "n_users_down": 1722,
+        "n_users_equal": 47643,
         "p_wilcoxon": 6.39042938655324e-08,
         "ci95_mean_diff": [
           0.0018151871030149384,
           0.002514949754416001
         ],
+        "ci95_mean_diff_lo": 0.0018151871030149384,
+        "ci95_mean_diff_hi": 0.002514949754416001,
         "p_seed_ttest": 1.995799424664674e-06,
         "n_seeds": 5,
         "per_seed_a": [
@@ -162,11 +254,18 @@
         "mean_b": 0.051246445032852805,
         "mean_diff": 0.003910954202216339,
         "delta_pct": 7.6316595223515,
+        "p_ttest_user": 2.2023004162171697e-21,
+        "t_stat_user": 9.499236822579606,
+        "n_users_up": 739,
+        "n_users_down": 684,
+        "n_users_equal": 49562,
         "p_wilcoxon": 3.6599532626124024e-14,
         "ci95_mean_diff": [
           0.003118564283612828,
           0.004652446798077865
         ],
+        "ci95_mean_diff_lo": 0.003118564283612828,
+        "ci95_mean_diff_hi": 0.004652446798077865,
         "p_seed_ttest": 8.791255401462928e-05,
         "n_seeds": 5,
         "per_seed_a": [
@@ -193,11 +292,18 @@
         "mean_b": 0.022143336343547534,
         "mean_diff": 0.0023899882662016905,
         "delta_pct": 10.793261815300575,
+        "p_ttest_user": 4.1298859181428286e-12,
+        "t_stat_user": 6.934332074657108,
+        "n_users_up": 1650,
+        "n_users_down": 2213,
+        "n_users_equal": 47122,
         "p_wilcoxon": 0.46824813295976886,
         "ci95_mean_diff": [
           0.0017525428874593596,
           0.0030328033620366226
         ],
+        "ci95_mean_diff_lo": 0.0017525428874593596,
+        "ci95_mean_diff_hi": 0.0030328033620366226,
         "p_seed_ttest": 1.6000562445252142e-06,
         "n_seeds": 5,
         "per_seed_a": [
@@ -222,11 +328,18 @@
         "mean_b": 0.051246445032852805,
         "mean_diff": 0.0020084338530940472,
         "delta_pct": 3.9191671769748924,
+        "p_ttest_user": 0.0011975721399672267,
+        "t_stat_user": 3.2396403234821562,
+        "n_users_up": 941,
+        "n_users_down": 1238,
+        "n_users_equal": 48806,
         "p_wilcoxon": 0.006213695915530336,
         "ci95_mean_diff": [
           0.0007452191821123857,
           0.003189173286260665
         ],
+        "ci95_mean_diff_lo": 0.0007452191821123857,
+        "ci95_mean_diff_hi": 0.003189173286260665,
         "p_seed_ttest": 0.0023374359142002217,
         "n_seeds": 5,
         "per_seed_a": [
@@ -253,11 +366,18 @@
         "mean_b": 0.022143336343547534,
         "mean_diff": 0.0013162259666823135,
         "delta_pct": 5.944117662584553,
+        "p_ttest_user": 2.406093526828853e-32,
+        "t_stat_user": 11.84884313140882,
+        "n_users_up": 1964,
+        "n_users_down": 1231,
+        "n_users_equal": 47790,
         "p_wilcoxon": 1.921175588873483e-43,
         "ci95_mean_diff": [
           0.001101385368803088,
           0.0015311599131365146
         ],
+        "ci95_mean_diff_lo": 0.001101385368803088,
+        "ci95_mean_diff_hi": 0.0015311599131365146,
         "p_seed_ttest": 7.844800423361412e-06,
         "n_seeds": 5,
         "per_seed_a": [
@@ -282,11 +402,18 @@
         "mean_b": 0.051246445032852805,
         "mean_diff": 0.0029695008335785034,
         "delta_pct": 5.794549908144519,
+        "p_ttest_user": 3.651477820981841e-20,
+        "t_stat_user": 9.201722494972625,
+        "n_users_up": 790,
+        "n_users_down": 427,
+        "n_users_equal": 49768,
         "p_wilcoxon": 2.2316532323367776e-18,
         "ci95_mean_diff": [
           0.0023614788663332354,
           0.0035776208688830047
         ],
+        "ci95_mean_diff_lo": 0.0023614788663332354,
+        "ci95_mean_diff_hi": 0.0035776208688830047,
         "p_seed_ttest": 2.052674802084734e-05,
         "n_seeds": 5,
         "per_seed_a": [
@@ -307,8 +434,10 @@
     }
   },
   "notes": {
-    "itemknn": "Rfull = train+val 构建（与 run_anchors.py 同口径），确定性，无 seed 维度",
+    "itemknn": "Rfull = train+val 构建（与 run_anchors.py 同口径），对应表 3-7、表 3-13；确定性，无 seed 维度",
+    "itemknn_alone": "仅 train 构建（与 ablation_channel_selection.py 同口径），对应表 3-9 的 ItemKNN单独 行",
     "moment": "train 构建（与 ablation_channel_selection.py 同口径），确定性",
-    "score_level_fusion": "需要模型 checkpoint，本地不可复算"
+    "score_level_fusion": "需要模型 checkpoint，本地不可复算",
+    "tie_break": "本脚本一律悲观并列；run_anchors.py 对 ItemKNN 另用流行度定序，故三值互不相等"
   }
 }

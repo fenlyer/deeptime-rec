@@ -16791,6 +16791,14 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.0038550266683040724
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.006056336234076926
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": -22.261387296412767
@@ -16815,9 +16823,37 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2932
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 46647
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1406
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 7.913001414252475e-18
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 2.7448026676821268e-33
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.NDCG@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -8.604009839002003
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.01562763557909189
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.019586250858095514
   },
   "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -16843,9 +16879,149 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2669
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47134
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1182
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2.179318107715747e-62
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 1.125137976927336e-40
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn.Recall@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -16.692453433946696
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.011651478878806543
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.013626905384376036
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.delta_pct": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -57.13134094178083
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.mean_a": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.009492551361230126
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.mean_b": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.022143336343547534
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.mean_diff": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.012650784982317406
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.n_nonzero_diff": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 3873
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.n_users": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 50985
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 3073
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47112
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 800
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2.910917304027063e-136
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.p_wilcoxon": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 7.806067750766046e-170
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.NDCG@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -24.920758296529804
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.029228204373835442
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.03312356575463371
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.delta_pct": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -60.80832823025107
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.mean_a": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.020084338530940472
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.mean_b": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.051246445032852805
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.mean_diff": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.03116210650191233
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.n_nonzero_diff": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 3534
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.n_users": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 50985
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2872
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47451
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 662
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 4.216308422669402e-217
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.p_wilcoxon": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 7.784595737636207e-180
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_alone.Recall@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -31.603165793334867
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0030328033620366226
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0017525428874593596
   },
   "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -16875,13 +17051,41 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2213
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47122
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1650
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 1.6000562445252142e-06
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 4.1298859181428286e-12
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 0.46824813295976886
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.NDCG@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 6.934332074657108
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.003189173286260665
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0007452191821123857
   },
   "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -16911,13 +17115,41 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1238
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 48806
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 941
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 0.0023374359142002217
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0011975721399672267
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 0.006213695915530336
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_rrf.Recall@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 3.2396403234821562
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.002514949754416001
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0018151871030149384
   },
   "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -16947,13 +17179,41 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1722
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47643
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1620
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 1.995799424664674e-06
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 3.9184891031164466e-33
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 6.39042938655324e-08
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.NDCG@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 12.000412468561823
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.004652446798077865
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.003118564283612828
   },
   "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -16983,13 +17243,41 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 684
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 49562
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 739
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 8.791255401462928e-05
   },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2.2023004162171697e-21
+  },
   "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 3.6599532626124024e-14
+  },
+  "recall.ablation_v2.paired_user_level.results.itemknn_w08.Recall@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 9.499236822579606
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.009510639763314776
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.011033291769482922
   },
   "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -17015,9 +17303,37 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2766
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47363
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 856
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1.076362165064908e-140
+  },
   "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 1.3456951934776109e-167
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.NDCG@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -25.33130107213798
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.Recall@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.022006472491909384
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.Recall@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.025443757968029813
   },
   "recall.ablation_v2.paired_user_level.results.moment.Recall@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -17043,9 +17359,37 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.moment.Recall@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2328
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.Recall@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 48067
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.Recall@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 590
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.Recall@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2.190955487933456e-165
+  },
   "recall.ablation_v2.paired_user_level.results.moment.Recall@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 2.7273353260319945e-146
+  },
+  "recall.ablation_v2.paired_user_level.results.moment.Recall@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -27.509588555806527
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.00025573541212279546
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.0002463565408530617
   },
   "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -17075,13 +17419,41 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1531
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47678
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1776
+  },
   "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 0.7377313012895539
   },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.9227091850867012
+  },
   "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 0.0028770228228878585
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.NDCG@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.09702215069604626
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0009141904481710299
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": -0.0005217220751201334
   },
   "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -17111,13 +17483,41 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 680
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 49482
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 823
+  },
   "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 0.0398231897599785
   },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.5333886148254969
+  },
   "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 0.36783975262775626
+  },
+  "recall.ablation_v2.paired_user_level.results.moment_w08.Recall@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.6228458440392105
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0015311599131365146
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.001101385368803088
   },
   "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -17147,13 +17547,41 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1231
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 47790
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 1964
+  },
   "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 7.844800423361412e-06
   },
+  "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 2.406093526828853e-32
+  },
   "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 1.921175588873483e-43
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.NDCG@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 11.84884313140882
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.Recall@20.ci95_mean_diff_hi": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0035776208688830047
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.Recall@20.ci95_mean_diff_lo": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 0.0023614788663332354
   },
   "recall.ablation_v2.paired_user_level.results.triple.Recall@20.delta_pct": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
@@ -17183,13 +17611,33 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 50985
   },
+  "recall.ablation_v2.paired_user_level.results.triple.Recall@20.n_users_down": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 427
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.Recall@20.n_users_equal": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 49768
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.Recall@20.n_users_up": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 790
+  },
   "recall.ablation_v2.paired_user_level.results.triple.Recall@20.p_seed_ttest": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 2.052674802084734e-05
   },
+  "recall.ablation_v2.paired_user_level.results.triple.Recall@20.p_ttest_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 3.651477820981841e-20
+  },
   "recall.ablation_v2.paired_user_level.results.triple.Recall@20.p_wilcoxon": {
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 2.2316532323367776e-18
+  },
+  "recall.ablation_v2.paired_user_level.results.triple.Recall@20.t_stat_user": {
+    "source": "ch3_recall/ablation_v2/paired_user_level.json",
+    "value": 9.201722494972625
   },
   "recall.ablation_v2.table3_12_rrf_k_sensitivity.test.elapsed_s": {
     "source": "ch3_recall/ablation_v2/table3_12_rrf_k_sensitivity.json",

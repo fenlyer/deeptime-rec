@@ -53,6 +53,9 @@ N_USERS, N_ITEMS = 50985, 25848
 SEEDS = range(5)
 N_BOOT = 2000
 
+# 空交互表：传给 itemknn_ranks 的 val 参数即退化为「仅用训练集构建」的消融口径
+EMPTY = pd.DataFrame({"user_idx": [], "item_idx": []})
+
 
 # ------------------------------------------------------------------ 指标
 def per_user_ndcg(ranks: np.ndarray, k: int = 20) -> np.ndarray:
@@ -109,13 +112,26 @@ def ranks_from_scores(score_fn, test_item: np.ndarray, shield, pop_rank_inv) -> 
 
 
 def itemknn_ranks(train, val, test_item, shield, pop_rank_inv) -> np.ndarray:
-    """与 experiments/run_anchors.py 同口径（Rfull = train + val）。"""
-    R = sp.csr_matrix((np.ones(len(train)), (train.user_idx.values, train.item_idx.values)),
+    """ItemKNN 单通道逐用户排名，并列一律按悲观处理。
+
+    val 传空表即退化为「仅用训练集构建」的消融口径（表 3-9 用的是这一种）；
+    传真实 val 则为 Rfull = train + val 的 anchors 口径（表 3-7 / 表 3-13 用的是这一种）。
+    两者的差别只在相似度矩阵用哪部分数据构建，排名规则相同，故数值不可互换。
+    """
+    # 用户-物品矩阵一律 float32，与 ablation_channel_selection.build_itemknn 一致。
+    # 打分若走 float64，与 float32 的累加顺序差异会改变近并列的名次；本通道的
+    # 并列一律按悲观处理，名次一翻就直接反映到指标上（实测约 6/50,985 名用户）。
+    R = sp.csr_matrix((np.ones(len(train), dtype=np.float32),
+                       (train.user_idx.values, train.item_idx.values)),
                       shape=(N_USERS, N_ITEMS))
-    Rv = sp.csr_matrix((np.ones(len(val)), (val.user_idx.values, val.item_idx.values)),
-                       shape=(N_USERS, N_ITEMS))
-    Rfull = (R + Rv).tocsr()
-    X = Rfull.T.tocsr().astype(np.float32)
+    if len(val):
+        Rv = sp.csr_matrix((np.ones(len(val), dtype=np.float32),
+                            (val.user_idx.values, val.item_idx.values)),
+                           shape=(N_USERS, N_ITEMS))
+        Rfull = (R + Rv).tocsr()
+    else:
+        Rfull = R.tocsr()
+    X = Rfull.T.tocsr()
     norm = np.sqrt(np.asarray(X.multiply(X).sum(1)).ravel())
     norm[norm == 0] = 1.0
     Xn = sp.diags(1.0 / norm) @ X
@@ -166,7 +182,14 @@ def moment_ranks(train, test_item, shield, pop_rank_inv) -> np.ndarray:
 
 # ------------------------------------------------------------------ 检验
 def paired_test(a: np.ndarray, b: np.ndarray, seed_a=None, seed_b=None) -> dict:
-    """a, b 为逐用户值。返回 Wilcoxon / bootstrap CI / seed 级 t 检验。"""
+    """a, b 为逐用户值。返回用户级配对 t 检验 / bootstrap CI / Wilcoxon / seed 级 t。
+
+    主检验是 **用户级配对 t 检验**（3.2 节：以配对 t 检验检验两种方法的均值差异）。
+    Wilcoxon 只作分布形态的补充：NDCG@20 在本数据上极稀疏（逾 9 成用户两种配置
+    同为 0），差值中位数为 0，Wilcoxon 检验的正是该中位数，因此对「均值是否提升」
+    几乎没有判别力——RRF 行即为例：均值 +10.79%、t 检验 p＝4.1e-12，
+    而 Wilcoxon p＝0.47。两者结论相反不是矛盾，是它们检验的对象不同。
+    """
     d = a - b
     n = len(d)
     nz = int((np.abs(d) > 1e-12).sum())
@@ -175,6 +198,8 @@ def paired_test(a: np.ndarray, b: np.ndarray, seed_a=None, seed_b=None) -> dict:
         p = 1.0
     else:
         p = float(wilcoxon(a, b, zero_method="wilcox", alternative="two-sided").pvalue)
+
+    tt = ttest_rel(a, b)
 
     rng = np.random.default_rng(0)
     idx = rng.integers(0, n, size=(N_BOOT, n))
@@ -188,8 +213,20 @@ def paired_test(a: np.ndarray, b: np.ndarray, seed_a=None, seed_b=None) -> dict:
         "mean_b": float(b.mean()),
         "mean_diff": float(d.mean()),
         "delta_pct": float(d.mean() / b.mean() * 100),
+        # 主检验：用户级配对 t（每用户 1 对样本，n＝50,985）
+        "p_ttest_user": float(tt.pvalue),
+        "t_stat_user": float(tt.statistic),
+        # 分布形态：提升/下降/不变的用户数
+        "n_users_up": int((d > 0).sum()),
+        "n_users_down": int((d < 0).sum()),
+        "n_users_equal": int((d == 0).sum()),
         "p_wilcoxon": p,
         "ci95_mean_diff": ci,
+        # 同一区间的两个端点另存为标量：scripts/make_tables.py 只采集标量，
+        # 列表（ci95_mean_diff / seeds / per_seed_*）不会进 numbers.json，
+        # 而论文要引用 CI，故必须有标量形式。
+        "ci95_mean_diff_lo": ci[0],
+        "ci95_mean_diff_hi": ci[1],
     }
 
     if seed_a is not None and seed_b is not None:
@@ -241,17 +278,23 @@ def main() -> None:
     recall_seed = {k: per_user_recall(v) for k, v in rank_mat.items()}
 
     print("本地计算辅助通道单独（ItemKNN / 时刻热度）…", flush=True)
+    # 两种 ItemKNN 口径都算，避免与表 3-7 / 表 3-13 的数值混淆：
+    #   itemknn        train+val 构建 —— anchors 口径，对应表 3-7、表 3-13
+    #   itemknn_alone  仅 train 构建  —— 消融口径，对应表 3-9
     rk_knn = itemknn_ranks(train, val, test_item, shield, pop_rank_inv)
+    rk_knn_tr = itemknn_ranks(train, EMPTY, test_item, shield, pop_rank_inv)
     rk_mom = moment_ranks(train, test_item, shield, pop_rank_inv)
     ndcg["itemknn"] = per_user_ndcg(rk_knn)
     recall["itemknn"] = per_user_recall(rk_knn)
+    ndcg["itemknn_alone"] = per_user_ndcg(rk_knn_tr)
+    recall["itemknn_alone"] = per_user_recall(rk_knn_tr)
     ndcg["moment"] = per_user_ndcg(rk_mom)
     recall["moment"] = per_user_recall(rk_mom)
 
     base = "recdcl"
     results = {}
-    for name in ["itemknn", "moment", "moment_w08", "itemknn_w08",
-                 "itemknn_rrf", "triple"]:
+    for name in ["itemknn_alone", "itemknn", "moment", "moment_w08",
+                 "itemknn_w08", "itemknn_rrf", "triple"]:
         print(f"检验 {name} vs RecDCL…", flush=True)
         results[name] = {
             "NDCG@20": paired_test(
@@ -271,28 +314,40 @@ def main() -> None:
             "unit": "user",
             "n_users": N_USERS,
             "aggregation": "每用户在 5 个 seed 上取指标均值 → 1 对样本",
-            "test": "Wilcoxon 符号秩（two-sided, zero_method=wilcox）",
+            "test": "用户级配对 t 检验（主检验，对应 3.2 节「检验两种方法的均值差异」）",
             "ci": f"按用户重采样 bootstrap {N_BOOT} 次，差值均值的 95% 分位区间",
-            "supplement": "seed 级配对 t 检验（n=5）",
+            "supplement": ("Wilcoxon 符号秩（分布形态，非均值判别力，见 paired_test 文档）；"
+                           "seed 级配对 t 检验（n=5）"),
+            "rejected": ("5 seed × 50,985 = 254,925 视为独立样本的 Wilcoxon 口径"
+                         "（同一用户 5 次观测重复计数，伪重复）——3.2 节已声明不采用"),
         },
         "baseline": "recdcl 单独（ablation_v2 管线）",
         "results": results,
         "notes": {
-            "itemknn": "Rfull = train+val 构建（与 run_anchors.py 同口径），确定性，无 seed 维度",
+            "itemknn": ("Rfull = train+val 构建（与 run_anchors.py 同口径），"
+                        "对应表 3-7、表 3-13；确定性，无 seed 维度"),
+            "itemknn_alone": ("仅 train 构建（与 ablation_channel_selection.py 同口径），"
+                              "对应表 3-9 的 ItemKNN单独 行"),
             "moment": "train 构建（与 ablation_channel_selection.py 同口径），确定性",
             "score_level_fusion": "需要模型 checkpoint，本地不可复算",
+            "tie_break": "本脚本一律悲观并列；run_anchors.py 对 ItemKNN 另用流行度定序，故三值互不相等",
         },
     }
     OUT.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
     print(f"\n-> {OUT}")
 
     # 控制台摘要
-    print(f"\n{'配置':<22}{'NDCG@20':>10}{'Δ%':>9}{'p':>12}{'95% CI':>26}")
-    for name, r in results.items():
-        n = r["NDCG@20"]
-        print(f"{name:<22}{n['mean_a']:>10.5f}{n['delta_pct']:>+8.2f}%"
-              f"{n['p_wilcoxon']:>12.2e}"
-              f"   [{n['ci95_mean_diff'][0]:+.2e}, {n['ci95_mean_diff'][1]:+.2e}]")
+    for metric in ("NDCG@20", "Recall@20"):
+        print(f"\n=== {metric} ===")
+        print(f"{'配置':<16}{'均值':>9}{'Δ%':>8}{'t(用户级)':>11}{'p(用户级)':>12}"
+              f"{'p(Wilcoxon)':>13}{'升/降/平':>18}  95% CI")
+        for name, r in results.items():
+            n = r[metric]
+            print(f"{name:<16}{n['mean_a']:>9.5f}{n['delta_pct']:>+8.2f}%"
+                  f"{n['t_stat_user']:>11.3f}{n['p_ttest_user']:>12.2e}"
+                  f"{n['p_wilcoxon']:>13.2e}"
+                  f"{str(n['n_users_up'])+'/'+str(n['n_users_down'])+'/'+str(n['n_users_equal']):>18}"
+                  f"  [{n['ci95_mean_diff'][0]:+.5f}, {n['ci95_mean_diff'][1]:+.5f}]")
 
 
 if __name__ == "__main__":

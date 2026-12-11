@@ -41,9 +41,9 @@ def main():
     ap.add_argument("--concurrency", type=int, default=50)
     args = ap.parse_args()
 
-    # 按 (线程组, 采样名) 分组
+    # 按 (线程组, 采样名) 分组，同时记录时间戳用于算 QPS
     by_group: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
-    spans: dict[str, tuple[float, float]] = {}
+    label_ts: dict[tuple[str, str], list[float]] = defaultdict(list)
 
     with open(args.jtl, encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -54,8 +54,7 @@ def main():
             elapsed = float(row["elapsed"])
             ts = float(row["timeStamp"])
             by_group[g][label].append(elapsed)
-            lo, hi = spans.get(g, (ts, ts))
-            spans[g] = (min(lo, ts), max(hi, ts + elapsed))
+            label_ts[(g, label)].append(ts)
 
     def summ(vals):
         if not vals:
@@ -69,14 +68,20 @@ def main():
         }
 
     def qps(g, labels):
-        vals = []
+        """QPS = 被统计采样数 / 该采样自身的首末时间跨度。
+
+        不能用整组的时间跨度：S2 的「预热」采样也算在组内，会把分母拉长。
+        """
+        n = 0
+        ts: list[float] = []
         for lb in labels:
-            vals.extend(by_group[g].get(lb, []))
-        if not vals:
+            vals = by_group[g].get(lb, [])
+            n += len(vals)
+            ts.extend(label_ts[(g, lb)])
+        if not ts or n == 0:
             return None
-        lo, hi = spans[g]
-        dur = (hi - lo) / 1000.0
-        return round(len(vals) / dur, 1) if dur > 0 else None
+        dur = (max(ts) - min(ts)) / 1000.0
+        return round(n / dur, 1) if dur > 0 else None
 
     result = {}
     # 场景1：完整链路未命中

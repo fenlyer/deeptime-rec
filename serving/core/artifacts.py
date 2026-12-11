@@ -110,10 +110,17 @@ class ArtifactManager:
         self._current: Optional[Artifacts] = None
         self._lock = threading.Lock()
 
-        # 启动时加载最新版本
-        latest = self._find_latest_version()
-        if latest:
-            self._current = Artifacts(latest)
+        # 启动时从最新版本往回加载，跳过校验不通过的版本。
+        # 若只取最新一份，一旦发布流程写坏了产物，服务会直接启动失败。
+        for version_dir in self._all_versions_newest_first():
+            try:
+                self._current = Artifacts(version_dir)
+                break
+            except Exception as e:
+                print(f"✗ 跳过损坏产物 {version_dir.name}：{e}", flush=True)
+
+        if self._current is None:
+            raise RuntimeError(f"{artifacts_dir} 下没有可加载的产物版本")
 
     def get(self) -> Artifacts:
         """获取当前产物（线程安全）。"""
@@ -136,14 +143,17 @@ class ArtifactManager:
             print(f"切换产物失败，保留旧版本：{e}")
             return False
 
-    def _find_latest_version(self) -> Optional[Path]:
-        """找到 artifacts_dir 下最新的版本目录（只认含 manifest.json 的目录）。"""
+    def _all_versions_newest_first(self) -> list[Path]:
+        """按修改时间从新到旧列出所有版本目录（只认含 manifest.json 的目录）。"""
         if not self.artifacts_dir.exists():
-            return None
+            return []
         candidates = [
             p for p in self.artifacts_dir.iterdir()
             if p.is_dir() and (p / "manifest.json").exists()
         ]
-        if not candidates:
-            return None
-        return max(candidates, key=lambda p: p.stat().st_mtime)
+        return sorted(candidates, key=lambda p: p.stat().st_mtime, reverse=True)
+
+    def _find_latest_version(self) -> Optional[Path]:
+        """最新的版本目录。"""
+        versions = self._all_versions_newest_first()
+        return versions[0] if versions else None

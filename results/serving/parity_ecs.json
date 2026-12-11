@@ -1,0 +1,31 @@
+{
+  "n_users": 500,
+  "checks": {
+    "inference_params": {
+      "value": 6822402,
+      "expected": 6822402,
+      "pass": true
+    },
+    "ndcg20_offline_only": {
+      "value": 0.015638,
+      "n": 500
+    },
+    "recall_overlap_top20": {
+      "value": 0.9944,
+      "n": 500,
+      "pass": true
+    },
+    "rank_max_abs_diff": {
+      "value": 1.4901161193847656e-06,
+      "n": 9966,
+      "pass": true
+    },
+    "ndcg20_reproduce": {
+      "online": 0.015638,
+      "offline": 0.015638,
+      "diff": 0.0,
+      "n": 500,
+      "pass": true
+    }
+  }
+}

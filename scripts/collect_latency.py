@@ -74,7 +74,6 @@ def summarize(values: list[float]) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://127.0.0.1:8000")
-    ap.add_argument("--log", required=True, help="服务端 stdout 日志文件路径")
     ap.add_argument("--n-users", type=int, default=200)
     ap.add_argument("--size", type=int, default=20)
     ap.add_argument("--clear-cache", action="store_true", default=True,
@@ -120,7 +119,7 @@ def main():
         return request("GET", path)
 
     # 取用户列表
-    status, body = get("/api/users")
+    status, body = get("/api/users?limit=1000")
     if status != 200:
         print(f"取用户列表失败：HTTP {status}", file=sys.stderr)
         sys.exit(1)

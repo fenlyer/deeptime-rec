@@ -21,6 +21,10 @@ import numpy as np
 import scipy.sparse as sp
 
 
+# source_codes 的 int8 编码 → 名称（0=none 1=main 2=aux 3=both）
+_SOURCE_NAMES = ("none", "main", "aux", "both")
+
+
 @dataclass
 class RecallResult:
     """召回结果。"""
@@ -135,16 +139,16 @@ def rrf_fusion(
     in_aux = ranks_aux <= M
     in_candidates = in_main | in_aux
 
-    rrf_all = 1.0 / (k + ranks_main) + 1.0 / (k + ranks_aux)
-    rrf_scores = np.where(in_candidates, rrf_all, 0.0).astype(np.float32)
+    # 全程 float32，避免 float64 中间数组翻倍占用
+    rrf_all = (1.0 / (k + ranks_main) + 1.0 / (k + ranks_aux)).astype(np.float32)
+    rrf_scores = np.where(in_candidates, rrf_all, np.float32(0.0))
 
-    # 来源标记（向量化，避免对 25848 个物品逐个做 Python 判断）
-    sources = np.where(
-        in_main & in_aux, "both",
-        np.where(in_main, "main", np.where(in_aux, "aux", "none")),
-    ).tolist()
+    # 来源编码（int8）：0=none 1=main 2=aux 3=both。
+    # 不在这里转成字符串：25848 个 Python str 每次请求约 1.5MB，
+    # 高并发下会显著推高常驻内存。只在下游对选中的 N 个候选解码。
+    source_codes = (in_main.astype(np.int8) | (in_aux.astype(np.int8) << 1))
 
-    return ranks_main, ranks_aux, rrf_scores, sources
+    return ranks_main, ranks_aux, rrf_scores, source_codes
 
 
 def hmrc_recall(
@@ -191,7 +195,7 @@ def hmrc_recall(
 
     # ④ RRF 融合
     t3 = time.perf_counter()
-    ranks_main, ranks_aux, rrf_scores, sources = rrf_fusion(
+    ranks_main, ranks_aux, rrf_scores, source_codes = rrf_fusion(
         scores_main, scores_aux, k=k_rrf, M=M
     )
     t4 = time.perf_counter()
@@ -201,12 +205,12 @@ def hmrc_recall(
 
     # 取前 N 个候选
     top_N = np.argpartition(-rrf_scores, N)[:N]
-    top_N = top_N[np.argsort(-rrf_scores[top_N])]  # 按分数降序
+    top_N = top_N[np.argsort(-rrf_scores[top_N], kind="stable")]  # 按分数降序
 
     return RecallResult(
         candidate_items=top_N,
         scores=rrf_scores[top_N],
         ranks_main=ranks_main[top_N],
         ranks_aux=ranks_aux[top_N],
-        sources=[sources[i] for i in top_N],
+        sources=[_SOURCE_NAMES[int(c)] for c in source_codes[top_N]],
     )

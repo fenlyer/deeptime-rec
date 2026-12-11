@@ -78,3 +78,5 @@ serving/uv.lock
 # JMeter 运行日志与缓存
 scripts/jmeter/jmeter.log
 __pycache__/
+# JMeter 压测明细（体积大，不入库）
+scripts/jmeter/*.jtl

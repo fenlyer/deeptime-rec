@@ -92,7 +92,7 @@
       </ThreadGroup>
       <hashTree>
         <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="用户ID列表" enabled="true">
-          <stringProp name="filename">users.csv</stringProp>
+          <stringProp name="filename">users_hot.csv</stringProp>
           <stringProp name="fileEncoding">UTF-8</stringProp>
           <stringProp name="variableNames">USER_ID</stringProp>
           <boolProp name="ignoreFirstLine">true</boolProp>
@@ -136,7 +136,7 @@
       </ThreadGroup>
       <hashTree>
         <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="用户ID列表" enabled="true">
-          <stringProp name="filename">users.csv</stringProp>
+          <stringProp name="filename">users_hot.csv</stringProp>
           <stringProp name="fileEncoding">UTF-8</stringProp>
           <stringProp name="variableNames">USER_ID</stringProp>
           <boolProp name="ignoreFirstLine">true</boolProp>

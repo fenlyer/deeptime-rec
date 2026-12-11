@@ -80,6 +80,11 @@ def main():
     ap.add_argument("--clear-cache", action="store_true", default=True,
                     help="每次请求前清缓存，保证未命中")
     ap.add_argument("--token", default="dev-token")
+    ap.add_argument("--log", default="/opt/logs/backend/access.log",
+                    help="服务端 stdout 日志路径；配 --log-remote 可从远端拉取")
+    ap.add_argument("--log-remote", default="",
+                    help="远端日志，格式 host:/path；设置后采集完用 scp 拉回本地")
+    ap.add_argument("--ssh-user", default="root")
     ap.add_argument("--out", default="results/serving/latency.json")
     args = ap.parse_args()
 
@@ -89,7 +94,18 @@ def main():
 
     log_path = Path(args.log)
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    start_offset = log_path.stat().st_size if log_path.exists() else 0
+
+    # 远端日志：先截断以只采集本次新增
+    if args.log_remote:
+        remote, remote_path = args.log_remote.split(":", 1)
+        ssh_host = f"{args.ssh_user}@{remote}"
+        import subprocess
+        subprocess.run(["ssh", ssh_host, f"truncate -s 0 {remote_path}"],
+                       check=True, capture_output=True)
+        log_path.write_text("")   # 本地占位，采集后拉回
+        start_offset = 0
+    else:
+        start_offset = log_path.stat().st_size if log_path.exists() else 0
 
     def request(method: str, path: str):
         conn = http.client.HTTPConnection(host, port, timeout=30)
@@ -126,6 +142,15 @@ def main():
         t_wall.append(dt)
         if (i + 1) % 50 == 0:
             print(f"  已采集 {i + 1}/{len(users)}")
+
+    # 从远端拉日志（本地服务时此步无操作）
+    if args.log_remote:
+        import subprocess
+        remote, remote_path = args.log_remote.split(":", 1)
+        ssh_host = f"{args.ssh_user}@{remote}"
+        subprocess.run(["scp", f"{ssh_host}:{remote_path}", str(log_path)],
+                       check=True, capture_output=True)
+        print(f"已从 {args.log_remote} 拉取日志，{log_path.stat().st_size} 字节")
 
     # 解析日志新增部分
     with open(log_path, "rb") as f:

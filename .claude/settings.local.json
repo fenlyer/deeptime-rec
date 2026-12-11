@@ -21,7 +21,9 @@
       "Bash(conda activate:*)",
       "Bash(pip install:*)",
       "Bash(python:*)",
-      "Bash(cd *)"
+      "Bash(cd *)",
+      "Bash(curl -s -m 10 --noproxy '*' http://39.97.189.26/api/health)",
+      "Bash(curl -s -m 10 --noproxy '*' \"http://39.97.189.26/api/admin/cache?token=dev-token\")"
     ]
   }
 }

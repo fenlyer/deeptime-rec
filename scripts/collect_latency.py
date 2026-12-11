@@ -91,14 +91,17 @@ def main():
     log_path.parent.mkdir(parents=True, exist_ok=True)
     start_offset = log_path.stat().st_size if log_path.exists() else 0
 
-    def get(path: str):
+    def request(method: str, path: str):
         conn = http.client.HTTPConnection(host, port, timeout=30)
         try:
-            conn.request("GET", path)
+            conn.request(method, path)
             resp = conn.getresponse()
             return resp.status, resp.read()
         finally:
             conn.close()
+
+    def get(path: str):
+        return request("GET", path)
 
     # 取用户列表
     status, body = get("/api/users")
@@ -112,7 +115,7 @@ def main():
     t_wall = []
     for i, uid in enumerate(users):
         if args.clear_cache:
-            get(f"/api/admin/cache/clear?token={args.token}")
+            request("POST", f"/api/admin/cache/clear?token={args.token}")
         path = "/api/recommend?" + urlencode({"user_id": uid, "size": args.size})
         t0 = time.perf_counter()
         status, body = get(path)

@@ -74,6 +74,30 @@ def recall_aux(
     return scores
 
 
+def _top_m(scores: np.ndarray, M: int, only_positive: bool = False) -> np.ndarray:
+    """取分数最高的至多 M 个物品索引，按分数降序返回。
+
+    两个必须处理的点，否则同一请求在不同机器上会给出不同结果：
+    1. argpartition 只保证集合正确、不保证顺序，直接按数组位置赋名次会让名次
+       在 Top-M 内部变成任意的；
+    2. 辅路存在结构性并列（历史短的用户只有几百个非零分，其余全是 0），
+       argpartition 在并列项中挑哪些不确定，故用 only_positive 先滤掉 0 分。
+    """
+    if only_positive:
+        cand = np.flatnonzero(scores > 0)
+        if len(cand) == 0:
+            return np.empty(0, dtype=np.int64)
+    else:
+        cand = np.arange(len(scores))
+
+    if len(cand) <= M:
+        return cand[np.argsort(-scores[cand], kind="stable")]
+
+    part = np.argpartition(-scores[cand], M)[:M]
+    picked = cand[part]
+    return picked[np.argsort(-scores[picked], kind="stable")]
+
+
 def rrf_fusion(
     scores_main: np.ndarray,
     scores_aux: np.ndarray,
@@ -96,13 +120,8 @@ def rrf_fusion(
     """
     n_items = len(scores_main)
 
-    # 部分排序取 Top-M
-    if n_items <= M:
-        top_main = np.argsort(-scores_main)
-        top_aux = np.argsort(-scores_aux)
-    else:
-        top_main = np.argpartition(-scores_main, M)[:M]
-        top_aux = np.argpartition(-scores_aux, M)[:M]
+    top_main = _top_m(scores_main, M)
+    top_aux = _top_m(scores_aux, M, only_positive=True)
 
     # 构造名次数组（未进 Top-M 的按 M+1），用花式索引一次写入
     ranks_main = np.full(n_items, M + 1, dtype=np.int32)

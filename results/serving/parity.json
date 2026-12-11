@@ -7,7 +7,7 @@
       "pass": true
     },
     "ndcg20_offline_only": {
-      "value": 0.005979,
+      "value": 0.015638,
       "n": 500
     },
     "recall_overlap_top20": {
@@ -21,8 +21,8 @@
       "pass": true
     },
     "ndcg20_reproduce": {
-      "online": 0.005979,
-      "offline": 0.005979,
+      "online": 0.015638,
+      "offline": 0.015638,
       "diff": 0.0,
       "n": 500,
       "pass": true

@@ -17639,6 +17639,918 @@
     "source": "ch3_recall/ablation_v2/paired_user_level.json",
     "value": 9.201722494972625
   },
+  "recall.ablation_v2.table3_10_11_fusion_grid.meta.n_rows": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 600
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.alone.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02252056245517888
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.alone.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.alone.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001475932656312721
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.best.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02332850445057066
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.best.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.best.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00019934888050646184
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.best.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.9
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.best_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 3.5875746753651017
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.borda_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.018839676416524696
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.borda_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.borda_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00014122903115371688
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.borda_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.rrf_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.020930016261935018
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.rrf_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.rrf_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5.111372451982099e-05
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.rrf_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.5.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.01691424732119394
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.5.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.5.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5.975113926866746e-05
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.5.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.6.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.01925569130965858
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.6.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.6.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001408778894676119
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.6.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.6
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.7.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.021643454098857578
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.7.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.7.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00016361093980727455
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.7.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.7
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.8.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02318448605022596
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.8.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.8.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00011003085082540244
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.8.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.9.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02332850445057066
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.9.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.9.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00019934888050646184
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.9.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.9
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.95.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.022933536639306522
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.95.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.95.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00018800353443542239
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.grid.static_0.95.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.95
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.w08.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02318448605022596
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.w08.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.w08.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00011003085082540244
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.w08.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.directau.w08_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 2.9480773243050207
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.alone.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.020201726003271782
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.alone.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.alone.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 8.130643956325207e-05
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.best.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02213519362524052
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.best.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.best.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00031560141414455723
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.best.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.best_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 9.570804106815434
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.borda_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.01919466426811818
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.borda_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.borda_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003375774006239982
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.borda_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.rrf_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0209336203788581
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.rrf_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.rrf_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003844228632390351
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.rrf_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.5.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0169574095808331
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.5.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.5.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00032140121251126
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.5.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.6.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.01930001292413682
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.6.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.6.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00032776306048551174
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.6.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.6
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.7.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02125495309561172
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.7.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.7.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0002477544230062421
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.7.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.7
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.8.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02213519362524052
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.8.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.8.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00031560141414455723
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.8.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.9.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02156172249971098
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.9.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.9.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00020301736479223903
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.9.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.9
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.95.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0209118302353367
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.95.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.95.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00013466026932167124
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.grid.static_0.95.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.95
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.w08.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02213519362524052
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.w08.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.w08.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00031560141414455723
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.w08.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.lightgcn.w08_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 9.570804106815434
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.alone.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02214333634354748
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.alone.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.alone.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001726189296810161
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.best.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02453332460974916
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.best.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.best.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00012489231778851822
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.best.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.best_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 10.793261815300536
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.borda_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.021700367086063842
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.borda_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.borda_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001351221582187745
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.borda_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.rrf_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02453332460974916
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.rrf_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.rrf_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00012489231778851822
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.rrf_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.5.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.01905095510069138
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.5.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.5.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00015329048496861569
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.5.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.6.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0216565711417919
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.6.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.6.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001660127820369867
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.6.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.6
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.7.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.023794477758794418
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.7.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.7.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00021341661599832138
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.7.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.7
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.8.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02431661179373132
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.8.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.8.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001538319885389289
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.8.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.9.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02340704446330566
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.9.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.9.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00023348346097987617
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.9.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.9
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.95.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02276554955856502
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.95.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.95.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00019684948433476554
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.grid.static_0.95.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.95
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.w08.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02431661179373132
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.w08.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.w08.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001538319885389289
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.w08.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.recdcl.w08_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 9.814579955188751
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.alone.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02163207688475724
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.alone.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.alone.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0002447450562737581
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.best.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02318847118685702
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.best.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.best.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0002065139059306556
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.best.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.best_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 7.194844537541711
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.borda_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.01966923608789246
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.borda_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.borda_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00018189327145259475
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.borda_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.rrf_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02161940895867068
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.rrf_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.rrf_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003226692527851928
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.rrf_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.5.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.018239131909744723
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.5.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.5.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00026836132852646027
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.5.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.6.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02077067784160614
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.6.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.6.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00030696319028801516
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.6.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.6
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.7.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02266666275373912
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.7.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.7.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003231554811011812
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.7.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.7
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.8.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02318847118685702
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.8.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.8.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0002065139059306556
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.8.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.9.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0226517710087876
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.9.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.9.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001795593919056794
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.9.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.9
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.95.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02220484439834916
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.95.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.95.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001855003017038724
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.grid.static_0.95.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.95
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.w08.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02318847118685702
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.w08.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.w08.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0002065139059306556
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.w08.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.sgl.w08_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 7.194844537541711
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.alone.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.022467873211472922
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.alone.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.alone.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0004372167942188979
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.best.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02399133183739808
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.best.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.best.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003984991985992204
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.best.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.best_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 6.780608968129753
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.borda_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0205470103457824
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.borda_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.borda_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0001826483102241036
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.borda_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.rrf_na.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02266717383242266
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.rrf_na.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.rrf_na.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00042751567688893645
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.rrf_na.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": null
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.5.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.01869257246530604
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.5.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.5.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00028825865698477144
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.5.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.6.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02132487287573924
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.6.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.6.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003343253697605103
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.6.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.6
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.7.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0233306684267117
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.7.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.7.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00035356738631289085
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.7.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.7
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.8.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02399133183739808
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.8.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.8.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003984991985992204
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.8.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.9.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.023432321255202882
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.9.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.9.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003583125689254501
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.9.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.9
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.95.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02297193924916088
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.95.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.95.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.00038903861702197407
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.grid.static_0.95.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.95
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.w08.mean": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.02399133183739808
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.w08.n_seeds": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 5
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.w08.std": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.0003984991985992204
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.w08.w": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 0.8
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.models.xsimgcl.w08_gain_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 6.780608968129753
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.w08_gain_max_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 9.814579955188751
+  },
+  "recall.ablation_v2.table3_10_11_fusion_grid.w08_gain_min_pct": {
+    "source": "ch3_recall/ablation_v2/table3_10_11_fusion_grid.json",
+    "value": 2.9480773243050207
+  },
   "recall.ablation_v2.table3_12_rrf_k_sensitivity.test.elapsed_s": {
     "source": "ch3_recall/ablation_v2/table3_12_rrf_k_sensitivity.json",
     "value": 1751.6

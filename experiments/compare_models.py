@@ -38,10 +38,8 @@ def _patch_model_registry():
 
     orig = ru.get_model
     from models.ti_lightgcn import TILightGCN
-    from models.ti_sgl import TISGL
-    from models.semsgl import SemSGL
 
-    custom = {'TILightGCN': TILightGCN, 'TISGL': TISGL, 'SemSGL': SemSGL}
+    custom = {'TILightGCN': TILightGCN}
 
     def patched(name):
         if name in custom:
@@ -66,14 +64,6 @@ MODELS = {
     'lightgcn': ('LightGCN', {}),
     'ngcf':     ('NGCF', {}),
     'ti':       ('TILightGCN', {'lambda_': 0.001, 'gamma': 0.0, 'theta': 10}),
-    # TISGL 继承 SGL：用 SGL 装配 dataset/config（RecBole-GNN 按模型名找 Dataset），
-    # 构造模型时再换成 TISGL 类（见 build_model_cls）。
-    'tisgl':    ('TISGL', {'lambda_': 0.001, 'type': 'ED', 'drop_ratio': 0.1,
-                           'ssl_tau': 0.5, 'ssl_weight': 0.05, 'reg_weight': 1e-5}),
-    # SemSGL 继承 SGL，同样借 SGL 的 dataset 装配路径
-    'semsgl':   ('SemSGL', {'beta': float(__import__('os').environ.get('SEMSGL_BETA', 0.2)),
-                            'type': 'ED', 'drop_ratio': 0.1,
-                            'ssl_tau': 0.5, 'ssl_weight': 0.05, 'reg_weight': 1e-5}),
     'sgl':      ('SGL', {'type': 'ED', 'drop_ratio': 0.1, 'ssl_tau': 0.5,
                          'ssl_weight': 0.05, 'reg_weight': 1e-5}),
     # SimGCL/XSimGCL/NCL 来自 recbole_gnn，RecBole 读不到它们的默认 properties，
@@ -153,33 +143,16 @@ def train_one(model_key, seed=0, extra=None, max_epochs=MAX_EPOCHS):
     over = dict(MODELS[model_key][1])
     over.update(extra or {})
 
-    # RecBole-GNN 的 create_dataset 按模型名找 Dataset；自定义模型 TISGL 必须
-    # 借 SGL 的装配路径（同一个 GeneralGraphDataset），否则会拿到没有
-    # get_norm_adj_mat 的原生 Dataset。
-    cfg_model = 'SGL' if model_name in ('TISGL', 'SemSGL') else model_name
+    cfg_model = model_name
 
     cfgd = build_cfg(cfg_model, seed, over)
     cfgd['epochs'] = max_epochs
-    # 自定义模型专有参数（lambda_/alpha_override…）不在 SGL 的 properties 里，
-    # Config 会丢掉未知字段；显式塞进 recbole_config，让 config[...] 能读到。
-    if model_name in ('TISGL', 'SemSGL'):
-        for k in ('lambda_', 'alpha_override', 'alpha5', 'ti_data_path',
-                  'beta', 'semantic_graph_path'):
-            if k in over:
-                cfgd[k] = over[k]
     cfg = Config(model=cfg_model, dataset='IS', config_dict=cfgd)
     init_seed(cfg['seed'], cfg['reproducibility'])
     ds = create_dataset(cfg)
     tr, va, te = data_preparation(cfg, ds)
 
-    if model_name == 'TISGL':
-        from models.ti_sgl import TISGL
-        M = TISGL
-    elif model_name == 'SemSGL':
-        from models.semsgl import SemSGL
-        M = SemSGL
-    else:
-        M = cfg.model_class if isinstance(cfg.model_class, type) else get_model(model_name)
+    M = cfg.model_class if isinstance(cfg.model_class, type) else get_model(model_name)
     model = M(cfg, tr.dataset).to(cfg['device'])
     trainer = Trainer(cfg, model)
 

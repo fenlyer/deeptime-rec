@@ -1,4 +1,4 @@
-"""边权共享实现与 TISGL 的单元测试
+"""边权共享实现的单元测试
 
 覆盖：
   - edge_weights 的公式、α 覆盖、时间衰减、边界
@@ -130,12 +130,6 @@ class TestRowNormalizeKeep:
         out = row_normalize_keep(edge_index, w)
         # 同出度，比值应保持 1:4
         assert abs(float(out[1] / out[0]) - 4.0) < 1e-5
-
-
-def test_tisgl_importable():
-    """TISGL 只有在 RecBole 环境可导入；此处只断言模块可解析。"""
-    import models.ti_sgl as m
-    assert hasattr(m, 'TISGL')
 
 
 class TestUserRelativeClock:

@@ -1,6 +1,6 @@
 ### 启动方式
 
-**后端**（注意：是 serving/，不是 backend/）
+**后端**（在 serving/）
 
     cd serving
     /opt/anaconda3/bin/python3 -m uvicorn main:app --host 127.0.0.1 --port 8000
@@ -74,5 +74,4 @@ CORS 白名单默认 http://localhost:5173,http://localhost:3000，可用 CORS_O
 
 ### 关于 backend/
 
-backend/ 是早期原型（mock 数据、40 条假商品、5 个虚构用户、5 类召回通道），已冻结不再演进。
-论文第五章与上面的截图都以 serving/ 为准，backend/ 仅作对照保留。
+早期原型（mock 数据）已从仓库删除，论文第五章与上面的截图均以 serving/ 为准。

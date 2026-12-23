@@ -50,6 +50,6 @@ smoke:
 
 artifacts:
 	@test -n "$(V)" || { echo "用法：make artifacts V=v1 MODEL=ti_lightgcn CKPT=<路径>"; exit 1; }
-	@test -f export/export_artifacts.py || { echo "export/export_artifacts.py 尚未实现，见 docs/plan/cards/E1.md"; exit 1; }
+	@test -f export/export_artifacts.py || { echo "export/export_artifacts.py 尚未实现（export/ 已移除）"; exit 1; }
 	$(PY) export/export_artifacts.py --version $(V) \
 		$(if $(MODEL),--model $(MODEL),) $(if $(CKPT),--ckpt $(CKPT),) $(if $(MODE),--mode $(MODE),)

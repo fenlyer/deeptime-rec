@@ -74,8 +74,8 @@ make artifacts V=v1 ...      # 导出原型产物
 
 ## 目录
 data/ 冻结数据与预处理 common/ 运行记录 eval/ 统一评估与统计 configs/ 全部配置
-models/ 召回模型 rank/ 排序模型与样本 llm/ 教师与 Memory experiments/ 复现脚本与队列
-results/ 结果 gates/ 每周关口检查 export/ 产物导出 artifacts/ 原型产物 serving/ 原型后端 tests/ 测试
+models/ 召回模型 rank/ 排序模型与样本 experiments/ 复现脚本与队列
+results/ 结果 gates/ 每周关口检查 artifacts/ 原型产物 serving/ 原型后端 tests/ 测试
 scripts/ 表、图、论文构建与检查 refs/ 文献 thesis/ 论文源 docs/ 计划、决策、周报
 backend/ 现有原型后端（FastAPI） frontend/ 现有原型前端（React） environment/ 环境锁定
-figures/ 论文实验图 build/ 论文构建产物 annotate/ 标注页 artifacts_llm/ LLM 中间产物 artifacts_static/ 模型静态输入
+figures/ 论文实验图 build/ 论文构建产物

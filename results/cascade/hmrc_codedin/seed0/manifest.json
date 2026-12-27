@@ -1,0 +1,20 @@
+{
+  "exp": "cascade",
+  "model": "hmrc_codedin",
+  "seed": 0,
+  "git_commit": "909bc70fe9e2e8bebd4df8fc48dc085251be557d",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "cascade_eval.py --groups A,B,C,D --chunk 2000",
+  "started_at": "2026-12-26T23:57:11.850359+08:00",
+  "ended_at": "2026-12-26T23:57:11.856277+08:00",
+  "gpu": null,
+  "epoch_seconds": [],
+  "best_epoch": null,
+  "stop_reason": "completed",
+  "data_scope": "train+val",
+  "error": null,
+  "per_user": "/Users/piaoapiao/workplace/deeptime-rec/results/cascade/hmrc_codedin/seed0/per_user.parquet",
+  "emb_recalibrated": true
+}

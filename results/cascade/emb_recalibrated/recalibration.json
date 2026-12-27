@@ -1,0 +1,57 @@
+{
+  "source_artifacts": "/Users/piaoapiao/workplace/deeptime-rec/artifacts/v1",
+  "source_sha256": {
+    "item_emb.npy": "c689d6204e7d022d1c0df08cf69b3a132ba107db1d57168e50614e50af2459b6",
+    "user_emb.npy": "a275488682a99909c2bdabd4eef4e7ea272a149d45a389d921c32ec7dd45bb10"
+  },
+  "item_permutation": {
+    "identity": false,
+    "first_8_rows_for_processed_0_7": [
+      5157,
+      21637,
+      8557,
+      16021,
+      21265,
+      18845,
+      9568,
+      6032
+    ],
+    "n_fixed_positions": 25847
+  },
+  "user_permutation": {
+    "identity": true
+  },
+  "note": "行号 = RecBole 内部 ID = train→val→test 首次出现序号 + 1；见 docs/plan/cascade_eval_plan_20261226.md §2",
+  "self_check": {
+    "raw": {
+      "n_users": 1000,
+      "main_only": {
+        "NDCG@10": 0.0,
+        "Recall@10": 0.0,
+        "NDCG@20": 0.0,
+        "Recall@20": 0.0
+      },
+      "hmrc_rrf": {
+        "NDCG@10": 0.006731,
+        "Recall@10": 0.013,
+        "NDCG@20": 0.008526,
+        "Recall@20": 0.02
+      }
+    },
+    "fixed": {
+      "n_users": 1000,
+      "main_only": {
+        "NDCG@10": 0.020849,
+        "Recall@10": 0.035,
+        "NDCG@20": 0.025224,
+        "Recall@20": 0.052
+      },
+      "hmrc_rrf": {
+        "NDCG@10": 0.01811,
+        "Recall@10": 0.033,
+        "NDCG@20": 0.025605,
+        "Recall@20": 0.062
+      }
+    }
+  }
+}

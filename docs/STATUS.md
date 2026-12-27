@@ -27,9 +27,9 @@
 - S-recall-base（正式 25 run）｜25 个 run 全部完成（5 模型 × 5 seed），summary.csv 已生成；G1-6 解除｜c9026d6｜2026-11-27
 - S-recall-base R1-R2（训练过程数据补全）｜runner 增加 per-epoch 计时/验证值/峰值显存/图构建耗时记录；旧结果归档至 `_archive/v1-20261127/`；25 run 重跑完成，D1-D4 数据齐全（train_log 四列、epoch_seconds、peak_memory_mb、build_seconds）。准确率与 archive 有微小差异（<10% 相对变化，论文结论不变），接受为新基线｜2dec68d｜2026-11-28
 - S-recall-base 扩展（10 模型 × 5 seed）｜新增 XSimGCL / DirectAU / LightGCL / DiffRec / RecDCL 五个基线，全部 5 seed 完成。补跑 NGCF/seed1、LightGCL/seed2（曾因工作区脏落入 `_dirty_`）。修复 3 个基础设施 bug：train_log 列错位、`_dirty_` 误判、XSimGCL 三元组解包。numbers.json 重生成（2372 个数字），主要修正 BPR +926% / NGCF +275% / LightGCN +421%（旧值受 weight_decay bug 压制）｜9db245f, 9e87496｜2026-12-02
-- S-recall-base SimGCL 修复｜定位到 RecBole-GNN 移植版 SimGCL 的 `calculate_cl_loss` 用了 `.sum()`（官方 SELFRec 用 `.mean()`），与其继承的 BPR(mean) 量纲失配，实测 CL/BPR 梯度比 308 万倍，训练发散（验证 NDCG@20 单调降 35%，最终 0.0112 垫底）。vendored 修正为 `.mean()`；5 seed 重跑 NDCG@20=0.019917（+78%），排名 10/10 → 7/10，与 LightGCN 持平。新增 9 项测试（含梯度比护栏），全量 211 passed。核实 SGL 虽同样用 `.sum()` 但 BPR 也是 sum，量纲一致、训练正常，不改不重跑。详见 `docs/experiment_log_20261202_simgcl_fix.md`｜3a9846c, b86ff87｜2026-12-02
+- S-recall-base SimGCL 修复｜定位到 RecBole-GNN 移植版 SimGCL 的 `calculate_cl_loss` 用了 `.sum()`（官方 SELFRec 用 `.mean()`），与其继承的 BPR(mean) 量纲失配，实测 CL/BPR 梯度比 308 万倍，训练发散（验证 NDCG@20 单调降 35%，最终 0.0112 垫底）。vendored 修正为 `.mean()`；5 seed 重跑 NDCG@20=0.019917（+78%），排名 10/10 → 7/10，与 LightGCN 持平。新增 9 项测试（含梯度比护栏），全量 211 passed。核实 SGL 虽同样用 `.sum()` 但 BPR 也是 sum，量纲一致、训练正常，不改不重跑。详见 `docs/history/experiment_log_20261202_simgcl_fix.md`｜3a9846c, b86ff87｜2026-12-02
 - S-recall-cross 完成｜MI 跨域 22 run 全部完成（LightGCN 4 + SGL 5 + DirectAU 5 + XSimGCL 5 + RecDCL 2，按方案 A 减 seed）。MI 上所有模型 NDCG@20 比 IS 高 39–56%（SGL 0.0326 vs 0.0216），但需注意 MI 候选数仅少 5%，指标差异主要来自交互结构而非候选规模｜e4d8afb｜2026-12-03
-- S-recall-ablation 完成｜通道选择矩阵（5 主模型 × 2 辅助通道 × 8 融合策略 + 三路 beta 扫描）× 验证集/测试集双评估 × 5 seed。**核心结论：RecDCL+ItemKNN 在验证集与测试集上均为最优（val 0.0384 / test 0.0245），优于原 SGL 方案（0.0232）**；配对检验 p=3.65e-79（w=0.8）/ 6.73e-20（RRF）。据此将融合主模型改为 RecDCL，记入 decisions.md。详见 `docs/experiment_log_20261203_ablation.md`｜见 decisions｜2026-12-03
+- S-recall-ablation 完成｜通道选择矩阵（5 主模型 × 2 辅助通道 × 8 融合策略 + 三路 beta 扫描）× 验证集/测试集双评估 × 5 seed。**核心结论：RecDCL+ItemKNN 在验证集与测试集上均为最优（val 0.0384 / test 0.0245），优于原 SGL 方案（0.0232）**；配对检验 p=3.65e-79（w=0.8）/ 6.73e-20（RRF）。据此将融合主模型改为 RecDCL，记入 decisions.md。详见 `docs/history/experiment_log_20261203_ablation.md`｜见 decisions｜2026-12-03
 
 ### 第三章（HMRC 异质多路召回融合）— 12/04 定稿并补齐
 
@@ -59,7 +59,7 @@
 - 机理证据：嵌入谱分析（DIN@64 信息丰度 5.71 / DIN@256 10.96 / CL@256 30.99；前 5 奇异值能量 87.5% / 82.8% / 46.3%）＋先测统计 R1–R5｜4a8c059｜2026-12-06
 - 表 4-1 扩为 14 行汇总（主对照/时间消融/λ 敏感性/方向 AB 负结果）｜scripts/table4_1.py → results/ch4_rank/table4_1.json｜2026-12-06
 - 第四章重写完成，整改V9_1206.docx 已含新第四章全文（4.1–4.6）｜2ba426c｜2026-12-06
-- 实验体系总结文档 `docs/ch4_experiment_summary_20261206.md`（208 行）｜5b661fc｜2026-12-06
+- 实验体系总结文档 `docs/history/ch4_experiment_summary_20261206.md`（208 行）｜5b661fc｜2026-12-06
 
 ## 阻塞与待决定
 

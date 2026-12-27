@@ -1,0 +1,86 @@
+{
+  "source": "/Users/piaoapiao/workplace/deeptime-rec/results/cascade/hmrc_codedin/seed0/per_user.parquet",
+  "n_users": 50985,
+  "head_churn": {
+    "@10": {
+      "recall_top": 1980,
+      "cascade_top": 1150,
+      "kept": 542,
+      "demoted_out": 1438,
+      "promoted_in": 608
+    },
+    "@20": {
+      "recall_top": 2831,
+      "cascade_top": 1986,
+      "kept": 1153,
+      "demoted_out": 1678,
+      "promoted_in": 833
+    }
+  },
+  "headroom_ndcg20": {
+    "ceiling_eq_coverage100": 0.113367,
+    "recall_only": 0.025656,
+    "cascade": 0.015139,
+    "random": 0.008333,
+    "share_of_headroom_above_random": 0.0648
+  },
+  "covered_users": {
+    "n": 5780,
+    "recall_only": 0.226307,
+    "cascade": 0.133541,
+    "random": 0.073503,
+    "recall_rank_percentiles": {
+      "p10": 2.0,
+      "p25": 6.0,
+      "p50": 21.5,
+      "p75": 52.0,
+      "p90": 79.0
+    }
+  },
+  "paired_ndcg20": {
+    "cascade_vs_recall_all": {
+      "n": 50985,
+      "mean_a": 0.015139,
+      "mean_b": 0.025656,
+      "delta": -0.010517,
+      "t": -20.494906,
+      "p_t": 0.0,
+      "d_z": -0.090766,
+      "wilcoxon_p": 0.0,
+      "degenerate": false
+    },
+    "cascade_vs_recall_covered": {
+      "n": 5780,
+      "mean_a": 0.133541,
+      "mean_b": 0.226307,
+      "delta": -0.092766,
+      "t": -21.187293,
+      "p_t": 0.0,
+      "d_z": -0.278684,
+      "wilcoxon_p": 0.0,
+      "degenerate": false
+    },
+    "cascade_vs_random_covered": {
+      "n": 5780,
+      "mean_a": 0.133541,
+      "mean_b": 0.073503,
+      "delta": 0.060038,
+      "t": 16.63682,
+      "p_t": 0.0,
+      "d_z": 0.21883,
+      "wilcoxon_p": 0.0,
+      "degenerate": false
+    },
+    "cascade_n20_vs_recall_all": {
+      "n": 50985,
+      "mean_a": 0.022389,
+      "mean_b": 0.025656,
+      "delta": -0.003267,
+      "t": -10.067073,
+      "p_t": 0.0,
+      "d_z": -0.044584,
+      "wilcoxon_p": 0.0,
+      "degenerate": false
+    }
+  }
+}

@@ -1,0 +1,12 @@
+emb_dir: /Users/piaoapiao/workplace/deeptime-rec/results/cascade/emb_recalibrated
+art: /Users/piaoapiao/workplace/deeptime-rec/artifacts/v1
+groups: A,B,C,D
+limit: 0
+sample_seed: 0
+chunk: 2000
+batch_pairs: 1024
+smoke: false
+exp: cascade
+model_tag: hmrc_codedin
+seed: 0
+no_run_record: false

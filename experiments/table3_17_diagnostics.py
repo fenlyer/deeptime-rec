@@ -10,7 +10,7 @@ scripts/table3_17.py 汇总成表。
 
 为什么要重跑：results/ch3_recall/ti_lightgcn/ 与 ablation/ 下的既有结果
 跑在 weight_decay=1e-4 的作废配置上（train_log 的 loss 恒为 ln2，
-embedding 被双正则压到 0），见 docs/experiment_log_20261128_29.md。
+embedding 被双正则压到 0），见 docs/history/experiment_log_20261128_29.md。
 
 用法
 ----

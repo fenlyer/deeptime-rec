@@ -1,0 +1,124 @@
+{
+  "meta": {
+    "script": "experiments/cascade_eval.py",
+    "plan": "docs/plan/cascade_eval_plan_20261226.md",
+    "dataset": "IS",
+    "split": "val",
+    "shield": "train",
+    "n_test_users": 50985,
+    "k_rrf": 60,
+    "n_main": 100,
+    "n_alt": 20,
+    "emb_dir": "/root/autodl-tmp/deeptime-rec/results/cascade/emb_recalibrated",
+    "artifacts": "/root/autodl-tmp/deeptime-rec/artifacts/v1",
+    "ranker_params": 6822402,
+    "recall_emb": "artifacts/v1 部署产物，行序已重排（results/cascade/emb_recalibrated）；训练 seed 未记录，故为单点结果而非 5 seed 均值",
+    "ranker_weights": "results/ch4_rank/decl/a21_hardneg_h4/seed1/model.pt",
+    "ranker_emb_dim": 256,
+    "groups": [
+      "A",
+      "C",
+      "D"
+    ],
+    "seconds": 2396.8,
+    "caveat": "级联指标不可与第四章 1 正+99 负口径直接比较；候选覆盖率即级联上限"
+  },
+  "all_users": {
+    "n_users": 50985,
+    "A_recall_only": {
+      "Recall@10": 0.05472197705207414,
+      "NDCG@10": 0.03188290033143634,
+      "Recall@20": 0.07384524860253015,
+      "NDCG@20": 0.03669339723126321
+    },
+    "candidate_coverage": {
+      "@10": 0.054722,
+      "@20": 0.073845,
+      "@50": 0.10713,
+      "@100": 0.14316,
+      "@200": 0.189997,
+      "@500": 0.275552
+    },
+    "D_cascade@N100": {
+      "Recall@10": 0.027576738256349907,
+      "NDCG@10": 0.012588816474658546,
+      "Recall@20": 0.05044620966951064,
+      "NDCG@20": 0.018319625521549827
+    },
+    "D_auc_in_candidates@N100": 0.67134,
+    "D_n_covered@N100": 7299,
+    "D_cascade@N20": {
+      "Recall@10": 0.05058350495243699,
+      "NDCG@10": 0.02468558567810991,
+      "Recall@20": 0.07384524860253015,
+      "NDCG@20": 0.030659534945433067
+    },
+    "D_auc_in_candidates@N20": 0.633704,
+    "D_n_covered@N20": 3765,
+    "C_cascade@N100": {
+      "Recall@10": 0.014572913602039815,
+      "NDCG@10": 0.006679877252809291,
+      "Recall@20": 0.029283122487005982,
+      "NDCG@20": 0.01035371192790344
+    },
+    "C_auc_in_candidates@N100": 0.500564,
+    "C_n_covered@N100": 7299,
+    "C_cascade@N20": {
+      "Recall@10": 0.014572913602039815,
+      "NDCG@10": 0.006679877252809291,
+      "Recall@20": 0.029283122487005982,
+      "NDCG@20": 0.01035371192790344
+    },
+    "C_auc_in_candidates@N20": 0.495717,
+    "C_n_covered@N20": 1493
+  },
+  "rating_ge4": {
+    "n_users": 43119,
+    "A_recall_only": {
+      "Recall@10": 0.056425241772768385,
+      "NDCG@10": 0.0332893150194785,
+      "Recall@20": 0.07602217120063082,
+      "NDCG@20": 0.03822070192046633
+    },
+    "candidate_coverage": {
+      "@10": 0.056425,
+      "@20": 0.076022,
+      "@50": 0.109418,
+      "@100": 0.145342,
+      "@200": 0.19205,
+      "@500": 0.27823
+    },
+    "D_cascade@N100": {
+      "Recall@10": 0.029430181590482152,
+      "NDCG@10": 0.013424316372785098,
+      "Recall@20": 0.052969688536376076,
+      "NDCG@20": 0.019317055147464304
+    },
+    "D_auc_in_candidates@N100": 0.676402,
+    "D_n_covered@N100": 6267,
+    "D_cascade@N20": {
+      "Recall@10": 0.052760963844244994,
+      "NDCG@10": 0.02588193249754792,
+      "Recall@20": 0.07602217120063082,
+      "NDCG@20": 0.03185558817875749
+    },
+    "D_auc_in_candidates@N20": 0.639527,
+    "D_n_covered@N20": 3278,
+    "C_cascade@N100": {
+      "Recall@10": 0.015190519260650757,
+      "NDCG@10": 0.006945057052146247,
+      "Recall@20": 0.030195505461629444,
+      "NDCG@20": 0.010690917483841416
+    },
+    "C_auc_in_candidates@N100": 0.501996,
+    "C_n_covered@N100": 6267,
+    "C_cascade@N20": {
+      "Recall@10": 0.015190519260650757,
+      "NDCG@10": 0.006945057052146247,
+      "Recall@20": 0.030195505461629444,
+      "NDCG@20": 0.010690917483841416
+    },
+    "C_auc_in_candidates@N20": 0.497332,
+    "C_n_covered@N20": 1302
+  }
+}

@@ -1,0 +1,15 @@
+emb_dir: /root/autodl-tmp/deeptime-rec/results/cascade/emb_recalibrated
+art: /root/autodl-tmp/deeptime-rec/artifacts/v1
+emb_dim: 256
+ranker_pt: results/ch4_rank/decl/a21_hardneg_pure/seed1/model.pt
+groups: A,C,D
+limit: 0
+sample_seed: 0
+chunk: 2000
+batch_pairs: 1024
+smoke: false
+split: val
+exp: cascade
+model_tag: a21_hardneg_pure_s1
+seed: 1
+no_run_record: false

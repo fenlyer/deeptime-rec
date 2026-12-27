@@ -337,3 +337,6 @@
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a21 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1 --neg_per_pos 1 --n_hard 4 --hard_neg_path results/cascade_candidates/train_itemknn_top100.parquet --variant_name_suffix _h4
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a21 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1 --neg_per_pos 0 --n_hard 4 --hard_neg_path results/cascade_candidates/train_itemknn_top100.parquet --variant_name_suffix _pure
 # done /root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a20 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1 --neg_per_pos 4 --variant_name_suffix _rand4ctrl
+
+# ---- P6-a 训练步数对照：a20 + 1 随机负、60 epoch / patience 20（对齐 rand4ctrl 的 ~1900 步），2026-12-27 ----
+/root/autodl-tmp/conda/envs/recbole_env/bin/python -u experiments/run_rank.py --variant a20 --seeds 0 1 --epochs 60 --patience 20 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1 --neg_per_pos 1 --variant_name_suffix _stepctrl

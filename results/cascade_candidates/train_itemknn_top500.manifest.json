@@ -1,0 +1,20 @@
+{
+  "out": "results/cascade_candidates/train_itemknn_top500.parquet",
+  "history": "train",
+  "recall": "itemknn",
+  "k_rrf": null,
+  "n_candidates_per_user": 500,
+  "knn_source": {
+    "path": "/root/autodl-tmp/deeptime-rec/artifacts/v2/itemknn_sim.npz",
+    "sha256": "c7a79321557483fda86629330a0df3a9f8e1616b59428560e68af793658e2799"
+  },
+  "inputs": {},
+  "rows": 23693050,
+  "users": 50985,
+  "median_candidates_per_user": 500.0,
+  "leak_check": {
+    "candidates_in_own_history": 0,
+    "note": "屏蔽了历史物品后才打分，该值应为 0；非 0 说明候选表不能用"
+  },
+  "seconds": 33.3
+}

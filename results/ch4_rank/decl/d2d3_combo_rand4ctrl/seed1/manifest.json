@@ -1,0 +1,35 @@
+{
+  "exp": "ch4_rank",
+  "model": "decl/d2d3_combo_rand4ctrl",
+  "seed": 1,
+  "git_commit": "cb2a573fb86ca5518fd0b45319bc385bd2f3802b",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "run_rank.py --variant a20 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1 --neg_per_pos 4 --variant_name_suffix _rand4ctrl",
+  "started_at": "2026-12-27T13:49:21.030219+08:00",
+  "ended_at": "2026-12-27T13:52:17.300752+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 D",
+    "total_memory_mb": 24111.1,
+    "peak_memory_mb": 4473.2
+  },
+  "epoch_seconds": [
+    11.897194147109985,
+    11.859431505203247,
+    11.77595829963684,
+    12.911872386932373,
+    11.827600002288818,
+    11.802871465682983,
+    11.918701648712158,
+    11.65599274635315,
+    11.59468388557434,
+    11.860366106033325,
+    11.687612771987915,
+    11.742080688476562
+  ],
+  "best_epoch": 3,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null
+}

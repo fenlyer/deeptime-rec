@@ -1,0 +1,36 @@
+{
+  "exp": "ch4_rank",
+  "model": "decl/a21_hardneg_h4",
+  "seed": 0,
+  "git_commit": "cb2a573fb86ca5518fd0b45319bc385bd2f3802b",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_tags": [],
+  "command": "run_rank.py --variant a21 --seeds 0 1 --emb_dim 256 --batch_size 8192 --cooc_weight 0.1 --neg_per_pos 1 --n_hard 4 --hard_neg_path results/cascade_candidates/train_itemknn_top100.parquet --variant_name_suffix _h4",
+  "started_at": "2026-12-27T13:27:53.262411+08:00",
+  "ended_at": "2026-12-27T13:31:27.403454+08:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 D",
+    "total_memory_mb": 24111.1,
+    "peak_memory_mb": 4472.5
+  },
+  "epoch_seconds": [
+    14.223355054855347,
+    13.796812295913696,
+    14.401543140411377,
+    14.372547388076782,
+    13.805497169494629,
+    13.804176330566406,
+    13.867963790893555,
+    13.853551149368286,
+    13.748483657836914,
+    13.760600328445435,
+    13.710946083068848,
+    13.579807996749878,
+    13.58814001083374
+  ],
+  "best_epoch": 4,
+  "stop_reason": "patience",
+  "data_scope": "train",
+  "error": null
+}

@@ -311,6 +311,8 @@ VARIANT_CFG = {
     "a18": ContrastiveConfig(logq=True),                                     # D2
     "a19": ContrastiveConfig(cooc_item=True, cooc_k=10),                     # D3（μ 由 CLI 传入）
     "a20": ContrastiveConfig(logq=True, cooc_item=True, cooc_k=10),          # D2 + D3 组合
+    # a21 = a20 的损失配置 + 召回候选难负采样（差异只在样本构造，不在损失）
+    "a21": ContrastiveConfig(logq=True, cooc_item=True, cooc_k=10),
 }
 
 

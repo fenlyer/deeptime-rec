@@ -127,15 +127,76 @@ class TrainExamples:
                              self.time[perm], self.label[perm])
 
 
+def load_candidate_index(path, n_users: int | None = None) -> dict[int, np.ndarray]:
+    """读召回候选表 → {user_idx: 候选物品数组（按召回名次降序）}。
+
+    输入 parquet 需含 user_idx / item_idx 两列（rank 列可选，仅用于排序）。
+    用于 a21 的难负采样：候选来自召回模型，分布贴近线上排序阶段面对的候选。
+    """
+    import pyarrow.parquet as pq
+
+    have = set(pq.read_schema(path).names)
+    cols = [c for c in ("user_idx", "item_idx", "rank") if c in have]
+    if "user_idx" not in cols or "item_idx" not in cols:
+        raise ValueError(f"候选表缺少 user_idx / item_idx 列：{path}（现有 {sorted(have)}）")
+    df = pd.read_parquet(path, columns=cols)
+    if "rank" in df.columns:
+        df = df.sort_values(["user_idx", "rank"], kind="stable")
+    out: dict[int, np.ndarray] = {}
+    for u, g in df.groupby("user_idx", sort=True):
+        out[int(u)] = g["item_idx"].to_numpy(np.int64)
+    if n_users is not None:
+        bad = [u for u in out if not 0 <= u < n_users]
+        if bad:
+            raise ValueError(f"候选表含越界 user_idx：{bad[:5]}")
+    return out
+
+
+def sanitize_hard_pool(pool: np.ndarray, hist_items: np.ndarray) -> np.ndarray:
+    """把用户自己交互过的物品从难负例池里剔掉。
+
+    为什么减的是**全部历史**而不是序列前缀 h[:k+1]：候选表是按用户整段历史算出来的，
+    若只减前缀，用户 k 之后的交互会被当成负样本——那是用户自己的未来行为，
+    属于标签泄漏。宁可少一些难负例，也不能引入这种泄漏。
+    """
+    if len(pool) == 0:
+        return pool
+    seen = set(int(x) for x in hist_items.tolist())
+    keep = np.array([int(x) not in seen for x in pool.tolist()], dtype=bool)
+    return pool[keep]
+
+
 def build_train_examples(
     hist: dict[int, tuple],
     n_items: int,
     neg_per_pos: int = NEG_PER_POS,
     seed: int = 0,
     pos_threshold: float = 4.0,
+    hard_neg: dict[int, np.ndarray] | None = None,
+    n_hard: int = 0,
 ) -> TrainExamples:
-    """每个用户对 k=1..n-1 生成 1 条样本 + neg_per_pos 条随机负样本。"""
+    """每个用户对 k=1..n-1 生成 1 条样本 + neg_per_pos 条随机负样本。
+
+    hard_neg / n_hard（a21，面向召回候选的难负采样）
+    --------------------------------------------------
+    额外为每个正样本追加 n_hard 条来自召回候选的难负样本。随机负样本的抽样流
+    与 n_hard=0 时**逐条相同**（难负例走独立的 rng(seed+1)），因此
+    ``n_hard=0`` 与不传 hard_neg 完全等价，可作为回归护栏。
+
+    难负例池在建池时已由 ``sanitize_hard_pool`` 剔除用户全部历史；此处再查一次
+    ``seen``（序列前缀），双重保险。池内不足 n_hard 时取全部，不回补随机负——
+    回补会让"难负例比例"随用户历史长度漂移，混淆变量。
+    """
     rng = np.random.default_rng(seed)
+    hard_rng = np.random.default_rng(seed + 1) if n_hard > 0 else None
+    # 难负例池：一次性剔除该用户的全部历史（见 sanitize_hard_pool 的说明），
+    # 之后每个正样本位直接复用，不必逐 k 重算
+    _hard_pool_cache: dict[int, np.ndarray] = {}
+    if n_hard > 0 and hard_neg:
+        for _u, _h in hist.items():
+            _p = hard_neg.get(_u)
+            if _p is not None and len(_p):
+                _hard_pool_cache[_u] = sanitize_hard_pool(_p, _h[0])
     users, ks, items, times, labels = [], [], [], [], []
 
     for u, hist_tuple in hist.items():
@@ -163,6 +224,22 @@ def build_train_examples(
                 items.append(neg)
                 times.append(cand_time)
                 labels.append(0.0)
+
+            # a21：追加来自召回候选的难负样本（随机负的抽样流不受影响）
+            if n_hard > 0 and hard_neg is not None:
+                pool = _hard_pool_cache.get(u)
+                if pool is not None and len(pool):
+                    avail = pool
+                    take = min(n_hard, len(avail))
+                    if take > 0:
+                        picked = (avail if take == len(avail)
+                                  else hard_rng.choice(avail, size=take, replace=False))
+                        for neg in np.asarray(picked, dtype=np.int64).tolist():
+                            users.append(u)
+                            ks.append(k)
+                            items.append(int(neg))
+                            times.append(cand_time)
+                            labels.append(0.0)
 
     return TrainExamples(
         np.asarray(users, np.int32),

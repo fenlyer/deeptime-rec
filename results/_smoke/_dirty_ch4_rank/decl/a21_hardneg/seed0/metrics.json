@@ -1,0 +1,21 @@
+{
+  "val_auc": 0.797060606060606,
+  "val_ndcg@10": 0.305302274750009,
+  "val_hit@10": 0.5085,
+  "val_ndcg@20": 0.34040457902478943,
+  "val_hit@20": 0.6475,
+  "val_n_users": 2000,
+  "test_auc": 0.7621515151515152,
+  "test_ndcg@10": 0.2773866912570873,
+  "test_hit@10": 0.4655,
+  "test_ndcg@20": 0.31036646383230004,
+  "test_hit@20": 0.5945,
+  "test_n_users": 2000,
+  "variant": "a21",
+  "variant_label": "a20 + 面向召回候选的难负采样（级联适配）",
+  "seed": 0,
+  "best_epoch": 1,
+  "best_es_auc": 0.7983030303030303,
+  "stop_reason": "max_epoch",
+  "elapsed_s": 469.5
+}

@@ -1,0 +1,38 @@
+variant: a21
+variant_label: a20 + 面向召回候选的难负采样（级联适配）
+seed: 0
+epochs: 2
+emb_dim: 64
+lr: 0.001
+batch_size: 2048
+neg_per_pos: 1
+max_seq: 50
+n_hard: 2
+hard_neg_path: results/_smoke/cand_test/train_itemknn_top500.parquet
+eval:
+  NEG: 99
+  NEG_SEED: 42
+  POS_THRESHOLD: 4
+  K:
+  - 10
+  - 20
+  METRICS:
+  - auc
+  - ndcg@10
+  - ndcg@20
+early_stop_users: 1000
+patience: 8
+n_items: 25848
+n_train_samples: 522782
+leakage_fix: target_excluded_from_seq; no_future_in_seq; test_seq=train+val
+dataset: IS
+decl:
+  mask_dup: false
+  mask_hist: false
+  multi_pos: false
+  multi_pos_mode: replace
+  soft_knn: false
+  logq: true
+  cooc_item: true
+  cooc_k: 10
+  cooc_weight: 0.1

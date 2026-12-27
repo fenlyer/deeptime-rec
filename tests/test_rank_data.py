@@ -18,7 +18,9 @@ from rank.data import (
     build_eval_users,
     build_history,
     build_train_examples,
+    load_candidate_index,
     merge_histories,
+    sanitize_hard_pool,
     pad_fixed_sequences,
     pad_sequences,
     user_gap_days,
@@ -220,3 +222,106 @@ class TestBehaviorAware:
         hist = build_history(df)
         gap = user_gap_days(hist, np.array([0]), min_gap=1.0, max_gap=5000.0)
         assert gap[0] == pytest.approx(2.0)
+
+class TestHardNegativeSampling:
+    """a21：面向召回候选的难负采样（docs/级联与难负采样_后续计划_20261227.md §3）"""
+
+    def _hist(self):
+        return build_history(_df([
+            (0, 11, 5, 100), (0, 22, 4, 200), (0, 33, 5, 300), (0, 44, 2, 400),
+            (1, 55, 5, 100), (1, 66, 4, 200),
+        ]))
+
+    def _hist_all_pos(self):
+        """全部 rating>=4：label=0 的行只可能来自负样本，便于按标签计数。"""
+        return build_history(_df([
+            (0, 11, 5, 100), (0, 22, 5, 200), (0, 33, 5, 300),
+            (1, 55, 5, 100), (1, 66, 5, 200),
+        ]))
+
+    def test_n_hard_zero_is_identical_to_baseline(self):
+        """回归护栏：n_hard=0 时与不传 hard_neg 逐条相同。"""
+        hist = self._hist()
+        base = build_train_examples(hist, 100, neg_per_pos=2, seed=7)
+        same = build_train_examples(hist, 100, neg_per_pos=2, seed=7, n_hard=0)
+        assert np.array_equal(base.user, same.user)
+        assert np.array_equal(base.k, same.k)
+        assert np.array_equal(base.item, same.item)
+        assert np.array_equal(base.label, same.label)
+
+    def test_empty_pool_leaves_random_stream_unchanged(self):
+        """空池时与基线完全一致——随机负的抽样流不被难负例逻辑扰动。"""
+        hist = self._hist()
+        base = build_train_examples(hist, 100, neg_per_pos=2, seed=7)
+        ext = build_train_examples(hist, 100, neg_per_pos=2, seed=7,
+                                   hard_neg={}, n_hard=3)
+        assert np.array_equal(base.item, ext.item)
+        assert np.array_equal(base.label, ext.label)
+
+    def test_added_rows_come_only_from_pool(self):
+        """加难负例后多出来的行全部落在候选池内，且数量 = 正样本位 × n_hard。"""
+        hist = self._hist_all_pos()
+        pool = {0: np.array([71, 72, 73, 74, 75, 76]), 1: np.array([81, 82, 83])}
+        base = build_train_examples(hist, 100, neg_per_pos=2, seed=7)
+        ext = build_train_examples(hist, 100, neg_per_pos=2, seed=7,
+                                   hard_neg=pool, n_hard=3)
+        n_positions = sum(len(hist[u][0]) - 1 for u in hist)
+        assert len(ext) - len(base) == n_positions * 3
+        added = set(np.asarray(pool[0]).tolist() + pool[1].tolist())
+        extra = [int(x) for x in ext.item if int(x) in added]
+        assert len(extra) == n_positions * 3
+
+    def test_hard_negatives_never_in_user_history(self):
+        """难负例不得是该用户交互过的任何物品（含 k 之后的未来交互）。"""
+        hist = self._hist_all_pos()
+        # 候选池故意混入用户自己的历史物品，验证建池时被剔除
+        pool = {0: np.array([11, 22, 33, 71, 72, 73, 74, 75]),
+                1: np.array([55, 66, 81, 82, 83])}
+        ex = build_train_examples(hist, 100, neg_per_pos=0, seed=3,
+                                  hard_neg=pool, n_hard=4)
+        neg = ex.item[ex.label == 0.0]
+        assert len(neg) > 0
+        for u in (0, 1):
+            own = set(int(x) for x in hist[u][0])
+            assert not (set(neg[ex.user[ex.label == 0.0] == u].tolist()) & own)
+
+    def test_sample_count(self):
+        """每个正样本位产出 1 条目标 + neg_per_pos 条随机负 + n_hard 条难负。"""
+        hist = self._hist_all_pos()      # 用户 0：3 个位置，用户 1：1 个位置
+        pool = {0: np.array([71, 72, 73, 74]), 1: np.array([81])}
+        ex = build_train_examples(hist, 100, neg_per_pos=1, seed=0,
+                                  hard_neg=pool, n_hard=2)
+        # 用户 0：2 个位置（k=1,2），池 4 个 → 每位 1 目标 + 1 随机 + 2 难负
+        # 用户 1：1 个位置，池只有 1 个 → 难负取 1 个（不足不回补）
+        assert len(ex) == 2 * (1 + 1 + 2) + 1 * (1 + 1 + 1)     # 11
+        assert int((ex.label == 1.0).sum()) == 3
+
+    def test_pool_shorter_than_n_hard_uses_all(self):
+        """池不足时取全部，不回补随机负（避免难负例比例随历史长度漂移）。"""
+        hist = self._hist_all_pos()
+        ex = build_train_examples(hist, 100, neg_per_pos=0, seed=0,
+                                  hard_neg={0: np.array([71, 72])}, n_hard=5)
+        neg = ex.item[(ex.label == 0.0) & (ex.user == 0)]
+        assert set(neg.tolist()) == {71, 72}
+        assert len(neg) == 2 * 2       # 用户 0 的 2 个位置 × 池内 2 个
+
+    def test_sanitize_hard_pool(self):
+        pool = np.array([1, 2, 3, 4, 5])
+        out = sanitize_hard_pool(pool, np.array([3, 5]))
+        assert out.tolist() == [1, 2, 4]
+        assert sanitize_hard_pool(np.array([], dtype=np.int64),
+                                  np.array([1])).tolist() == []
+
+    def test_load_candidate_index(self, tmp_path):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        df = pd.DataFrame({"user_idx": [1, 1, 0, 0], "item_idx": [9, 8, 7, 6],
+                           "rank": [2, 1, 2, 1]})
+        p = tmp_path / "cand.parquet"
+        pq.write_table(pa.Table.from_pandas(df), p)
+        idx = load_candidate_index(p, n_users=5)
+        assert idx[0].tolist() == [6, 7]     # 按 rank 升序（名次 1 在前）
+        assert idx[1].tolist() == [8, 9]
+        with pytest.raises(ValueError):
+            load_candidate_index(p, n_users=1)

@@ -42,6 +42,7 @@ from rank.data import (  # noqa: E402
     build_eval_users,
     build_history,
     build_train_examples,
+    load_candidate_index,
     merge_histories,
     pad_fixed_sequences,
     pad_sequences,
@@ -65,6 +66,7 @@ VARIANT_LABELS["a17"] = "DeCL-c：共现软去偏（D1-c）"
 VARIANT_LABELS["a18"] = "DeCL-q：logQ 采样去偏（D2）"
 VARIANT_LABELS["a19"] = "DeCL-co：共现引导物品侧对比（D3）"
 VARIANT_LABELS["a20"] = "DeCL-q+co：logQ + 共现引导（D2+D3）"
+VARIANT_LABELS["a21"] = "a20 + 面向召回候选的难负采样（级联适配）"
 VARIANT_LABELS["a11"] = "DMR 辅助匹配（AAAI 2020，复现基线）"
 VARIANT_LABELS["a12"] = "AT4CTR-UIM（AAAI 2024，复现基线）"
 VARIANT_LABELS["a13"] = "AT4CTR-UIM+NIP（AAAI 2024，复现基线）"
@@ -73,7 +75,7 @@ VARIANT_LABELS["a13"] = "AT4CTR-UIM+NIP（AAAI 2024，复现基线）"
 AUX_FAMILY = {"a11", "a12", "a13"}
 
 # 走对比损失族（同一前向 CLDIN + 不同训练期损失）
-CL_FAMILY = {"a10", "a15", "a16", "a17", "a18", "a19", "a20"}
+CL_FAMILY = {"a10", "a15", "a16", "a17", "a18", "a19", "a20", "a21"}
 
 DATA = REPO / "data" / "processed" / "IS"
 EVAL_CFG = REPO / "configs" / "rank" / "eval.yaml"
@@ -97,6 +99,7 @@ EXP_DIRS = {
     "a18": "decl/d2_logq",        # D2 logQ 采样去偏
     "a19": "decl/d3_cooc",        # D3 共现引导物品侧对比
     "a20": "decl/d2d3_combo",     # D2 + D3 组合
+    "a21": "decl/a21_hardneg",     # a20 + 召回候选难负采样
     "a11": "aux_baselines/dmr",   # DMR 辅助匹配（复现）
     "a12": "aux_baselines/at4ctr_uim",   # AT4CTR-UIM（复现）
     "a13": "aux_baselines/at4ctr_full",  # AT4CTR-UIM+NIP（复现）
@@ -216,6 +219,7 @@ def train_one(args, seed, cfg_eval, data, device):
     train_ex = build_train_examples(
         hist_train, n_items, neg_per_pos=args.neg_per_pos,
         seed=seed, pos_threshold=cfg_eval["POS_THRESHOLD"],
+        hard_neg=data.get("hard_neg"), n_hard=args.n_hard,
     )
     rng = np.random.default_rng(seed)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -307,6 +311,8 @@ def train_one(args, seed, cfg_eval, data, device):
         "seed": seed, "epochs": args.epochs, "emb_dim": args.emb_dim,
         "lr": args.lr, "batch_size": args.batch_size,
         "neg_per_pos": args.neg_per_pos, "max_seq": args.max_seq,
+        "n_hard": args.n_hard,
+        "hard_neg_path": str(args.hard_neg_path) if args.hard_neg_path else None,
         "eval": cfg_eval, "early_stop_users": args.early_stop_users,
         "patience": args.patience, "n_items": n_items,
         "n_train_samples": int(len(train_ex)),
@@ -481,6 +487,15 @@ def load_data(args):
         hist_train_val, np.array(list(hist_train_val.keys())))
     gap_test = {u: float(g) for u, g in zip(gu, gd)}
 
+    # a21：难负例候选表（只在 n_hard>0 时读）
+    hard_neg = None
+    if getattr(args, "n_hard", 0) > 0:
+        if not args.hard_neg_path:
+            raise SystemExit("a21 需要 --hard_neg_path 指向召回候选表（parquet）")
+        hard_neg = load_candidate_index(args.hard_neg_path, n_users)
+        print(f"难负例候选表：{args.hard_neg_path}，覆盖 {len(hard_neg)} 个用户，"
+              f"每人中位 {int(np.median([len(v) for v in hard_neg.values()]))} 条", flush=True)
+
     print(f"users={n_users} items={n_items} val_users={len(val_users)} "
           f"test_users={len(test_users)}", flush=True)
     return {
@@ -488,6 +503,7 @@ def load_data(args):
         "n_items": n_items, "n_users": n_users,
         "val_users": val_users, "test_users": test_users,
         "gap_train": gap_train, "gap_test": gap_test,
+        "hard_neg": hard_neg,
     }
 
 
@@ -502,6 +518,10 @@ def main() -> int:
     ap.add_argument("--batch_size", type=int, default=2048)
     ap.add_argument("--eval_batch_size", type=int, default=8192)
     ap.add_argument("--neg_per_pos", type=int, default=1)
+    ap.add_argument("--n_hard", type=int, default=0,
+                    help="a21：每个正样本追加的召回候选难负例数；0 表示不做难负采样")
+    ap.add_argument("--hard_neg_path", type=str, default="",
+                    help="a21：召回候选表 parquet（列 user_idx/item_idx[/rank]）")
     ap.add_argument("--max_seq", type=int, default=50)
     ap.add_argument("--patience", type=int, default=8)
     ap.add_argument("--early_stop_users", type=int, default=8000,

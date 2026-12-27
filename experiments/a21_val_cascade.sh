@@ -6,11 +6,15 @@
 # 传 --exp cascade（得到 cascade_val），而不是 runbook 里写的 --exp cascade_val
 # （那会落到 results/cascade_val_val/，与 §3.3 的 glob 对不上）。
 #
-# 12 个 (配置 × seed) 进程并行（单进程约 80 分钟；本机 192 核 / 1TB 内存）。
+# 本实例 cgroup 限 16 核，且环境变量 OMP_NUM_THREADS=0（非法值）会让 torch 线程
+# 过度订阅、大量浪费在 sys 时间上。实测（200 用户/进程）：单进程 16 线程 12s、
+# 12 进程 × 1 线程 18s → 12 路并行 + OMP_NUM_THREADS=1 吞吐最高（约 1.3h 全部跑完）。
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PY=${PY:-/root/autodl-tmp/conda/envs/recbole_env/bin/python}
 JOBS=${JOBS:-12}
+export OMP_NUM_THREADS=${A21_OMP_THREADS:-1} MKL_NUM_THREADS=${A21_OMP_THREADS:-1}
+export OPENBLAS_NUM_THREADS=${A21_OMP_THREADS:-1}
 mkdir -p results/cascade_val/logs
 
 run_one() {
